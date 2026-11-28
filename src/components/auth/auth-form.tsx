@@ -482,14 +482,9 @@ export function AuthForm({ mode }: { mode: Mode }) {
     <div className="grid min-h-screen lg:grid-cols-2">
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden lg:block">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage:
-              "url('https://picsum.photos/seed/mountains-lake-turquoise11/1200/1600')",
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-forest-900/80 via-forest-900/70 to-forest-900/90" />
+        {/* Plain brand panel. The photo that used to sit here was a random
+            stock image (not Gilgit Baltistan), so it was removed. */}
+        <div className="absolute inset-0 bg-gradient-to-b from-forest-800 via-forest-900 to-forest-900" />
         <div className="relative flex h-full flex-col justify-between p-12">
           <Link href="/" className="flex items-center">
             <BrandLogo className="h-16 w-auto" />
