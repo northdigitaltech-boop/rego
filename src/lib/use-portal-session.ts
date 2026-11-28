@@ -42,6 +42,10 @@ export function usePortalSession(enabled = true): void {
         return;
       }
       try {
+        /* Signed out (or the session expired while the tab sat open): the
+           function is not granted to anon, so the call would only log 42501. */
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) return;
         await supabase.rpc("touch_staff_session");
       } catch {
         /* Not staff, offline, or phase121 not applied. Silence is correct —

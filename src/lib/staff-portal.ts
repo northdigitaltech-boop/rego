@@ -82,6 +82,16 @@ export function clearStaffProfileCache(): void {
   }
 }
 
+/** True when someone is signed in on this device. Never throws. */
+export async function hasSession(): Promise<boolean> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    return Boolean(data.session);
+  } catch {
+    return false;
+  }
+}
+
 export async function loadStaffProfile(
   { fresh = false }: { fresh?: boolean } = {}
 ): Promise<StaffProfile | null> {
@@ -91,6 +101,11 @@ export async function loadStaffProfile(
     const cached = readCache();
     if (cached !== undefined) return cached;
   }
+
+  /* Signed out = not staff, and the function is not granted to anon — asking
+     anyway only fills the database log with "permission denied" (42501).
+     getSession() reads local storage; it is not a network call. */
+  if (!(await hasSession())) return null;
 
   const { data, error } = await supabase.rpc("my_staff_profile");
   if (error) {
@@ -108,6 +123,7 @@ export async function loadStaffProfile(
 /** Record that they opened the portal. Failure is not worth reporting. */
 export async function touchStaffSeen(): Promise<void> {
   if (!isSupabaseConfigured) return;
+  if (!(await hasSession())) return;
   try {
     await supabase.rpc("touch_staff_seen");
   } catch {
