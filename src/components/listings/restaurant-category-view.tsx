@@ -187,7 +187,7 @@ function RestaurantCard({ r }: { r: RestaurantRow; }) {
       <Link prefetch={false} href={`/listings/${r.id}`} className="absolute inset-0 z-10" aria-label={r.name} />
       <div className="relative h-44 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(cover)} alt={r.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <img src={photo(cover)} alt={r.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" />
         <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3">
           <span className={cn("rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide shadow-soft", open ? "bg-forest-600 text-white" : "bg-red-500 text-white")}>{open ? "Open now" : "Closed"}</span>
           <button aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={(e) => { e.preventDefault(); toggle(wishItem); }} className={cn("grid h-8 w-8 place-items-center rounded-full bg-white/90 backdrop-blur transition-colors hover:bg-white", wished ? "text-red-500" : "text-forest hover:text-red-500")}><Heart className={cn("h-4 w-4", wished && "fill-red-500")} /></button>

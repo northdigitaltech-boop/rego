@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ListingsSkeleton } from "@/components/ui/listings-skeleton";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -60,11 +61,7 @@ export default async function ListingsPage() {
       <Navbar />
       <main className="min-h-screen">
         <Suspense
-          fallback={
-            <div className="container-px py-20 text-center text-muted-foreground">
-              Loading listings…
-            </div>
-          }
+          fallback={<ListingsSkeleton />}
         >
           <ListingsBrowser items={items} />
         </Suspense>

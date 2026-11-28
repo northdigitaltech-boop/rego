@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ListingsSkeleton } from "@/components/ui/listings-skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, MapPin } from "lucide-react";
@@ -233,11 +234,7 @@ export default async function LocationServicePage({
         </section>
 
         <Suspense
-          fallback={
-            <div className="container-px py-20 text-center text-muted-foreground">
-              Loading…
-            </div>
-          }
+          fallback={<ListingsSkeleton />}
         >
           <ListingsBrowser
             items={allListings}

@@ -75,7 +75,7 @@ export function CompanyCategoryView({
               <img
                 src={photo(c.cover_image ?? c.logo ?? "")}
                 alt={c.name}
-                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
               />
               {c.verified && (
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-forest-600 backdrop-blur">

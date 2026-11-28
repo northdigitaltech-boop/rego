@@ -126,6 +126,18 @@ const config: Config = {
         "gold-glow": "0 8px 30px -8px rgba(214,162,44,0.55)",
         "inner-top": "inset 0 1px 0 0 rgba(255,255,255,0.08)",
       },
+      /* Motion tokens — see the :root block in globals.css. */
+      transitionTimingFunction: {
+        out: "var(--ease-out)",
+        "in-out": "var(--ease-in-out)",
+        spring: "var(--ease-spring)",
+      },
+      transitionDuration: {
+        press: "var(--dur-press)",
+        fast: "var(--dur-fast)",
+        base: "var(--dur-base)",
+        slow: "var(--dur-slow)",
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },

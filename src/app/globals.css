@@ -4,6 +4,25 @@
 
 @layer base {
   :root {
+    /* ---- Motion tokens ------------------------------------------------
+       One vocabulary for every interaction, so nothing on the site moves
+       to its own private clock.
+         --ease-out     slow-out: things arriving settle, they don't stop dead
+         --ease-in-out  slow-in-slow-out: things moving between two places
+         --ease-spring  a small overshoot and settle (follow-through) — used
+                        for things the user pressed, so the release feels
+                        physical. linear() spring where supported, below.
+       Durations: press is near-instant (snappy), base is the default for
+       state changes, slow is for larger surfaces. All are neutralised by
+       the prefers-reduced-motion block further down. */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --dur-press: 90ms;
+    --dur-fast: 160ms;
+    --dur-base: 240ms;
+    --dur-slow: 420ms;
+
     /* Light mode — OKLCH channels (wrapped by oklch() in the Tailwind config) */
     --background: 0.98 0 0;
     --foreground: 0.15 0 0;
@@ -456,3 +475,87 @@ summary:focus-visible,
     display: none;
   }
 }
+
+
+/* ---- Spring easing where the browser can draw a real one ----
+   linear() lets CSS describe a damped spring (overshoot ~2%, settles once),
+   which a cubic-bezier can only fake. Older browsers keep the bezier above. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%,
+      1.067, 1.099 24%, 1.107 26.2%, 1.101 28.6%, 1.042 34.7%, 1.012 39.2%,
+      0.992 45.5%, 0.998 55%, 1
+    );
+  }
+}
+
+/* ---- Wishlist heart: exaggerated, short feedback on save ----
+   A squash on press (scale down), then a pop past full size and a settle
+   (follow-through), with a ring that expands and fades behind it
+   (secondary action). 420ms total — long enough to register, short enough
+   never to be in the way. Only on SAVE; un-saving is a quiet state change. */
+@keyframes heartPop {
+  0%   { transform: scale(0.8); }
+  45%  { transform: scale(1.28); }
+  70%  { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+@keyframes heartRing {
+  0%   { transform: scale(0.4); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.heart-pop {
+  animation: heartPop var(--dur-slow) var(--ease-out) both;
+}
+.heart-ring {
+  animation: heartRing var(--dur-slow) var(--ease-out) both;
+}
+
+/* ---- Skeleton shimmer ----
+   A single light band sweeping left to right says "this is loading" without
+   the flicker of animate-pulse. transform-only, so it stays on the compositor. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: oklch(0.94 0.008 170);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: skeletonSweep 1.3s var(--ease-in-out) infinite;
+}
+@keyframes skeletonSweep {
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
+}
+
+/* ---- Bottom sheets and tab indicator (mobile) ---- */
+@keyframes sheetIn {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes tabBarIn {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.sheet-in { animation: sheetIn var(--dur-slow) var(--ease-spring) both; }
+.backdrop-in { animation: backdropIn var(--dur-base) var(--ease-out) both; }
+.tab-bar-in { animation: tabBarIn var(--dur-base) var(--ease-out) both; }
+
+/* Quantity steppers: the new number drops into place rather than swapping,
+   so a tap visibly changes something (pose to pose, slow out). */
+@keyframes countTick {
+  from { transform: translateY(-60%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.count-tick { animation: countTick var(--dur-fast) var(--ease-out) both; }

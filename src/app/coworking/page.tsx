@@ -100,7 +100,7 @@ function SpaceCard({ space: s }: { space: CoworkingSpaceRow }) {
         <img
           src={photo(s.cover_image || s.logo || "https://picsum.photos/seed/cowork/900/600")}
           alt={s.name}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
         />
         {s.verified && (
           <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold text-forest-600 backdrop-blur">

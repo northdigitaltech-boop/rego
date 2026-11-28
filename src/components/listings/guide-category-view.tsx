@@ -260,7 +260,7 @@ function StaffGuideCard({ staff }: { staff: CompanyStaffGuide }) {
           <img
             src={photo(staff.photo)}
             alt={staff.name}
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
           />
         ) : (
           <span className="grid h-full w-full place-items-center">
@@ -359,7 +359,7 @@ function GuideCard({ guide, typeLabel }: { guide: TourGuideRow; typeLabel: strin
       <Link prefetch={false} href={`/listings/${guide.id}`} className="absolute inset-0 z-10" aria-label={guide.name} />
       <div className="relative h-48 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(guide.image || "")} alt={guide.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <img src={photo(guide.image || "")} alt={guide.name} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" />
         <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3">
           <span className="rounded-full bg-gradient-forest px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-soft">
             {typeLabel}

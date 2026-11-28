@@ -254,7 +254,7 @@ export function MobileBottomNavigation({
 /* ---------------- building blocks ---------------- */
 
 const itemClass =
-  "relative flex h-full w-full min-h-[48px] min-w-[48px] items-center justify-center rounded-lg transition-all duration-200 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800";
+  "relative flex h-full w-full min-h-[48px] min-w-[48px] items-center justify-center rounded-lg transition-[transform,color] duration-base ease-spring active:scale-90 active:duration-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800";
 /* Snow-white icons on the forest-green bar; the active one goes fully opaque
    and is marked with the gold indicator bar. */
 const idleClass = "text-white/80 hover:text-white";
@@ -269,7 +269,9 @@ function ActiveBar() {
   return (
     <span
       aria-hidden
-      className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-gold"
+      /* Grows out from the centre when a tab becomes active, so the eye is
+         led to what changed (staging), then settles (slow out). */
+      className="tab-bar-in absolute inset-x-3 top-0 h-0.5 rounded-full bg-gold"
     />
   );
 }
@@ -419,14 +421,16 @@ function Sheet({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[130] flex items-end bg-black/50 xl:hidden"
+      className="backdrop-in fixed inset-0 z-[130] flex items-end bg-black/50 xl:hidden"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <div
-        className="max-h-[75vh] w-full overflow-hidden rounded-t-3xl bg-white shadow-premium-lg"
+        /* Rises from the tab bar it was opened from, with a spring settle —
+           the sheet reads as coming from the button, not appearing. */
+        className="sheet-in max-h-[75vh] w-full overflow-hidden rounded-t-3xl bg-white shadow-premium-lg"
         onClick={(e) => e.stopPropagation()}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
@@ -435,7 +439,7 @@ function Sheet({
           <button
             onClick={onClose}
             aria-label="Close"
-            className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-forest"
+            className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
           >
             <X className="h-5 w-5" />
           </button>

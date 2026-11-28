@@ -89,13 +89,17 @@ export function Reveal({ className, children, index = 0 }: RevealProps) {
     <div
       ref={ref}
       className={cn(
-        "motion-safe:transition-[opacity,transform] motion-safe:duration-500 motion-safe:ease-out",
+        /* Restrained: 12px of travel on a slow-out curve. The previous 24px
+           slide on every section made the page feel like it was arriving in
+           pieces; this reads as content settling into place. */
+        "motion-safe:transition-[opacity,transform] motion-safe:duration-slow motion-safe:ease-out",
         shown
           ? "opacity-100 translate-y-0"
-          : "motion-safe:opacity-0 motion-safe:translate-y-6",
+          : "motion-safe:opacity-0 motion-safe:translate-y-3",
         className
       )}
-      style={shown ? { transitionDelay: `${index * 80}ms` } : undefined}
+      /* Stagger capped at 4 steps so a long grid never waits half a second. */
+      style={shown ? { transitionDelay: `${Math.min(index, 4) * 60}ms` } : undefined}
     >
       {children}
     </div>

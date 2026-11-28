@@ -275,7 +275,7 @@ function FounderHighlights() {
           return (
             <Reveal key={h.key} index={i}>
               <div className="group h-full rounded-2xl border border-border/70 bg-card p-5 shadow-soft transition-all hover:-translate-y-1 hover:shadow-premium">
-                <span className="grid h-12 w-12 place-items-center rounded-xl bg-gold/15 text-gold-700 transition-transform group-hover:scale-110">
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-gold/15 text-gold-700 transition-transform group-hover:scale-[1.06]">
                   <Icon className="h-6 w-6" />
                 </span>
                 <h3 className="mt-4 font-display text-sm font-bold uppercase tracking-wide text-forest">{h.title}</h3>
@@ -335,7 +335,7 @@ function CoreValues() {
             return (
               <Reveal key={v.key} index={i}>
                 <div className="group h-full rounded-2xl border border-border/70 bg-card p-6 text-center shadow-soft transition-all hover:-translate-y-1 hover:shadow-premium">
-                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-gold/15 text-gold-700 transition-transform group-hover:scale-110">
+                  <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-gold/15 text-gold-700 transition-transform group-hover:scale-[1.06]">
                     <Icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-4 font-display text-sm font-bold uppercase tracking-wide text-forest">{v.title}</h3>

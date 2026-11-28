@@ -105,7 +105,7 @@ function PortfolioCard({ p, onOpen }: { p: MediaPortfolioRow; onOpen: () => void
         <img
           src={thumb}
           alt={p.title || p.caption || ""}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-80" />
         <span className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-forest backdrop-blur">
@@ -113,7 +113,7 @@ function PortfolioCard({ p, onOpen }: { p: MediaPortfolioRow; onOpen: () => void
         </span>
         {isVideo && (
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-forest shadow-lg transition-transform duration-300 group-hover:scale-110">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-forest shadow-lg transition-transform duration-300 group-hover:scale-[1.06]">
               <Play className="h-5 w-5 translate-x-0.5 fill-current" />
             </span>
           </span>

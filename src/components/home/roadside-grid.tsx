@@ -68,7 +68,7 @@ export function RoadsideProviderGrid({ items }: { items: RoadsideCard[] }) {
               alt={p.name}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
               />
               <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3">
               {p.is247 ? (

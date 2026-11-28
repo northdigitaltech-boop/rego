@@ -46,7 +46,7 @@ export function Destinations({ initial }: { initial: Destination[] }) {
               alt={`${d.name}, Gilgit-Baltistan`}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-forest-900/90 via-forest-900/25 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4">

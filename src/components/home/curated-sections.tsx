@@ -71,7 +71,7 @@ function CuratedRow({
                 href={it.href}
                 className="group flex flex-col rounded-3xl border border-border/70 bg-card p-5 shadow-premium transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
               >
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-forest text-gold transition-transform duration-300 group-hover:scale-110">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-forest text-gold transition-transform duration-300 group-hover:scale-[1.06]">
                   <Icon className="h-6 w-6" />
                 </span>
                 <h3 className="mt-3 font-display text-base font-bold text-forest">{it.title}</h3>

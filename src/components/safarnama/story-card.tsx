@@ -32,7 +32,7 @@ export function StoryCard({ story: s }: { story: StoryRow }) {
     <article className="group flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium transition-all duration-200 ease-out hover:-translate-y-1.5 hover:scale-[1.01] hover:shadow-premium-lg active:scale-[0.99] active:shadow-premium motion-reduce:transform-none">
       <Link prefetch={false} href={`/safarnama/${s.id}`} className="relative block h-44 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(cover, 500)} alt={s.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <img src={photo(cover, 500)} alt={s.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" />
         <div className="absolute inset-0 bg-gradient-to-t from-forest-900/50 to-transparent" />
         {s.travel_type && (
           <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-forest-600 backdrop-blur">

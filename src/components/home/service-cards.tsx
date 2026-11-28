@@ -81,7 +81,7 @@ function PersonCard({ listing: l, index }: { listing: Listing; index: number }) 
       <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={l.title} />
       <span className="grid h-24 w-24 place-items-center overflow-hidden rounded-full ring-4 ring-gold/30">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(l.image, 300)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+        <img src={photo(l.image, 300)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
       </span>
       <h3 className="mt-3 font-display text-base font-semibold leading-snug text-forest">
         {l.title} <VerifiedBadge className="h-4 w-4" />
@@ -125,7 +125,7 @@ function SpecCard({ listing: l, index, hidePrice }: { listing: Listing; index: n
           text column always has room and can't spill outside the card. */}
       <span className="h-32 w-[38%] max-w-[224px] shrink-0 overflow-hidden rounded-2xl sm:h-40">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(l.image, 500)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+        <img src={photo(l.image, 500)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col py-1">
         <span className="inline-flex w-fit max-w-full items-center gap-1 truncate rounded-full bg-forest-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-forest-600">
@@ -212,7 +212,7 @@ function FoodCard({ listing: l, index, hidePrice }: { listing: Listing; index: n
       <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={l.title} />
       <div className="relative h-52 sm:h-60">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(l.image, 500)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        <img src={photo(l.image, 500)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" />
         <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-transparent to-transparent" />
         {!hidePrice && l.price > 0 && (
           <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-forest shadow-soft">

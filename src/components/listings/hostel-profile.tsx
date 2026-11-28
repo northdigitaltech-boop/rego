@@ -539,14 +539,15 @@ export function HostelProfile({
                             setBooked(false);
                           }}
                           disabled={(qty[i] || 0) === 0}
-                          className="grid h-8 w-8 place-items-center rounded-lg border border-border text-forest disabled:opacity-40"
+                          className="grid h-10 w-10 place-items-center rounded-lg border border-border text-forest transition-[transform,background-color] duration-base ease-spring hover:bg-muted active:scale-90 active:duration-press disabled:opacity-40 disabled:active:scale-100"
                           aria-label="Remove one"
                         >
                           −
                         </button>
-                        <span className="w-6 text-center font-display font-bold text-forest">
-                          {qty[i] || 0}
-                        </span>
+                        <span className="w-6 overflow-hidden text-center font-display font-bold tabular-nums text-forest" aria-live="polite">
+                        {/* key restarts the tick so each change visibly lands */}
+                        <span key={qty[i] || 0} className="count-tick inline-block">{qty[i] || 0}</span>
+                      </span>
                         <button
                           type="button"
                           onClick={() => {
@@ -554,7 +555,7 @@ export function HostelProfile({
                             setBooked(false);
                           }}
                           disabled={(qty[i] || 0) >= left}
-                          className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-forest text-white disabled:opacity-40"
+                          className="grid h-10 w-10 place-items-center rounded-lg bg-forest-600 text-white transition-[transform,background-color] duration-base ease-spring hover:bg-forest-700 active:scale-90 active:duration-press disabled:opacity-40 disabled:active:scale-100"
                           aria-label="Add one"
                         >
                           +

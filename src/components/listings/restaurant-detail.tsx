@@ -300,7 +300,7 @@ export function RestaurantDetail({
                     <div key={m.id} className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-premium transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium-lg">
                       <div className="relative h-40 overflow-hidden">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={photo(m.image || "")} alt={m.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                        <img src={photo(m.image || "")} alt={m.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
                         {m.category && <span className="absolute left-2 top-2 rounded-full bg-forest-900/70 px-2 py-0.5 text-[10px] font-bold uppercase text-white">{m.category}</span>}
                         <span className={cn("absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase", m.availability === "available" ? "bg-forest-600 text-white" : "bg-red-500 text-white")}>{m.availability === "available" ? "Available" : "Sold out"}</span>
                       </div>

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { ListingsSkeleton } from "@/components/ui/listings-skeleton";
 import { notFound, redirect } from "next/navigation";
 
 import { Navbar } from "@/components/layout/navbar";
@@ -331,11 +332,7 @@ export default async function CategoryPage({
           />
         ) : (
           <Suspense
-            fallback={
-              <div className="container-px py-20 text-center text-muted-foreground">
-                Loading…
-              </div>
-            }
+            fallback={<ListingsSkeleton />}
           >
             <ListingsBrowser
               items={await cachedAllListings()}

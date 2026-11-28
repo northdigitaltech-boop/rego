@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { WishlistHeart } from "@/components/ui/wishlist-heart";
 import {
-  Star, Heart, Clock, Users, CalendarDays, Car, Fuel, Gauge, Luggage,
+  Star, Clock, Users, CalendarDays, Car, Fuel, Gauge, Luggage,
 } from "lucide-react";
 
 import { type Listing, type ListingFact } from "@/lib/data";
@@ -37,7 +38,9 @@ export function ListingCard({
   return (
     <article
       className={cn("motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-2", 
-        "group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium transition-shadow hover:shadow-premium-lg",
+        /* Press feedback for the whole card (the link is an overlay, so the
+           card reacts when that overlay is pressed). Restrained: 1.5%. */
+        "group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium transition-[box-shadow,transform] duration-base ease-spring hover:shadow-premium-lg [&:has(>a:active)]:scale-[0.985] [&:has(>a:active)]:duration-press motion-reduce:transform-none",
         className
       )}
     >
@@ -53,7 +56,7 @@ export function ListingCard({
           alt={`${listing.title}${listing.location ? ` in ${listing.location}` : ""}`}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:transition-none"
         />
         <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3">
           {listing.featured && (
@@ -61,19 +64,11 @@ export function ListingCard({
               Featured
             </span>
           )}
-          <button
-            aria-label={wished ? "Remove from wishlist" : "Save to wishlist"}
-            onClick={(e) => {
-              e.preventDefault();
-              toggle(listing);
-            }}
-            className={cn(
-              "ml-auto grid h-8 w-8 place-items-center rounded-full bg-white/90 backdrop-blur transition-colors hover:bg-white",
-              wished ? "text-red-500" : "text-forest hover:text-red-500"
-            )}
-          >
-            <Heart className={cn("h-4 w-4", wished && "fill-red-500")} />
-          </button>
+          <WishlistHeart
+            saved={wished}
+            onToggle={() => toggle(listing)}
+            className="-m-1.5 ml-auto"
+          />
         </div>
       </div>
 

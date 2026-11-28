@@ -61,7 +61,7 @@ export function ExpeditionsGrid({ items }: { items: ExpeditionCard[] }) {
                     alt={e.name}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                   />
                 ) : (
                   /* No stock photo standing in for a real one — a plain panel

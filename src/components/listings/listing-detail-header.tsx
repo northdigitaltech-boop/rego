@@ -31,6 +31,8 @@ export function ListingDetailHeader({
   onToggleSave?: () => void;
 }) {
   const [copied, setCopied] = React.useState(false);
+  /* Restarts the save "pop" each time something is saved. */
+  const [burst, setBurst] = React.useState(0);
   // "Top Rated" needs a review behind it — see lib/ranking-badge.ts.
   badge = visibleRankingBadge(badge, reviews) || undefined;
 
@@ -117,25 +119,35 @@ export function ListingDetailHeader({
         {onToggleSave && (
           <button
             type="button"
-            onClick={onToggleSave}
+            onClick={() => {
+              if (!saved) setBurst((n) => n + 1);
+              onToggleSave();
+            }}
             aria-pressed={saved}
             className={cn(
-              "flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold uppercase transition-colors lg:gap-1.5 lg:rounded-xl lg:px-3.5 lg:py-2 lg:text-sm",
+              "flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold uppercase transition-[transform,background-color,border-color,color] duration-base ease-spring lg:gap-1.5 lg:rounded-xl lg:px-3.5 lg:py-2 lg:text-sm active:scale-[0.96] active:duration-press [@media(pointer:coarse)]:min-h-11 motion-reduce:active:scale-100",
               saved
                 ? "border-red-200 bg-red-50 text-red-600"
                 : "border-border bg-card text-forest hover:border-forest/40"
             )}
           >
-            <Heart className={cn("h-3.5 w-3.5 lg:h-4 lg:w-4", saved && "fill-red-500 text-red-500")} />
+            <Heart
+              key={burst}
+              className={cn(
+                "h-3.5 w-3.5 lg:h-4 lg:w-4",
+                saved && "fill-red-500 text-red-500",
+                saved && burst > 0 && "heart-pop"
+              )}
+            />
             {saved ? "Saved" : "Save"}
           </button>
         )}
         <button
           type="button"
           onClick={share}
-          className="flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold uppercase text-forest transition-colors hover:border-forest/40 lg:gap-1.5 lg:rounded-xl lg:px-3.5 lg:py-2 lg:text-sm"
+          className="flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold uppercase text-forest transition-[transform,border-color] duration-base ease-spring hover:border-forest/40 lg:gap-1.5 lg:rounded-xl lg:px-3.5 lg:py-2 lg:text-sm active:scale-[0.96] active:duration-press [@media(pointer:coarse)]:min-h-11 motion-reduce:active:scale-100"
         >
-          {copied ? <Check className="h-3.5 w-3.5 text-forest-600 lg:h-4 lg:w-4" /> : <Share2 className="h-3.5 w-3.5 lg:h-4 lg:w-4" />}
+          {copied ? <Check className="heart-pop h-3.5 w-3.5 text-forest-600 lg:h-4 lg:w-4" /> : <Share2 className="h-3.5 w-3.5 lg:h-4 lg:w-4" />}
           {copied ? "Copied" : "Share"}
         </button>
       </div>
