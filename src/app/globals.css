@@ -559,3 +559,17 @@ summary:focus-visible,
   to   { transform: translateY(0); opacity: 1; }
 }
 .count-tick { animation: countTick var(--dur-fast) var(--ease-out) both; }
+
+/* ---- Press feedback for EVERY control, not just <Button> ----
+   Checked on the live homepage: 202 buttons and button-like links, and only
+   7 used the shared Button component — the rest are hand-styled, so the
+   press feedback added there never reached them. This gives all of them the
+   same acknowledgement on press.
+   `scale` (the standalone property) is used instead of `transform`, so it
+   combines with any translate/rotate a control already has. :where() keeps
+   specificity at zero: a component that sets its own active state wins. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, [role="button"], summary, a[class*="rounded"]):where(:not(:disabled):not([aria-disabled="true"])):active {
+    scale: 0.97;
+  }
+}
