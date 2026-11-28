@@ -115,6 +115,22 @@ export async function POST(req: Request) {
       if (dup) {
         return NextResponse.json({ ok: false, error: "That email is already in use." }, { status: 409 });
       }
+      /* Trusted-domain policy (phase141). The trigger on auth.users refuses
+         the change regardless; asking first returns the reason instead of a
+         generic database error. Skipped if the migration has not run. */
+      const { data: decision } = await sb.rpc("auth_email_decision", { p_email: email });
+      if (decision === "unsupported" || decision === "disposable") {
+        const { data: msg } = await sb.rpc("auth_reject_message", { p_reason: decision });
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              (typeof msg === "string" && msg) ||
+              "This email domain is not supported. Approve the domain in Authentication & Security first.",
+          },
+          { status: 400 }
+        );
+      }
       const { error } = await sb.auth.admin.updateUserById(userId, { email, email_confirm: true });
       if (error) throw error;
       await sb.from("profiles").update({ email }).eq("id", userId);

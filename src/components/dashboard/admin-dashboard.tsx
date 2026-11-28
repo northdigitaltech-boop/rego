@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useDashboardDrill, DashboardBack } from "@/components/dashboard/dashboard-drill";
 import Link from "next/link";
+import { AdminAuthSecurity } from "@/components/dashboard/admin-auth-security";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -519,6 +520,7 @@ function restaurantToProp(r: RestaurantRow): PropertyRow {
 }
 
 type Tab =
+  | "auth-security"
   | "overview"
   | "analytics"
   | "clients"
@@ -608,6 +610,7 @@ const nav: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "markets", label: "Market & Area Management", icon: Globe },
   { id: "team", label: "Team Management", icon: UsersRound },
   { id: "users", label: "Users", icon: Users },
+  { id: "auth-security", label: "Authentication & Security", icon: ShieldCheck },
 ];
 
 export function AdminDashboard() {
@@ -1147,6 +1150,7 @@ export function AdminDashboard() {
           {tab === "subscription" && <AdminSubscription />}
           {tab === "expeditions" && <AdminExpeditions />}
           {tab === "users" && <UsersTable />}
+          {tab === "auth-security" && <AdminAuthSecurity />}
         </div>
       </div>
 

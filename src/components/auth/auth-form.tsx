@@ -22,6 +22,11 @@ import {
   AlertCircle,
   MailCheck,
   Loader2,
+  LogIn,
+  Github,
+  Facebook,
+  Linkedin,
+  Apple,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -34,6 +39,14 @@ import {
 } from "@/components/auth/auth-context";
 import { type CategorySlug } from "@/lib/data";
 import { checkSignupEmail } from "@/lib/email-validation";
+import {
+  checkEmailPolicy,
+  getPublicAuthSettings,
+  DEFAULT_PUBLIC_AUTH_SETTINGS,
+  OAUTH_PROVIDERS,
+  type OAuthProviderId,
+  type PublicAuthSettings,
+} from "@/lib/email-policy";
 import { sendEmail, verificationCodeEmail } from "@/lib/email";
 import { CategoryPicker } from "@/components/auth/category-picker";
 import { PartnerTermsBox } from "@/components/auth/partner-terms-box";
@@ -43,6 +56,16 @@ import { friendlyAuthError } from "@/lib/auth-errors";
 import { reportSecurity } from "@/lib/security-report";
 
 type Mode = "signin" | "signup";
+
+function ProviderIcon({ id }: { id: OAuthProviderId }) {
+  const cls = "h-[18px] w-[18px]";
+  if (id === "google") return <GoogleMark />;
+  if (id === "github") return <Github className={cls} aria-hidden />;
+  if (id === "facebook") return <Facebook className={cls} aria-hidden />;
+  if (id === "linkedin_oidc") return <Linkedin className={cls} aria-hidden />;
+  if (id === "apple") return <Apple className={cls} aria-hidden />;
+  return <LogIn className={cls} aria-hidden />;
+}
 
 /** Google's mark, inline so the button needs no network request. */
 function GoogleMark() {
@@ -72,7 +95,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     requestPasswordReset,
     resetPassword,
     login,
-    loginWithGoogle,
+    loginWithProvider,
   } = useAuth();
 
   const [name, setName] = React.useState("");
@@ -115,6 +138,69 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const emailCheck =
     isSignup && email.trim().length > 3 ? checkSignupEmail(email) : { ok: true as const };
   const [flash, setFlashMsg] = React.useState("");
+
+  /* Trusted-domain policy (phase141): which sign-in buttons to show and
+     whether registration is open. Defaults are the site as it was, so the
+     form looks right before the answer arrives and if it never does. */
+  const [authSettings, setAuthSettings] = React.useState<PublicAuthSettings>(
+    DEFAULT_PUBLIC_AUTH_SETTINGS
+  );
+  React.useEffect(() => {
+    let alive = true;
+    getPublicAuthSettings().then((s) => alive && setAuthSettings(s));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const registrationsClosed = isSignup && !authSettings.registrationsEnabled;
+
+  /* The server's verdict on the typed address, asked when they leave the
+     field — so an unsupported domain is explained before the form is sent.
+     Keyed to the address it was asked about, so it clears on the next edit. */
+  const [policyNote, setPolicyNote] = React.useState<{ email: string; text: string } | null>(null);
+  const policyError = policyNote && policyNote.email === email.trim().toLowerCase() ? policyNote.text : "";
+  const checkPolicyNow = async () => {
+    const e = email.trim().toLowerCase();
+    if (!isSignup || e.length < 6 || !checkSignupEmail(e).ok) return;
+    const p = await checkEmailPolicy(e);
+    setPolicyNote(p.decision === "ok" ? null : { email: e, text: p.message });
+  };
+
+  /* A social sign-in the server refused comes back as ?error_description=
+     (or in the #fragment). Without this the person lands on a blank sign-in
+     page with no idea their Google account was turned away, or why. */
+  React.useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const desc = q.get("error_description") ?? h.get("error_description");
+    if (!desc) return;
+    setError(friendlyAuthError(desc).message);
+    ["error", "error_code", "error_description"].forEach((k) => q.delete(k));
+    const rest = q.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  }, []);
+
+  const startProvider = async (provider: OAuthProviderId, label: string) => {
+    setError("");
+    /* Carry the chosen category across the redirect. The provider takes
+       the page away, so nothing in React state survives; the role-setup
+       screen reads this back rather than asking the same question twice. */
+    try {
+      if (isSignup && role === "partner" && businessCategory) {
+        sessionStorage.setItem(STASHED_CATEGORY_KEY, businessCategory);
+      }
+    } catch {
+      /* Storage unavailable. They will be asked again — mildly annoying,
+         not broken. */
+    }
+    try {
+      await loginWithProvider(provider, redirectTo || undefined);
+    } catch (err) {
+      setError(
+        friendlyAuthError(err instanceof Error ? err.message : `Could not reach ${label}.`).message
+      );
+    }
+  };
 
   // Email verification state
   const [verifyEmail, setVerifyEmail] = React.useState<string | null>(null);
@@ -247,6 +333,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
     }
     // Block fake / disposable emails at signup.
     if (isSignup) {
+      if (registrationsClosed) {
+        setError("New registration is currently closed. Please try again later.");
+        return;
+      }
       const check = checkSignupEmail(email);
       if (!check.ok) {
         setError(check.error ?? "Please enter a valid email address.");
@@ -712,47 +802,44 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </div>
           )}
 
-          {/* Google first: it skips the confirm-email step entirely, which is
-              where most signups are lost. */}
-          <button
-            type="button"
-            onClick={async () => {
-              setError("");
-              /* Carry the chosen category across the redirect. Google takes
-                 the page away, so nothing in React state survives; the
-                 role-setup screen reads this back rather than asking the
-                 same question a second time. */
-              try {
-                if (isSignup && role === "partner" && businessCategory) {
-                  sessionStorage.setItem(STASHED_CATEGORY_KEY, businessCategory);
-                }
-              } catch {
-                /* Storage unavailable. They will be asked again — mildly
-                   annoying, not broken. */
-              }
-              try {
-                await loginWithGoogle(redirectTo || undefined);
-              } catch (err) {
-                setError(
-                  friendlyAuthError(
-                    err instanceof Error ? err.message : "Could not reach Google."
-                  ).message
-                );
-              }
-            }}
-            className="mt-6 flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-white px-4 py-3 text-sm font-semibold text-forest transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-          >
-            <GoogleMark />
-            Continue with Google
-          </button>
+          {registrationsClosed && (
+            <div role="status" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+              New registration is currently closed. If you already have an
+              account, please sign in.
+            </div>
+          )}
 
-          <div className="my-5 flex items-center gap-3">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-xs font-medium text-muted-foreground">
-              or use your email
-            </span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          {/* Social sign-in first: it skips the confirm-email step, which is
+              where most signups are lost. Which providers appear is set by
+              Super Admin; a new account made this way passes the same
+              trusted-domain check on the server as an email signup. */}
+          {!registrationsClosed && authSettings.oauthProviders.length > 0 && (
+            <div className="mt-6 space-y-2.5">
+              {OAUTH_PROVIDERS.filter((p) => authSettings.oauthProviders.includes(p.id)).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => startProvider(p.id, p.label)}
+                  className="flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-white px-4 py-3 text-sm font-semibold text-forest transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
+                >
+                  <ProviderIcon id={p.id} />
+                  Continue with {p.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!registrationsClosed && authSettings.oauthProviders.length > 0 ? (
+            <div className="my-5 flex items-center gap-3">
+              <span className="h-px flex-1 bg-border" />
+              <span className="text-xs font-medium text-muted-foreground">
+                or use your email
+              </span>
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          ) : (
+            <div className="mt-6" />
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignup && (
@@ -899,6 +986,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   autoCapitalize="none"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  onBlur={checkPolicyNow}
+                  aria-invalid={isSignup && (!emailCheck.ok || !!policyError)}
                   placeholder="you@example.com"
                   className="w-full bg-transparent text-sm text-forest placeholder:text-muted-foreground focus:outline-none"
                 />
@@ -918,7 +1007,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   )}
                 </p>
               )}
-              {isSignup && emailCheck.ok && (
+              {isSignup && emailCheck.ok && policyError && (
+                <p role="alert" className="mt-1.5 text-xs font-semibold text-red-600">
+                  {policyError}
+                </p>
+              )}
+              {isSignup && emailCheck.ok && !policyError && (
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   Use a real email — you&apos;ll need it to verify your account and receive bookings.
                 </p>
@@ -978,7 +1072,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               type="submit"
               variant="gold"
               size="lg"
-              disabled={busy || !humanOk}
+              disabled={busy || !humanOk || registrationsClosed}
               aria-busy={busy}
               className="w-full gap-2 rounded-lg bg-forest-600 text-white hover:bg-forest-700 disabled:opacity-70"
             >

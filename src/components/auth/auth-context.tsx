@@ -5,6 +5,7 @@ import * as React from "react";
 import { supabase } from "@/lib/supabase";
 import { type CategorySlug } from "@/lib/data";
 import { checkSignupEmail } from "@/lib/email-validation";
+import { checkEmailPolicy, type OAuthProviderId } from "@/lib/email-policy";
 import { notifyWelcome } from "@/lib/notify-events";
 import { clearStaffProfileCache } from "@/lib/staff-portal";
 
@@ -44,6 +45,8 @@ interface AuthContextValue {
   login: (email: string, password: string, captchaToken?: string) => Promise<void>;
   /** Google OAuth. Redirects away, so it never resolves on success. */
   loginWithGoogle: (redirectTo?: string) => Promise<void>;
+  /** Any enabled OAuth provider. New accounts still pass the domain policy. */
+  loginWithProvider: (provider: OAuthProviderId, redirectTo?: string) => Promise<void>;
   /** Record the role an OAuth user picks on their first visit. */
   chooseRole: (role: AccountRole, businessCategory?: CategorySlug) => Promise<void>;
   loginAsGuest: () => void;
@@ -188,6 +191,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const check = checkSignupEmail(e);
       if (!check.ok) throw new Error(check.error ?? "Please enter a valid email address.");
 
+      /* Trusted-domain policy (phase141). Asked of the database so an
+         admin-approved company domain is honoured; the server enforces the
+         same rule again on the insert, so this is for the message only. */
+      const policy = await checkEmailPolicy(e);
+      if (policy.decision !== "ok") throw new Error(policy.message);
+
       const { data, error } = await supabase.auth.signUp({
         email: e,
         password,
@@ -290,18 +299,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * skip the confirm-email step entirely — which removes the single biggest
    * drop-off point in the signup flow.
    */
-  const loginWithGoogle = React.useCallback(async (redirectTo?: string) => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const next = redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : "";
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${origin}/signin${next}`,
-        queryParams: { prompt: "select_account" },
-      },
-    });
-    if (error) throw new Error(error.message);
-  }, []);
+  const loginWithProvider = React.useCallback(
+    async (provider: OAuthProviderId, redirectTo?: string) => {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const next = redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : "";
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${origin}/signin${next}`,
+          /* Ask each provider for the email address — the domain policy and
+             account linking both depend on it. */
+          scopes: provider === "azure" ? "email" : provider === "github" ? "user:email" : undefined,
+          queryParams: provider === "google" ? { prompt: "select_account" } : undefined,
+        },
+      });
+      if (error) throw new Error(error.message);
+    },
+    []
+  );
+  const loginWithGoogle = React.useCallback(
+    (redirectTo?: string) => loginWithProvider("google", redirectTo),
+    [loginWithProvider]
+  );
 
   /**
    * Finish setting up an account that arrived via Google.
@@ -467,6 +486,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         updateProfile,
         login,
         loginWithGoogle,
+        loginWithProvider,
         chooseRole,
         loginAsGuest,
         logout,

@@ -247,6 +247,19 @@ export async function POST(req: Request) {
           );
         }
 
+        /* Trusted-domain policy (phase141). An invite creates an account, so
+           it obeys the same rule as a signup — the database refuses it
+           either way; this says why. No answer (migration not run) = proceed. */
+        const { data: decision } = await sb.rpc("auth_email_decision", { p_email: email });
+        if (decision === "unsupported" || decision === "disposable") {
+          return bad(
+            decision === "disposable"
+              ? "Temporary or disposable email addresses are not permitted. Please use a permanent email address."
+              : `${email} is on an email domain that is not approved. Add the domain under Authentication & Security → Trusted domains, then invite again.`,
+            400
+          );
+        }
+
         const { data: link, error: linkErr } = await sb.auth.admin.generateLink({
           type: "invite",
           email,

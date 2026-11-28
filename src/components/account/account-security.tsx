@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { checkEmailPolicy } from "@/lib/email-policy";
 import { KeyRound, Mail, Phone, Eye, EyeOff, CheckCircle2, Loader2 } from "lucide-react";
 
 import { supabase } from "@/lib/supabase";
@@ -88,6 +89,13 @@ export function AccountSecurity() {
     if (next === currentEmail.toLowerCase()) return setEmailNote({ kind: "err", text: "That is already your email." });
     setEmailBusy(true);
     try {
+      /* Same trusted-domain policy as registration; the database refuses
+         the change too (phase141 trigger), this just explains why first. */
+      const policy = await checkEmailPolicy(next);
+      if (policy.decision !== "ok") {
+        setEmailNote({ kind: "err", text: policy.message });
+        return;
+      }
       const { error } = await supabase.auth.updateUser({ email: next });
       if (error) throw error;
       if (uid) await supabase.from("profiles").update({ email: next }).eq("id", uid);

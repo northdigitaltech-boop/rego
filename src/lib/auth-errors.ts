@@ -19,6 +19,24 @@ export interface FriendlyError {
 export function friendlyAuthError(raw: string): FriendlyError {
   const m = raw.toLowerCase();
 
+  /* Trusted-domain policy (phase141). These sentences are written by the
+     database and are already the wording the user should read. */
+  if (/email domain is not supported|disposable email addresses are not permitted|registration is currently closed/.test(m)) {
+    return { message: raw };
+  }
+  /* Supabase hides the reason when a database trigger refuses a new
+     account (the backstop when the Before-User-Created hook is not the
+     one that answered). The domain policy is by far the likeliest cause. */
+  if (/database error saving new user/.test(m)) {
+    return {
+      message:
+        "We couldn't create an account with that email. Please use a trusted email provider such as Gmail, Outlook, Yahoo, or iCloud.",
+    };
+  }
+  if (/signups not allowed|signup is disabled|signups are disabled/.test(m)) {
+    return { message: "New registration is currently closed. Please try again later." };
+  }
+
   if (/invalid login credentials|invalid_grant/.test(m)) {
     return {
       message:
@@ -68,7 +86,7 @@ export function friendlyAuthError(raw: string): FriendlyError {
   if (/provider is not enabled|unsupported provider/.test(m)) {
     return {
       message:
-        "Google sign-in isn't available right now. Please use your email and password below.",
+        "That sign-in option isn't available right now. Please use your email and password below.",
     };
   }
 
