@@ -44,6 +44,16 @@ export async function getAvatarsByEmail(
   }
   if (missing.length === 0) return out;
 
+  /* Signed out: neither the function nor the view is granted to anon, so
+     asking only logs two "permission denied" errors per page. Not cached —
+     the same addresses resolve as soon as the person signs in. */
+  try {
+    const { data: s } = await supabase.auth.getSession();
+    if (!s.session) return out;
+  } catch {
+    return out;
+  }
+
   try {
     /* A function, not the public_avatars view.
      *
