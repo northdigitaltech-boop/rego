@@ -60,7 +60,18 @@ jobs:
       - name: Build debug APK, release APK and bundle
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
+          set +e
+          ./gradlew --no-daemon --stacktrace assembleDebug assembleRelease bundleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            # Surface the reason on the run page (annotations and the summary
+            # are visible without opening the raw log).
+            reason=$(grep -A 12 "What went wrong" "$RUNNER_TEMP/gradle.log" | head -14)
+            [ -z "$reason" ] && reason=$(tail -25 "$RUNNER_TEMP/gradle.log")
+            { echo '### Gradle build failed'; echo '```'; echo "$reason"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Gradle build failed::$(echo "$reason" | tr '\n' ' ' | cut -c1-900)"
+          fi
+          exit "$code"
 
       - name: Sign release
         if: env.KS_B64 != ''
