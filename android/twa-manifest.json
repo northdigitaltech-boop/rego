@@ -12,7 +12,7 @@
   "navigationDividerColorDark": "#011E11",
   "backgroundColor": "#011E11",
   "enableNotifications": true,
-  "startUrl": "/?source=twa",
+  "startUrl": "/launch.html?source=twa",
   "iconUrl": "https://rego.services/icons/icon-512.png",
   "maskableIconUrl": "https://rego.services/icons/icon-maskable-512.png",
   "monochromeIconUrl": "https://rego.services/icons/icon-monochrome-512.png",
@@ -21,8 +21,8 @@
     "path": "./android.keystore",
     "alias": "rego-upload"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [
     {
       "name": "Search stays",
@@ -58,5 +58,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "1.0.0"
+  "appVersion": "1.0.1"
 }

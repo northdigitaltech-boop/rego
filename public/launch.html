@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F4C3A">
+<meta name="robots" content="noindex, nofollow">
+<title>REGO</title>
+<!--
+  Android app launch screen (Trusted Web Activity start URL).
+
+  Why this page exists: Chrome keeps the native splash on screen until the
+  first page paints. The homepage is heavy, so on a phone network that meant
+  10-15 seconds of a still image. This page is tiny, paints almost at once
+  (and is cached by the service worker), shows a short animated REGO mark,
+  and immediately sends the app on to the homepage. Chrome keeps this page
+  visible until the homepage has something to show.
+
+  No secrets, no tracking, no network calls of its own.
+-->
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #011E11; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff;
+    overflow: hidden; -webkit-tap-highlight-color: transparent;
+  }
+  .mark {
+    width: 132px; height: 132px; border-radius: 32px;
+    animation: rise 700ms cubic-bezier(.2,.8,.2,1) both, breathe 2.4s ease-in-out 700ms infinite;
+  }
+  .word {
+    margin-top: 18px; font-weight: 800; font-size: 26px; letter-spacing: .32em; padding-left: .32em;
+    animation: fade 600ms ease-out 250ms both;
+  }
+  .tag {
+    margin-top: 6px; font-size: 12px; letter-spacing: .08em; color: rgba(255,255,255,.62);
+    animation: fade 600ms ease-out 400ms both;
+  }
+  .bar {
+    position: relative; margin-top: 28px; width: 120px; height: 3px; border-radius: 3px;
+    background: rgba(255,255,255,.12); overflow: hidden;
+    animation: fade 400ms ease-out 500ms both;
+  }
+  .bar::after {
+    content: ""; position: absolute; inset: 0; width: 40%; border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #E5B94B, transparent);
+    animation: slide 1.1s ease-in-out infinite;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .mark, .word, .tag, .bar, .bar::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <img class="mark" src="/icons/icon-maskable-512.png" width="132" height="132" alt="">
+  <div class="word">REGO</div>
+  <div class="tag">Gilgit-Baltistan, in one place</div>
+  <div class="bar" role="progressbar" aria-label="Loading"></div>
+  <noscript><p><a href="/" style="color:#E5B94B">Continue</a></p></noscript>
+  <script>
+    (function () {
+      // Remember that this session is the Android app (see src/lib/installed-app.ts).
+      try { sessionStorage.setItem("rego_in_android_app", "1"); } catch (e) {}
+      // Let the first frame paint (this is what removes the native splash),
+      // then go to the homepage. replace() keeps this page out of history,
+      // so Back never returns to the loader.
+      requestAnimationFrame(function () {
+        setTimeout(function () { location.replace("/?source=twa"); }, 60);
+      });
+    })();
+  </script>
+</body>
+</html>

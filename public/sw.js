@@ -31,9 +31,12 @@
 
 /* Bumping this string is what retires an old cache. It is derived
    from the deploy, so a new build gets a new cache automatically. */
-const VERSION = "rego-v1";
+const VERSION = "rego-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = "/offline";
+/* Android app launch screen — static, holds no data, safe to serve from cache
+   so the app's first frame does not wait for the network. */
+const LAUNCH_URL = "/launch.html";
 
 /* Path prefixes the worker must never touch. Private areas and
    anything that can mutate state or return per-user data. */
@@ -58,8 +61,10 @@ self.addEventListener("install", (event) => {
          stale shell after a deploy. */
       await cache.addAll([
         OFFLINE_URL,
+        LAUNCH_URL,
         "/icons/icon-192.png",
         "/icons/icon-512.png",
+        "/icons/icon-maskable-512.png",
       ]).catch(() => {
         /* A precache miss must not abort installation. The worker
            still functions; the offline page just falls back to the
@@ -152,6 +157,29 @@ self.addEventListener("fetch", (event) => {
         } catch {
           return Response.error();
         }
+      })()
+    );
+    return;
+  }
+
+  /* 5b. The app launch screen — cache-first, refreshed in the background.
+         It only shows a logo and redirects; nothing on it can go stale. */
+  if (req.mode === "navigate" && url.pathname === LAUNCH_URL) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        const cached = await cache.match(LAUNCH_URL);
+        const network = fetch(LAUNCH_URL)
+          .then((res) => {
+            if (isStorable(res)) cache.put(LAUNCH_URL, res.clone());
+            return res;
+          })
+          .catch(() => null);
+        if (cached) {
+          event.waitUntil(network);
+          return cached;
+        }
+        return (await network) || (await caches.match(OFFLINE_URL)) || Response.error();
       })()
     );
     return;
