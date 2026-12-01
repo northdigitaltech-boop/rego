@@ -13,7 +13,7 @@ the next launch. No WebView wrapper is used (fallback is Chrome Custom Tabs).
 | Start URL | `/?source=twa` |
 | Display | `standalone` — no address bar, status bar kept in brand green |
 | Orientation | follows the device (phones and tablets) |
-| Target / compile SDK | 36 · min SDK 21 |
+| Target / compile SDK | 36 · min SDK 24 (Android 7.0+) |
 | Generator | Bubblewrap 1.28 (`@bubblewrap/core`) |
 | Project | `android/` (config: `android/twa-manifest.json`) |
 
