@@ -245,6 +245,20 @@ export function AccountSecurity() {
           Save phone number
         </button>
       </form>
+
+      {/* Delete account — required by Google Play for the Android app. */}
+      <div className="space-y-2 border-t border-border pt-5">
+        <p className="text-sm font-semibold text-forest">Delete account</p>
+        <p className="text-xs text-muted-foreground">
+          Ask us to delete your Rego account and the data linked to it.
+        </p>
+        <a
+          href="/account/delete"
+          className="inline-flex items-center gap-2 rounded-lg border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50"
+        >
+          Request account deletion
+        </a>
+      </div>
     </div>
   );
 }

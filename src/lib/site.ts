@@ -227,3 +227,13 @@ export const partnerTerms: {
   listingFee: null,
   payoutTiming: null,
 };
+
+/**
+ * Account deletion (Google Play requirement — see /account/delete).
+ * [NEEDS OWNER INPUT] confirm this is the timeline Rego will honour; it is
+ * shown to users as a commitment.
+ */
+export const accountDeletion = {
+  /** Requests are completed within this many days. */
+  completeWithinDays: 30,
+} as const;

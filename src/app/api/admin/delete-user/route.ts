@@ -96,13 +96,13 @@ export async function POST(req: Request) {
   }
 
   // 2) Parse + validate.
-  let body: { userId?: string; deleteListings?: boolean; note?: string };
+  let body: { userId?: string; deleteListings?: boolean; note?: string; deletionRequestId?: string };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
-  const { userId, deleteListings, note } = body;
+  const { userId, deleteListings, note, deletionRequestId } = body;
   if (!userId) {
     return NextResponse.json({ ok: false, error: "Missing user." }, { status: 400 });
   }
@@ -165,6 +165,21 @@ export async function POST(req: Request) {
       field: deleteListings ? "delete_account_and_listings" : "delete_account",
       note: note.trim().slice(0, 500),
     });
+
+    // 5) If this completes a user's own deletion request (phase142), close it.
+    if (deletionRequestId) {
+      await sb
+        .from("account_deletion_requests")
+        .update({
+          status: "completed",
+          processed_at: new Date().toISOString(),
+          processed_by: caller.user.id,
+          admin_note: note.trim().slice(0, 1000),
+        })
+        .eq("id", deletionRequestId)
+        .eq("user_id", userId)
+        .eq("status", "pending");
+    }
 
     return NextResponse.json({ ok: true, email: targetEmail, removedListings });
   } catch (e) {

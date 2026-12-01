@@ -136,8 +136,8 @@ Android settings). Website changes need no new app version.
       (`android/store_icon.png`), 1024×500 feature graphic, at least 2 phone
       screenshots (and 7"/10" tablet screenshots if you target tablets).
 - [ ] Privacy policy URL: `https://rego.services/legal/privacy`.
-- [ ] **Account deletion URL — required by Play for apps with accounts.**
-      REGO has no self-service "delete my account" page yet. See section 7.
+- [ ] Account deletion URL: `https://rego.services/account/delete`
+      (run `supabase/phase142-account-deletion-requests.sql` first).
 - [ ] Data safety form (section 5).
 - [ ] Content rating questionnaire, target audience (18+ recommended — bookings
       and payments), ads declaration (**No ads**), news app: No.
@@ -165,7 +165,7 @@ declaration; review each item.
 | App interactions / diagnostics | Yes | Google Analytics, Ahrefs, Vercel Analytics | Consent banner on the site |
 | Shared with third parties | Service providers only | Supabase, Cloudinary, Google, Vercel, email provider | Booking details are shared with the provider you book |
 | Encrypted in transit | Yes | HTTPS everywhere | |
-| Users can request deletion | **Must be added** | | See section 7 |
+| Users can request deletion | Yes | `/account/delete`, also in every dashboard's Account tab | Completed by an admin from **Admin → Deletion Requests** |
 
 ---
 
@@ -195,8 +195,9 @@ Android permissions requested: `POST_NOTIFICATIONS` (Android 13+) and location
 
 ## 7. Open items before Play submission
 
-1. **Account deletion** — Play requires an in-app path *and* a web URL where a
-   user can request account and data deletion. Not present yet.
+1. ~~Account deletion~~ — done: `/account/delete` (web and in-app), admin
+   queue under **Deletion Requests**. Run `phase142` in Supabase. Confirm the
+   30-day promise (`accountDeletion` in `src/lib/site.ts`).
 2. **Push notifications** — website side not built (section 6).
 3. **Play app-signing fingerprint** in Vercel after the first upload.
 4. Store graphics and screenshots.

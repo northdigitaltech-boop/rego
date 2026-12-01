@@ -247,6 +247,11 @@ export function Footer() {
             <li>
               <CookieSettingsLink className="text-white/65 transition-colors hover:text-gold" />
             </li>
+            <li>
+              <Link href="/account/delete" className="text-white/65 transition-colors hover:text-gold">
+                Delete account
+              </Link>
+            </li>
           </ul>
         </div>
 

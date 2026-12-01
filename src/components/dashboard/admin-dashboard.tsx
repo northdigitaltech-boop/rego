@@ -4,6 +4,7 @@ import * as React from "react";
 import { useDashboardDrill, DashboardBack } from "@/components/dashboard/dashboard-drill";
 import Link from "next/link";
 import { AdminAuthSecurity } from "@/components/dashboard/admin-auth-security";
+import { AdminDeletionRequests } from "@/components/dashboard/admin-deletion-requests";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -521,6 +522,7 @@ function restaurantToProp(r: RestaurantRow): PropertyRow {
 
 type Tab =
   | "auth-security"
+  | "deletion-requests"
   | "overview"
   | "analytics"
   | "clients"
@@ -611,6 +613,7 @@ const nav: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "team", label: "Team Management", icon: UsersRound },
   { id: "users", label: "Users", icon: Users },
   { id: "auth-security", label: "Authentication & Security", icon: ShieldCheck },
+  { id: "deletion-requests", label: "Deletion Requests", icon: Trash2 },
 ];
 
 export function AdminDashboard() {
@@ -1151,6 +1154,7 @@ export function AdminDashboard() {
           {tab === "expeditions" && <AdminExpeditions />}
           {tab === "users" && <UsersTable />}
           {tab === "auth-security" && <AdminAuthSecurity />}
+          {tab === "deletion-requests" && <AdminDeletionRequests />}
         </div>
       </div>
 
