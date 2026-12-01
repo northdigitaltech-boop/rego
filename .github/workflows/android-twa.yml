@@ -1,0 +1,84 @@
+# Builds the REGO Android app (Trusted Web Activity) from android/.
+#
+# Run it from GitHub → Actions → "Android (TWA) build" → Run workflow.
+# Outputs (download from the run's Artifacts section):
+#   rego-debug.apk          install on a phone for testing
+#   rego-release-signed.apk signed with the upload key, for testing the
+#                           real release (asset links verify with this key)
+#   rego-release.aab        signed bundle to upload to Google Play
+#
+# Signing uses repository secrets (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_BASE64   the upload keystore file, base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD keystore password
+#   ANDROID_KEY_PASSWORD      key password
+#   ANDROID_KEY_ALIAS         key alias (rego-upload)
+# Without them only the debug APK is produced. The keystore is written to the
+# runner's temp dir and never committed. See docs/ANDROID-TWA.md.
+name: Android (TWA) build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android-twa.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build debug APK, release APK and bundle
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease
+
+      - name: Sign release
+        if: env.KS_B64 != ''
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/upload.keystore"
+          echo "$KS_B64" | base64 -d > "$KS"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir -p out
+          "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk out/aligned.apk
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+            --out out/rego-release-signed.apk out/aligned.apk
+          "$BT/apksigner" verify --print-certs out/rego-release-signed.apk | grep -i "SHA-256"
+          cp app/build/outputs/bundle/release/app-release.aab out/rego-release.aab
+          jarsigner -keystore "$KS" -storepass "$KS_PASS" -keypass "$KEY_PASS" \
+            out/rego-release.aab "$KEY_ALIAS"
+          jarsigner -verify out/rego-release.aab
+          echo "Upload key SHA-256 (put this in ANDROID_SHA256_CERT_FINGERPRINTS on Vercel):"
+          keytool -list -v -keystore "$KS" -storepass "$KS_PASS" -alias "$KEY_ALIAS" | grep "SHA256:"
+          rm -f "$KS" out/aligned.apk
+
+      - name: Collect debug APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk out/rego-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rego-android-${{ github.run_number }}
+          path: android/out/
+          retention-days: 14

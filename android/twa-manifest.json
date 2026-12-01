@@ -1,0 +1,62 @@
+{
+  "packageId": "services.rego.app",
+  "host": "rego.services",
+  "name": "REGO",
+  "launcherName": "REGO",
+  "display": "standalone",
+  "themeColor": "#0F4C3A",
+  "themeColorDark": "#0F4C3A",
+  "navigationColor": "#011E11",
+  "navigationColorDark": "#011E11",
+  "navigationDividerColor": "#011E11",
+  "navigationDividerColorDark": "#011E11",
+  "backgroundColor": "#011E11",
+  "enableNotifications": true,
+  "startUrl": "/?source=twa",
+  "iconUrl": "https://rego.services/icons/icon-512.png",
+  "maskableIconUrl": "https://rego.services/icons/icon-maskable-512.png",
+  "monochromeIconUrl": "https://rego.services/icons/icon-monochrome-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "rego-upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Search stays",
+      "shortName": "Stays",
+      "url": "/categories/hotels?source=twa",
+      "chosenIconUrl": "https://rego.services/icons/icon-192.png"
+    },
+    {
+      "name": "Road updates",
+      "shortName": "Roads",
+      "url": "/roadside/updates?source=twa",
+      "chosenIconUrl": "https://rego.services/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://rego.services/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://rego.services/",
+  "minSdkVersion": 21,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

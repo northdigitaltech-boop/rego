@@ -4,6 +4,7 @@ import * as React from "react";
 import { Download } from "lucide-react";
 
 import { OPEN_INSTALL_EVENT } from "@/components/pwa/install-prompt";
+import { isInstalledApp } from "@/lib/installed-app";
 
 /* ============================================================
  * A permanent way to install the app.
@@ -28,10 +29,7 @@ export function InstallAppButton({ className }: { className?: string }) {
   React.useEffect(() => {
     /* Rendered only after mount: it depends on how the page is being
        displayed, which the server cannot know without guessing wrong. */
-    const installed =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as { standalone?: boolean }).standalone === true;
-    setShow(!installed);
+    setShow(!isInstalledApp());
   }, []);
 
   if (!show) return null;

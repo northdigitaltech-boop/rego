@@ -32,6 +32,14 @@ const nextConfig = {
       },
     ];
   },
+  /* Android app (Trusted Web Activity): Digital Asset Links must be served at
+     this exact path with status 200 and no redirect. Generated from an env
+     var by /api/android-assetlinks — see src/lib/asset-links.ts. */
+  async rewrites() {
+    return [
+      { source: "/.well-known/assetlinks.json", destination: "/api/android-assetlinks" },
+    ];
+  },
   async headers() {
     return [
       /* ================================================================

@@ -38,3 +38,7 @@ next-env.d.ts
 # Company presentation — build scripts, deck and screenshots stay local.
 # Kept out of a public repo deliberately.
 presentation/
+
+# Android signing keys — never commit
+*.keystore
+*.jks

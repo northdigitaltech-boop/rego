@@ -6,6 +6,7 @@ import Image from "next/image";
 import {
   X, Download, Share, PlusSquare, Zap, Bell, MoreVertical, Smartphone,
 } from "lucide-react";
+import { isInstalledApp } from "@/lib/installed-app";
 
 
 /* ============================================================
@@ -34,10 +35,7 @@ type Platform = "android" | "ios" | "other";
 
 function isStandalone(): boolean {
   if (typeof window === "undefined") return false;
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (window.navigator as { standalone?: boolean }).standalone === true
-  );
+  return isInstalledApp();
 }
 
 /** iOS can only install from Safari — Chrome/Firefox on iOS cannot. */

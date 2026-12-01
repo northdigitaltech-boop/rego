@@ -1,0 +1,19 @@
+# ---- NEVER COMMIT SIGNING KEYS OR PASSWORDS ----
+*.keystore
+*.jks
+*.p12
+*.pem
+keystore.properties
+signing.properties
+
+# Build outputs (rebuild with `bubblewrap build`)
+*.apk
+*.aab
+*.idsig
+build/
+app/build/
+.gradle/
+local.properties
+.idea/
+*.iml
+captures/
