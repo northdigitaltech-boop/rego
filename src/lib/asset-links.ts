@@ -19,6 +19,13 @@
 
 export const ANDROID_PACKAGE_NAME = "services.rego.app";
 
+/** Certificates always trusted, so the app works without any env setup.
+ *  Upload key (rego-upload), created 1 Dec 2026. Add Google Play's app
+ *  signing key here (or in the env var) after the first Play upload. */
+export const BUILT_IN_FINGERPRINTS = [
+  "F6:8C:6B:3B:AD:47:DE:0B:E5:6A:B6:24:20:2D:1A:C9:41:6F:E6:A5:E0:BC:3C:8B:66:8C:7E:90:0D:26:F1:18",
+];
+
 const FINGERPRINT_RE = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/;
 
 /** Normalises "aa:bb..." / "AABB..." to "AA:BB:...". Returns null if not a SHA-256. */
