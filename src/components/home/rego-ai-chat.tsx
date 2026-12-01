@@ -16,6 +16,7 @@ import { AiThinkingSteps } from "@/components/home/ai-thinking-steps";
 import { ChatMarkdown } from "@/components/home/chat-markdown";
 import { MIN_VISIBLE_MS, REQUEST_TIMEOUT_MS } from "@/lib/ai-progress";
 import { type Suggestion } from "@/lib/ai-suggestions";
+import { hasRating } from "@/components/ui/rating";
 
 interface Msg {
   id: number;
@@ -391,7 +392,7 @@ function ResultCard({ listing: l, onNavigate }: { listing: Listing; onNavigate?:
         <p className="mt-1 line-clamp-1 font-display text-sm font-bold text-forest group-hover:text-forest-600">{l.title}</p>
         <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {l.location}</span>
-          <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-gold text-gold" /> {l.rating.toFixed(1)}</span>
+          {hasRating(l.rating, l.reviews) && <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-gold text-gold" /> {l.rating.toFixed(1)}</span>}
         </div>
         <p className="mt-1 font-display text-sm font-bold text-forest">
           {l.price > 0 ? <>{formatPrice(l.price)}<span className="text-[10px] font-normal text-muted-foreground">/{l.unit}</span></> : "Enquire"}

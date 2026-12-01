@@ -79,7 +79,8 @@ export function ListingDetailHeader({
               <MapPin className="h-4 w-4 text-forest-600" /> {location}
             </span>
           )}
-          {typeof rating === "number" && (
+          {/* Stars only once a real review exists — never "0.0 (0 reviews)". */}
+          {typeof rating === "number" && rating > 0 && (reviews ?? 0) > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <span className="flex items-center gap-0.5">
                 {Array.from({ length: 5 }).map((_, i) => (
@@ -94,9 +95,9 @@ export function ListingDetailHeader({
                 ))}
               </span>
               <span className="font-semibold text-forest">{rating.toFixed(1)}</span>
-              {typeof reviews === "number" && (
-                <span className="text-muted-foreground">({reviews} reviews)</span>
-              )}
+              <span className="text-muted-foreground">
+                ({reviews} {reviews === 1 ? "review" : "reviews"})
+              </span>
             </span>
           )}
         </div>

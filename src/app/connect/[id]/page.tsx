@@ -188,7 +188,6 @@ export default async function TravelerProfilePage({
                     reviews={t.reviews}
                     showCount
                     starClass="h-4 w-4"
-                    emptyLabel="No reviews yet"
                     className="font-semibold text-forest"
                   />
                   {t.nationality && (
@@ -599,9 +598,11 @@ function PreviousTripCard({ trip }: { trip: SoloPreviousTrip }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-display text-base font-bold text-forest">{trip.destination}</p>
+          {Number(trip.rating) > 0 && (
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest">
-            <Star className="h-3.5 w-3.5 fill-gold text-gold" /> {Number(trip.rating || 0).toFixed(1)}
+            <Star className="h-3.5 w-3.5 fill-gold text-gold" /> {Number(trip.rating).toFixed(1)}
           </span>
+          )}
         </div>
         {trip.date && <p className="text-xs text-muted-foreground">{trip.date}</p>}
         {trip.story && (

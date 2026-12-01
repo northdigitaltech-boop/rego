@@ -38,6 +38,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { GalleryGrid } from "@/components/listings/profile-gallery";
 import { AvailabilityDot, waLink } from "@/components/roadside/provider-list";
 import { RoadsideRequestModal } from "@/components/roadside/request-modal";
+import { hasRating } from "@/components/ui/rating";
 
 export function RoadsideProviderProfile({
   provider,
@@ -105,12 +106,14 @@ export function RoadsideProviderProfile({
                 <AvailabilityDot status={provider.availability_status} />
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                {hasRating(provider.rating, provider.total_reviews) && (
                 <span className="flex items-center gap-1 font-semibold text-forest">
                   <Star className="h-4 w-4 fill-gold text-gold" /> {Number(provider.rating).toFixed(1)}
                   <span className="font-normal text-muted-foreground">
-                    ({provider.total_reviews} reviews)
+                    ({provider.total_reviews} {provider.total_reviews === 1 ? "review" : "reviews"})
                   </span>
                 </span>
+                )}
                 {provider.response_time && (
                   <span className="inline-flex items-center gap-1 text-muted-foreground">
                     <Clock className="h-4 w-4" /> {provider.response_time}
@@ -438,6 +441,10 @@ function ReviewsSection({
     }
   };
 
+  /* Hidden from the public until the first real review; a customer who may
+     write it still sees the form. */
+  if (reviews.length === 0 && !canReview && !done) return null;
+
   return (
     <section>
       <h2 className="font-display text-xl font-bold text-forest">
@@ -496,16 +503,14 @@ function ReviewsSection({
       )}
 
       {/* Signed-in but not eligible yet */}
-      {user && !canReview && !done && (
+      {user && !canReview && !done && reviews.length > 0 && (
         <p className="mt-3 text-sm text-muted-foreground">
           You can leave a review once you have a completed request with this provider.
         </p>
       )}
 
       {/* List */}
-      {reviews.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">No reviews yet.</p>
-      ) : (
+      {reviews.length === 0 ? null : (
         <div className="mt-3 space-y-3">
           {reviews.map((r) => (
             <RoadsideReviewCard

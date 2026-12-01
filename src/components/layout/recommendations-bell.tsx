@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Sparkles, MapPin, Star, ArrowRight, X } from "lucide-react";
 
 import { photo, formatPrice, cn } from "@/lib/utils";
+import { hasRating } from "@/components/ui/rating";
 
 interface RecItem {
   id: string;
@@ -144,9 +145,11 @@ export function RecommendationsBell({
               <span className="inline-flex items-center gap-0.5">
                 <MapPin className="h-3 w-3" /> {r.location}
               </span>
+              {hasRating(r.rating) && (
               <span className="inline-flex items-center gap-0.5">
                 <Star className="h-3 w-3 fill-gold text-gold" /> {r.rating.toFixed(1)}
               </span>
+              )}
             </span>
             {r.price > 0 && (
               <span className="block text-xs font-bold text-forest">

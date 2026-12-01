@@ -28,6 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { type Listing } from "@/lib/data";
 import { cn, formatPrice, photo } from "@/lib/utils";
+import { hasRating } from "@/components/ui/rating";
 
 
 const specialties = ["Landscape", "Wedding", "Drone / Aerial", "Portrait", "Travel"];
@@ -81,7 +82,6 @@ export function PhotographerProfile({ listing }: { listing: Listing }) {
     { id: "overview", label: "Overview" },
     { id: "portfolio", label: "Portfolio" },
     { id: "packages", label: "Packages" },
-    { id: "reviews", label: `Reviews (${listing.reviews})` },
     { id: "contact", label: "Contact" },
   ];
 
@@ -133,13 +133,15 @@ export function PhotographerProfile({ listing }: { listing: Listing }) {
                   {listing.title}
                   <BadgeCheck className="h-6 w-6 text-gold" />
                 </h1>
+                {hasRating(listing.rating, listing.reviews) && (
                 <div className="mt-1 flex items-center gap-1 text-sm font-semibold text-white">
                   <Star className="h-4 w-4 fill-gold text-gold" />
                   {listing.rating.toFixed(1)}
                   <span className="font-normal text-white/75">
-                    ({listing.reviews} Reviews)
+                    ({listing.reviews} {listing.reviews === 1 ? "Review" : "Reviews"})
                   </span>
                 </div>
+                )}
                 <p className="mt-1 flex items-center gap-1 text-sm text-white/85">
                   <MapPin className="h-4 w-4 text-gold" /> {listing.location},
                   Gilgit Baltistan
@@ -300,16 +302,6 @@ export function PhotographerProfile({ listing }: { listing: Listing }) {
                 </div>
               ))}
             </div>
-          </section>
-
-          {/* Reviews */}
-          <section ref={refs.reviews} className="mt-12 scroll-mt-32">
-            <h2 className="font-display text-xl font-bold text-forest">
-              Client Reviews
-            </h2>
-            <p className="mt-4 rounded-xl border border-dashed border-border bg-muted/40 py-8 text-center text-sm text-muted-foreground">
-              No reviews yet — reviews appear here once clients book and rate this creator.
-            </p>
           </section>
 
           {/* Contact */}

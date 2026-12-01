@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { GalleryGrid } from "@/components/listings/profile-gallery";
 import { type Listing } from "@/lib/data";
 import { cn, formatPrice, realGallery } from "@/lib/utils";
+import { hasRating } from "@/components/ui/rating";
 
 
 type Variant = "transport" | "travel-companies";
@@ -94,7 +95,6 @@ export function CompanyProfile({ listing }: { listing: Listing }) {
     { id: "overview", label: "Overview" },
     { id: "fleet", label: isTransport ? "Our Fleet" : "Packages" },
     { id: "services", label: "Services & Rates" },
-    { id: "reviews", label: `Reviews (${listing.reviews})` },
     { id: "gallery", label: "Gallery" },
     { id: "location", label: "Location" },
     { id: "policies", label: "Policies" },
@@ -181,13 +181,15 @@ export function CompanyProfile({ listing }: { listing: Listing }) {
                   {company}
                   <BadgeCheck className="h-6 w-6 text-gold" />
                 </h1>
+                {hasRating(listing.rating, listing.reviews) && (
                 <div className="mt-1 flex items-center gap-1 text-sm font-semibold text-white">
                   <Star className="h-4 w-4 fill-gold text-gold" />
                   {listing.rating.toFixed(1)}
                   <span className="font-normal text-white/75">
-                    ({listing.reviews} Reviews)
+                    ({listing.reviews} {listing.reviews === 1 ? "Review" : "Reviews"})
                   </span>
                 </div>
+                )}
                 <p className="mt-1 flex items-center gap-1 text-sm text-white/85">
                   <MapPin className="h-4 w-4 text-gold" /> {listing.location},
                   Gilgit Baltistan, Pakistan
@@ -406,15 +408,6 @@ export function CompanyProfile({ listing }: { listing: Listing }) {
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           {p.duration}
                         </p>
-                        <div className="mt-1 flex items-center gap-1 text-xs">
-                          <Star className="h-3.5 w-3.5 fill-gold text-gold" />
-                          <span className="font-semibold text-forest">
-                            {p.rating}
-                          </span>
-                          <span className="text-muted-foreground">
-                            ({p.reviews})
-                          </span>
-                        </div>
                         <div className="mt-3 flex items-center justify-between">
                           <p className="font-display font-bold text-forest">
                             {formatPrice(p.price)}
@@ -465,16 +458,6 @@ export function CompanyProfile({ listing }: { listing: Listing }) {
                 </div>
               ))}
             </div>
-          </section>
-
-          {/* Reviews */}
-          <section ref={refs.reviews} className="mt-12 scroll-mt-32">
-            <h2 className="font-display text-xl font-bold text-forest">
-              Top Reviews
-            </h2>
-            <p className="mt-4 rounded-xl border border-dashed border-border bg-muted/40 py-8 text-center text-sm text-muted-foreground">
-              No reviews yet — reviews appear here once travellers book and rate this company.
-            </p>
           </section>
 
           {/* Gallery */}

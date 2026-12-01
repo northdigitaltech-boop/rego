@@ -11,6 +11,7 @@ import {
   roleName,
   type ExpeditionCompanyRow, type ExpeditionProRow, type ExpeditionRole, type ExpeditionPeak, type ExpeditionRoute,
 } from "@/lib/expeditions";
+import { hasRating } from "@/components/ui/rating";
 
 
 type Kind = "all" | "companies" | "individuals";
@@ -133,7 +134,7 @@ function CompanyCard({ c }: { c: ExpeditionCompanyRow }) {
         <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {c.city || "Gilgit-Baltistan"}{c.years_experience ? ` · ${c.years_experience} yrs` : ""}</p>
         {(c.peaks_handled?.length ?? 0) > 0 && <p className="mt-2 line-clamp-1 text-xs text-forest/80">Peaks: {c.peaks_handled!.slice(0, 3).join(", ")}</p>}
         <div className="mt-3 flex items-center justify-between pt-1">
-          <span className="flex items-center gap-1 text-xs"><Star className="h-3.5 w-3.5 fill-gold text-gold" /><span className="font-semibold text-forest">{c.rating.toFixed(1)}</span><span className="text-muted-foreground">({c.reviews})</span></span>
+          {hasRating(c.rating, c.reviews) ? <span className="flex items-center gap-1 text-xs"><Star className="h-3.5 w-3.5 fill-gold text-gold" /><span className="font-semibold text-forest">{c.rating.toFixed(1)}</span><span className="text-muted-foreground">({c.reviews})</span></span> : <span />}
           {c.starting_price ? <span className="font-display text-sm font-bold text-forest">from {formatPrice(c.starting_price)}</span> : <span className="text-xs font-semibold text-forest-600">Request quote</span>}
         </div>
         <span className="mt-3 inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-forest px-3 py-2 text-sm font-semibold text-white">View company <ChevronRight className="h-4 w-4" /></span>
@@ -156,7 +157,7 @@ function ProCard({ p, roles }: { p: ExpeditionProRow; roles: ExpeditionRole[] })
         <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {p.home_village || p.city || "Gilgit-Baltistan"}{p.years_experience ? ` · ${p.years_experience} yrs` : ""}</p>
         {p.highest_peak && <p className="mt-2 text-xs text-forest/80">Highest: {p.highest_peak}{p.highest_altitude_m ? ` (${p.highest_altitude_m} m)` : ""}</p>}
         <div className="mt-3 flex items-center justify-between pt-1">
-          <span className="flex items-center gap-1 text-xs"><Star className="h-3.5 w-3.5 fill-gold text-gold" /><span className="font-semibold text-forest">{p.rating.toFixed(1)}</span><span className="text-muted-foreground">({p.reviews})</span></span>
+          {hasRating(p.rating, p.reviews) ? <span className="flex items-center gap-1 text-xs"><Star className="h-3.5 w-3.5 fill-gold text-gold" /><span className="font-semibold text-forest">{p.rating.toFixed(1)}</span><span className="text-muted-foreground">({p.reviews})</span></span> : <span />}
           {p.daily_rate ? <span className="font-display text-sm font-bold text-forest">{formatPrice(p.daily_rate)}/day</span> : <span className="text-xs font-semibold text-forest-600">Request quote</span>}
         </div>
         <span className="mt-3 inline-flex items-center justify-center gap-1 rounded-lg bg-gradient-forest px-3 py-2 text-sm font-semibold text-white">View profile <ChevronRight className="h-4 w-4" /></span>

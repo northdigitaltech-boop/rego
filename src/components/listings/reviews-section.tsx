@@ -91,10 +91,19 @@ export function ReviewsSection({
     await load();
   };
 
+  /* No reviews yet: the public sees nothing at all — no "0 reviews", no
+     "No reviews yet", no empty stars. Only a guest who is allowed to write
+     the first review sees the form. The moment a review exists, load()
+     brings it in and the whole section appears on its own. */
+  const hasReviews = reviews.length > 0;
+  const canWrite = !!user && canReview;
+  if (!hasReviews && !canWrite) return null;
+
   return (
     <section className="mt-12">
       <h2 className="font-display text-xl font-bold text-forest">Guest reviews</h2>
 
+      {hasReviews && (
       <div className="mt-4 flex items-center gap-5 rounded-2xl border border-border bg-card p-6 shadow-premium">
         <div className="shrink-0 text-center">
           <p className="font-display text-5xl font-extrabold text-forest">
@@ -121,6 +130,7 @@ export function ReviewsSection({
           you see is from a real customer.
         </p>
       </div>
+      )}
 
       {/* Write a review (gated) */}
       <div className="mt-5 rounded-2xl border border-border bg-card p-5 shadow-premium">
@@ -179,11 +189,7 @@ export function ReviewsSection({
       </div>
 
       {/* List */}
-      {reviews.length === 0 ? (
-        <p className="mt-5 rounded-xl border border-dashed border-border bg-muted/40 py-8 text-center text-sm text-muted-foreground">
-          No reviews yet.
-        </p>
-      ) : (
+      {hasReviews && (
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {reviews.map((r) => (
             <ReviewCard key={r.id} review={r} isOwner={isOwner} onChanged={load} />

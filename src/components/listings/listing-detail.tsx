@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/home/listing-card";
 import { listings, type Listing, type CategorySlug } from "@/lib/data";
 import { cn, formatPrice, photo, realGallery } from "@/lib/utils";
+import { hasRating } from "@/components/ui/rating";
 
 const defaultHighlights = [
   "Trusted local provider",
@@ -163,13 +164,15 @@ export function ListingDetail({ listing }: { listing: Listing }) {
               </p>
             )}
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              {hasRating(listing.rating, listing.reviews) && (
               <span className="flex items-center gap-1 font-semibold text-forest">
                 <Star className="h-4 w-4 fill-gold text-gold" />
                 {listing.rating.toFixed(1)}
                 <span className="font-normal text-muted-foreground">
-                  ({listing.reviews} reviews)
+                  ({listing.reviews} {listing.reviews === 1 ? "review" : "reviews"})
                 </span>
               </span>
+              )}
               <span className="flex items-center gap-1 text-muted-foreground">
                 <MapPin className="h-4 w-4" /> {listing.location}, Gilgit Baltistan
               </span>
@@ -228,10 +231,9 @@ export function ListingDetail({ listing }: { listing: Listing }) {
             </h2>
             <p className="mt-3 leading-relaxed text-muted-foreground">
               {listing.title} is one of {listing.location}&apos;s most loved options
-              for travelers exploring Gilgit Baltistan. Verified by Rego and
-              rated {listing.rating.toFixed(1)} by {listing.reviews} guests, it
-              combines comfort, authentic local hospitality and unforgettable
-              mountain surroundings.
+              for travelers exploring Gilgit Baltistan.
+              {hasRating(listing.rating, listing.reviews) &&
+                ` Rated ${listing.rating.toFixed(1)} by ${listing.reviews} ${listing.reviews === 1 ? "guest" : "guests"}.`}
             </p>
             <p className="mt-3 leading-relaxed text-muted-foreground">
               Book securely through Rego with transparent pricing, no hidden

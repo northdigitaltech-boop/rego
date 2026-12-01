@@ -249,7 +249,10 @@ export function HotelProfile({
     reviews.length > 0
       ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
       : listing.rating;
-  const reviewCount = isDbHotel ? reviews.length : listing.reviews;
+  /* Only real, stored reviews count. A listing without them shows no
+     rating, no "0 reviews" and no Reviews section to the public. */
+  const reviewCount = isDbHotel ? reviews.length : 0;
+  const showReviewsSection = reviewCount > 0 || (isDbHotel && !!user && canReview);
 
   const submitReview = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -563,7 +566,7 @@ export function HotelProfile({
       {/* Sticky tabs */}
       <div className="sticky top-16 z-30 mt-6 border-y border-border bg-white/95 backdrop-blur">
         <div className="container-px no-scrollbar flex gap-1 overflow-x-auto">
-          {tabs.map((t) => (
+          {tabs.filter((t) => t.id !== "reviews" || showReviewsSection).map((t) => (
             <button
               key={t.id}
               onClick={() => scrollTo(t.id as keyof typeof sectionRefs)}
@@ -738,11 +741,14 @@ export function HotelProfile({
             </section>
           )}
 
-          {/* Reviews */}
+          {/* Reviews — hidden from the public until the first real review;
+              a guest allowed to write it still sees the form. */}
+          {showReviewsSection && (
           <section ref={sectionRefs.reviews} className="mt-12 scroll-mt-32">
             <h2 className="font-display text-xl font-bold text-forest">
               Guest reviews
             </h2>
+            {reviewCount > 0 && (
             <div className="mt-4 grid gap-6 rounded-2xl border border-border bg-card p-6 shadow-premium sm:grid-cols-[auto_1fr] sm:items-center">
               <div className="text-center sm:pr-6">
                 <p className="font-display text-5xl font-extrabold text-forest">
@@ -783,17 +789,13 @@ export function HotelProfile({
                     Average of {reviewCount} verified guest{" "}
                     {reviewCount === 1 ? "review" : "reviews"}.
                   </p>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    No reviews yet. Only guests with a completed booking can
-                    review, so the first one will be from someone who stayed.
-                  </p>
-                )}
+                ) : null}
               </div>
             </div>
+            )}
 
             {/* Write a review */}
-            {isDbHotel && (
+            {isDbHotel && (reviewCount > 0 || (user && canReview)) && (
               <div className="mt-5 rounded-2xl border border-border bg-card p-5 shadow-premium">
                 <h3 className="font-display text-base font-bold text-forest">
                   Write a review
@@ -859,12 +861,7 @@ export function HotelProfile({
             )}
 
             {/* Reviews list */}
-            {isDbHotel ? (
-              reviews.length === 0 ? (
-                <p className="mt-5 rounded-xl border border-dashed border-border bg-muted/40 py-8 text-center text-sm text-muted-foreground">
-                  No reviews yet — be the first to review this hotel.
-                </p>
-              ) : (
+            {reviewCount > 0 && (
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {reviews.map((r) => (
                     <ReviewCard
@@ -879,13 +876,9 @@ export function HotelProfile({
                     />
                   ))}
                 </div>
-              )
-            ) : (
-              <p className="mt-5 rounded-xl border border-dashed border-border bg-muted/40 py-8 text-center text-sm text-muted-foreground">
-                No reviews yet — be the first to review this hotel.
-              </p>
             )}
           </section>
+          )}
 
           {/* Location */}
           <section ref={sectionRefs.location} className="mt-12 scroll-mt-32">

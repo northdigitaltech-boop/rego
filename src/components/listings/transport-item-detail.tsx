@@ -52,6 +52,7 @@ import {
   useResumeBooking,
 } from "@/lib/pending-booking";
 import { cn, formatPrice, photo } from "@/lib/utils";
+import { hasRating } from "@/components/ui/rating";
 
 type Kind = "service" | "rental";
 
@@ -294,11 +295,13 @@ export function TransportItemDetail({ kind, service, rental, provider, related }
         </span>
         <h1 className="mt-2 font-display text-3xl font-bold text-forest sm:text-4xl">{title}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          {hasRating(rating, reviews) && (
           <span className="flex items-center gap-1 font-semibold text-forest">
             <Star className="h-4 w-4 fill-gold text-gold" />
             {rating.toFixed(1)}
-            <span className="font-normal text-muted-foreground">({reviews} reviews)</span>
+            <span className="font-normal text-muted-foreground">({reviews} {reviews === 1 ? "review" : "reviews"})</span>
           </span>
+          )}
           {provider?.verified && (
             <span className="flex items-center gap-1 rounded-full bg-forest-50 px-2.5 py-0.5 text-xs font-semibold text-forest-600">
               <ShieldCheck className="h-3.5 w-3.5" /> Verified
