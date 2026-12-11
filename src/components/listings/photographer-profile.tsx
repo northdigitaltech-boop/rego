@@ -193,7 +193,7 @@ export function PhotographerProfile({ listing }: { listing: Listing }) {
       </div>
 
       {/* Sticky tabs */}
-      <div className="sticky top-16 z-30 mt-6 border-y border-border bg-white/95 backdrop-blur">
+      <div className="sticky top-20 z-30 mt-6 border-y border-border bg-white/95 backdrop-blur">
         <div className="container-px no-scrollbar flex gap-1 overflow-x-auto">
           {tabs.map((t) => (
             <button

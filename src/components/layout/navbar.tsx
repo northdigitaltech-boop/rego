@@ -12,7 +12,6 @@ import {
   UserRound,
   MessageSquare,
   TicketCheck,
-  Phone,
 } from "lucide-react";
 
 import { useAuth } from "@/components/auth/auth-context";
@@ -37,7 +36,6 @@ import { useWishlist } from "@/lib/wishlist";
 import { cn } from "@/lib/utils";
 /* siteConfig and contactLinks were imported here but only ever mentioned in
    a comment below — dead since the helpline moved to its own hook. */
-import { HelplineLink } from "@/components/layout/helpline-link";
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -188,14 +186,23 @@ function Logo() {
   );
 }
 
-export function Navbar({ fluid = true }: { fluid?: boolean }) {
+/* `fluid` is accepted for existing callers (the map page); the floating bar
+   is the same width everywhere now. */
+export function Navbar(_props: { fluid?: boolean } = {}) {
   const [open, setOpen] = React.useState(false);
+  /* Tightens the floating bar once the page has moved. */
+  const [scrolled, setScrolled] = React.useState(false);
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [openSections, setOpenSections] = React.useState<Set<string>>(new Set());
   const { user } = useAuth();
   const pathname = usePathname();
   // On full-width dashboards (e.g. Rego Map) the bar should span edge-to-edge
   // instead of being centered in the 1320px container.
-  const cx = fluid ? "w-full px-5 sm:px-8" : "container-px";
 
   /* A staff member's account button goes to the portal, because that is where
      their work is. Their own bookings are still at /dashboard and the portal
@@ -381,175 +388,30 @@ export function Navbar({ fluid = true }: { fluid?: boolean }) {
         (link.children?.some((c) => pathname === c.href.split("#")[0]) ?? false);
 
   return (
-    <header className={cn("sticky top-0 shadow-premium", open ? "z-[95]" : "z-50")}>
-      {/* Desktop utility bar (white) — helpline + currency / wishlist / booking status / notifications */}
-      <div className="hidden border-b border-border bg-white xl:block">
-        <div className={cn(cx, "flex h-10 items-center justify-between")}>
-          {/* Reads the SAME admin-editable value the Contact page shows.
-              siteConfig is only the fallback before an admin has saved a
-              number — pointing here at siteConfig looked like one source of
-              truth but let the two diverge the moment it was edited. */}
-          <HelplineLink
-            className="flex items-center gap-1.5 text-sm font-semibold text-forest transition-colors hover:text-forest-600"
-            icon={<Phone className="h-4 w-4 text-forest-600" />}
-            prefix="Helpline: "
-          />
-          <div className="flex items-center gap-5">
-            <button className="flex items-center gap-1 text-sm font-medium text-forest transition-colors hover:text-forest-600">
-              PKR <ChevronDown className="h-3.5 w-3.5" />
-            </button>
-            <Link
-              href="/wishlist"
-              aria-label="Wishlist"
-              className="relative text-forest/80 transition-colors hover:text-forest-600"
-            >
-              <Heart className="h-5 w-5" />
-              {wishCount > 0 && (
-                <span className="absolute -right-2 -top-2 grid h-4 min-w-[16px] place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-forest-900">
-                  {wishCount}
-                </span>
-              )}
-            </Link>
-            <RecommendationsBell />
-            <button
-              onClick={() => setStatusOpen(true)}
-              aria-label="Booking status"
-              title="Check booking status"
-              className="flex items-center text-forest/80 transition-colors hover:text-forest-600"
-            >
-              <TicketCheck className="h-5 w-5" />
-            </button>
-            <div className="relative flex items-center">
-              {user ? (
-                <button
-                  onClick={() => setNotifOpen((v) => !v)}
-                  aria-label="Notifications"
-                  className="relative flex items-center text-forest/80 transition-colors hover:text-forest-600"
-                >
-                  <Bell className="h-5 w-5" />
-                  {totalUnread > 0 && (
-                    <span className="absolute -right-2 -top-2 grid h-4 min-w-[16px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                      {totalUnread}
-                    </span>
-                  )}
-                </button>
-              ) : (
-                <Link
-                  href="/signin"
-                  aria-label="Notifications"
-                  className="relative block text-forest/80 transition-colors hover:text-forest-600"
-                >
-                  <Bell className="h-5 w-5" />
-                </Link>
-              )}
-
-              {user && notifOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-                  <div className="absolute right-0 top-full z-50 mt-3 w-80 overflow-hidden rounded-2xl border border-border/70 bg-white text-left shadow-premium-lg">
-                    <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                      <p className="font-display text-sm font-bold text-forest">Notifications</p>
-                      {totalUnread > 0 && (
-                        <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white">
-                          {totalUnread} new
-                        </span>
-                      )}
-                    </div>
-                    <div className="max-h-96 overflow-y-auto">
-                      {/* Recommendations & alerts from Rego (admin broadcasts, etc.) */}
-                      {sysNotifs.map((n) => (
-                        <button
-                          key={n.id}
-                          onClick={() => openSysNotif(n)}
-                          className={cn(
-                            "flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors hover:bg-muted/50",
-                            !n.is_read && "bg-gold/5"
-                          )}
-                        >
-                          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
-                            <Bell className="h-4 w-4" />
-                            {!n.is_read && (
-                              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
-                            )}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-center justify-between gap-2">
-                              <span className={cn("truncate text-sm font-semibold text-forest", !n.is_read && "font-bold")}>
-                                {n.title}
-                              </span>
-                              <span className="shrink-0 text-[10px] text-muted-foreground">{timeAgo(n.created_at)}</span>
-                            </span>
-                            {n.message && (
-                              <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{n.message}</span>
-                            )}
-                          </span>
-                        </button>
-                      ))}
-
-                      {notifs.length === 0 && sysNotifs.length === 0 ? (
-                        <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                          No notifications yet.
-                        </p>
-                      ) : (
-                        notifs.map((n) => {
-                          const isUnread = unread.has(n.id);
-                          return (
-                            <button
-                              key={n.id}
-                              onClick={() => openNotif(n.id)}
-                              className={cn(
-                                "flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-0 hover:bg-muted/50",
-                                isUnread && "bg-forest-50/40"
-                              )}
-                            >
-                              <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-600">
-                                <MessageSquare className="h-4 w-4" />
-                                {isUnread && (
-                                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
-                                )}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="flex items-center justify-between gap-2">
-                                  <span
-                                    className={cn(
-                                      "truncate text-sm font-semibold text-forest",
-                                      isUnread && "font-bold"
-                                    )}
-                                  >
-                                    {n.who}
-                                  </span>
-                                  <span className="shrink-0 text-[10px] text-muted-foreground">
-                                    {timeAgo(n.time)}
-                                  </span>
-                                </span>
-                                <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
-                                  {n.text}
-                                </span>
-                              </span>
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                    <Link
-                      href={accountHref}
-                      onClick={() => setNotifOpen(false)}
-                      className="block border-t border-border px-4 py-2.5 text-center text-xs font-semibold text-forest-600 hover:bg-muted/50"
-                    >
-                      View all in dashboard
-                    </Link>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Full-width green bar; nav content stays within the container.
-         Solid forest-800 so it exactly matches the footer background. */}
-      <div className="border-b border-white/10 bg-forest-800">
-      <nav className={cn("relative flex h-20 items-center justify-between gap-2", cx)}>
+    <header
+      className={cn(
+        "pointer-events-none sticky top-0 px-2 pt-2 sm:px-4 sm:pt-3",
+        open ? "z-[95]" : "z-50"
+      )}
+    >
+      {/* Floating bar: a rounded, slightly translucent forest pill that sits
+          just below the top edge and tightens once the page scrolls. The
+          header itself is click-through (pointer-events-none) so the thin
+          gap around the pill never blocks the page underneath. */}
+      <div
+        className={cn(
+          "pointer-events-auto mx-auto max-w-[1440px] rounded-2xl border border-white/10 bg-forest-800/95 backdrop-blur-xl transition-[box-shadow,background-color] duration-300 supports-[backdrop-filter]:bg-forest-800/85",
+          scrolled
+            ? "shadow-[0_12px_32px_-12px_rgba(0,42,33,0.55)]"
+            : "shadow-[0_8px_24px_-14px_rgba(0,42,33,0.45)]"
+        )}
+      >
+      <nav
+        className={cn(
+          "relative flex items-center justify-between gap-2 px-3 transition-[height] duration-300 sm:px-5",
+          scrolled ? "h-16" : "h-[4.5rem]"
+        )}
+      >
         {/* Desktop: logo on the left */}
         <div className="hidden xl:flex">
           <Logo />
@@ -629,8 +491,157 @@ export function Navbar({ fluid = true }: { fluid?: boolean }) {
           )}
         </div>
 
-        {/* Right cluster (desktop): account avatar only — utilities live in the white top bar */}
+        {/* Right cluster (desktop): wishlist, recommendations, booking status,
+            notifications and the account avatar. The white utility bar that
+            used to sit above the navbar is gone; everything it held is here. */}
         <div className="hidden items-center gap-4 xl:flex">
+              <div className="flex items-center gap-4">
+                <Link
+                  href="/wishlist"
+                  aria-label="Wishlist"
+                  className="relative text-white/85 transition-colors hover:text-gold"
+                >
+                  <Heart className="h-5 w-5" />
+                  {wishCount > 0 && (
+                    <span className="absolute -right-2 -top-2 grid h-4 min-w-[16px] place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-forest-900">
+                      {wishCount}
+                    </span>
+                  )}
+                </Link>
+                <RecommendationsBell triggerClass="text-white/85 hover:text-gold" />
+                <button
+                  onClick={() => setStatusOpen(true)}
+                  aria-label="Booking status"
+                  title="Check booking status"
+                  className="flex items-center text-white/85 transition-colors hover:text-gold"
+                >
+                  <TicketCheck className="h-5 w-5" />
+                </button>
+                <div className="relative flex items-center">
+                  {user ? (
+                    <button
+                      onClick={() => setNotifOpen((v) => !v)}
+                      aria-label="Notifications"
+                      className="relative flex items-center text-white/85 transition-colors hover:text-gold"
+                    >
+                      <Bell className="h-5 w-5" />
+                      {totalUnread > 0 && (
+                        <span className="absolute -right-2 -top-2 grid h-4 min-w-[16px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                          {totalUnread}
+                        </span>
+                      )}
+                    </button>
+                  ) : (
+                    <Link
+                      href="/signin"
+                      aria-label="Notifications"
+                      className="relative block text-white/85 transition-colors hover:text-gold"
+                    >
+                      <Bell className="h-5 w-5" />
+                    </Link>
+                  )}
+
+                  {user && notifOpen && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
+                      <div className="absolute right-0 top-full z-50 mt-3 w-80 overflow-hidden rounded-2xl border border-border/70 bg-white text-left shadow-premium-lg">
+                        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                          <p className="font-display text-sm font-bold text-forest">Notifications</p>
+                          {totalUnread > 0 && (
+                            <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                              {totalUnread} new
+                            </span>
+                          )}
+                        </div>
+                        <div className="max-h-96 overflow-y-auto">
+                          {/* Recommendations & alerts from Rego (admin broadcasts, etc.) */}
+                          {sysNotifs.map((n) => (
+                            <button
+                              key={n.id}
+                              onClick={() => openSysNotif(n)}
+                              className={cn(
+                                "flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors hover:bg-muted/50",
+                                !n.is_read && "bg-gold/5"
+                              )}
+                            >
+                              <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
+                                <Bell className="h-4 w-4" />
+                                {!n.is_read && (
+                                  <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
+                                )}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="flex items-center justify-between gap-2">
+                                  <span className={cn("truncate text-sm font-semibold text-forest", !n.is_read && "font-bold")}>
+                                    {n.title}
+                                  </span>
+                                  <span className="shrink-0 text-[10px] text-muted-foreground">{timeAgo(n.created_at)}</span>
+                                </span>
+                                {n.message && (
+                                  <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{n.message}</span>
+                                )}
+                              </span>
+                            </button>
+                          ))}
+
+                          {notifs.length === 0 && sysNotifs.length === 0 ? (
+                            <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                              No notifications yet.
+                            </p>
+                          ) : (
+                            notifs.map((n) => {
+                              const isUnread = unread.has(n.id);
+                              return (
+                                <button
+                                  key={n.id}
+                                  onClick={() => openNotif(n.id)}
+                                  className={cn(
+                                    "flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-0 hover:bg-muted/50",
+                                    isUnread && "bg-forest-50/40"
+                                  )}
+                                >
+                                  <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-600">
+                                    <MessageSquare className="h-4 w-4" />
+                                    {isUnread && (
+                                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
+                                    )}
+                                  </span>
+                                  <span className="min-w-0 flex-1">
+                                    <span className="flex items-center justify-between gap-2">
+                                      <span
+                                        className={cn(
+                                          "truncate text-sm font-semibold text-forest",
+                                          isUnread && "font-bold"
+                                        )}
+                                      >
+                                        {n.who}
+                                      </span>
+                                      <span className="shrink-0 text-[10px] text-muted-foreground">
+                                        {timeAgo(n.time)}
+                                      </span>
+                                    </span>
+                                    <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                                      {n.text}
+                                    </span>
+                                  </span>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                        <Link
+                          href={accountHref}
+                          onClick={() => setNotifOpen(false)}
+                          className="block border-t border-border px-4 py-2.5 text-center text-xs font-semibold text-forest-600 hover:bg-muted/50"
+                        >
+                          View all in dashboard
+                        </Link>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+          <span aria-hidden className="h-6 w-px bg-white/15" />
           <Link
             href={accountHref}
             aria-label={user ? "Dashboard" : "Sign in"}
@@ -659,7 +670,6 @@ export function Navbar({ fluid = true }: { fluid?: boolean }) {
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </nav>
-      </div>
 
       {/* Was AnimatePresence. It stays in the DOM now and collapses with CSS —
           inert while closed, so nothing inside it can be tabbed to or read out
@@ -669,10 +679,10 @@ export function Navbar({ fluid = true }: { fluid?: boolean }) {
         data-open={open ? "true" : "false"}
         inert={!open}
         aria-hidden={!open}
-        className="collapse-grid bg-gradient-forest-deep xl:hidden"
+        className="collapse-grid overflow-hidden rounded-b-2xl xl:hidden"
       >
         <div>
-            <div className="container-px h-[calc(100dvh-5rem)] overflow-y-auto border-t border-white/10 py-4">
+            <div className="h-[calc(100dvh-6.5rem)] overflow-y-auto border-t border-white/10 px-3 py-4">
               <div className="flex flex-col gap-1">
                 {navLinks.map((link) =>
                   link.children ? (
@@ -746,6 +756,8 @@ export function Navbar({ fluid = true }: { fluid?: boolean }) {
               </div>
             </div>
         </div>
+      </div>
+
       </div>
 
       {statusOpen && <BookingStatusModal onClose={() => setStatusOpen(false)} />}

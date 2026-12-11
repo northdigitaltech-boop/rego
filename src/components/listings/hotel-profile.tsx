@@ -564,7 +564,7 @@ export function HotelProfile({
       </div>
 
       {/* Sticky tabs */}
-      <div className="sticky top-16 z-30 mt-6 border-y border-border bg-white/95 backdrop-blur">
+      <div className="sticky top-20 z-30 mt-6 border-y border-border bg-white/95 backdrop-blur">
         <div className="container-px no-scrollbar flex gap-1 overflow-x-auto">
           {tabs.filter((t) => t.id !== "reviews" || showReviewsSection).map((t) => (
             <button
