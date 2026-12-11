@@ -62,6 +62,8 @@ export interface TransportCardItem {
   provider: string | null;
   verified: boolean;
   featured: boolean;
+  /** Admin rank (featured_order); 1 shows first. */
+  order?: number | null;
   rating: number;
   reviews: number;
   image: string;
@@ -103,7 +105,7 @@ export function TransportCategoryView({
             .includes(needle))
     ),
     sort,
-    (i) => ({ price: i.price, rating: i.rating, reviews: i.reviews, featured: i.featured })
+    (i) => ({ price: i.price, rating: i.rating, reviews: i.reviews, featured: i.featured, order: i.order })
   );
 
   const tabs: { id: Filter; label: string; count: number }[] = [

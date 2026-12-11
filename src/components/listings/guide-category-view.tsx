@@ -106,6 +106,7 @@ export function GuideCategoryView({
     rating: Number(g.rating),
     reviews: g.reviews,
     featured: g.featured,
+    order: g.featured_order,
   }));
 
   /* Staff are filtered on the fields they actually have. A price or rating

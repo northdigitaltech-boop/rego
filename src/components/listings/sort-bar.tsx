@@ -54,6 +54,12 @@ export function SortBar({
   );
 }
 
+/** A usable rank, or +Infinity so unranked items sort after ranked ones. */
+function rankOf(v: number | null | undefined): number {
+  const n = Number(v);
+  return v != null && Number.isFinite(n) && n > 0 ? n : Number.POSITIVE_INFINITY;
+}
+
 /** Generic sort over any item via an accessor returning sortable fields. */
 export function sortItems<T>(
   items: T[],
@@ -63,6 +69,8 @@ export function sortItems<T>(
     rating: number;
     reviews: number;
     featured?: boolean;
+    /** Admin rank (featured_order): 1 is shown first. Empty = no rank. */
+    order?: number | null;
   }
 ): T[] {
   const arr = [...items];
@@ -82,11 +90,17 @@ export function sortItems<T>(
       arr.sort((a, b) => get(b).reviews - get(a).reviews);
       break;
     default:
-      arr.sort(
-        (a, b) =>
+      /* "Featured" = the order the admin chose. Ranked listings first
+         (1, 2, 3 …), then featured ones, then the rest by rating. */
+      arr.sort((a, b) => {
+        const ra = rankOf(get(a).order);
+        const rb = rankOf(get(b).order);
+        return (
+          ra - rb ||
           Number(!!get(b).featured) - Number(!!get(a).featured) ||
           get(b).rating - get(a).rating
-      );
+        );
+      });
   }
   return arr;
 }

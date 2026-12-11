@@ -36,6 +36,7 @@ export function HotelCategoryView({
       rating: l.rating,
       reviews: l.reviews,
       featured: l.featured,
+      order: l.featuredOrder,
     }));
   }, [hotels, sort, q]);
 

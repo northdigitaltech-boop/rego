@@ -91,7 +91,7 @@ export function RestaurantCategoryView({
       return true;
     }),
     sort,
-    (r) => ({ price: 0, rating: Number(r.rating), reviews: r.reviews, featured: r.featured })
+    (r) => ({ price: 0, rating: Number(r.rating), reviews: r.reviews, featured: r.featured, order: r.featured_order })
   );
 
   return (

@@ -2241,7 +2241,16 @@ function VerificationAdmin({
       term
         ? `${r.title} ${r.location} ${r.owner_email ?? ""}`.toLowerCase().includes(term)
         : true
-    );
+    )
+    /* Same order the public category page uses: ranked first (1, 2, 3 …),
+       then the rest as before. */
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => {
+      const ra = a.r.featured_order && a.r.featured_order > 0 ? a.r.featured_order : Infinity;
+      const rb = b.r.featured_order && b.r.featured_order > 0 ? b.r.featured_order : Infinity;
+      return ra - rb || a.i - b.i;
+    })
+    .map(({ r }) => r);
 
   return (
     <div className="space-y-4">
@@ -2351,9 +2360,12 @@ function VerificationAdmin({
                   each save is a database write plus a full refresh, and
                   typing "12" would fire one for "1" on the way.
                   ---------------------------------------------------------- */}
-              {h.featured && (
+              {/* Rank: 1 is shown first on its category page (e.g. Travel
+                  Companies) and, when featured, in the home page row.
+                  Empty = no rank; those follow the ranked ones. */}
+              {(
                 <label className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest">
-                  <span className="text-xs font-medium text-muted-foreground">Order</span>
+                  <span className="text-xs font-medium text-muted-foreground">Rank #</span>
                   <input
                     type="number"
                     min={1}
@@ -2361,8 +2373,8 @@ function VerificationAdmin({
                     inputMode="numeric"
                     defaultValue={h.featured_order ?? ""}
                     placeholder="—"
-                    aria-label={`Home page position for ${h.title}`}
-                    title="Position in the home page featured row. 1 is first. Leave empty to sort by rating."
+                    aria-label={`Rank for ${h.title}`}
+                    title="1 = shown first on its category page and in the home page featured row. Leave empty for no rank."
                     onKeyDown={(e) => {
                       if (e.key === "Enter") e.currentTarget.blur();
                     }}

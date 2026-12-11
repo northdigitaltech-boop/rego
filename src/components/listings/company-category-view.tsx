@@ -37,6 +37,7 @@ export function CompanyCategoryView({
       rating: Number(c.rating || 0),
       reviews: c.reviews,
       featured: c.featured,
+      order: c.featured_order,
     }));
   }, [companies, sort, q]);
 

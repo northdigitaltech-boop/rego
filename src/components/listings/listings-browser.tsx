@@ -96,6 +96,7 @@ export function ListingsBrowser({
       rating: l.rating,
       reviews: l.reviews,
       featured: l.featured,
+      order: l.featuredOrder,
     }));
   }, [items, category, location, maxPrice, minRating, query, sort]);
 

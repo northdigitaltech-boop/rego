@@ -77,6 +77,7 @@ export function MediaCategoryView({
     rating: Number(p.rating),
     reviews: p.reviews,
     featured: p.featured,
+    order: p.featured_order,
   }));
 
   return (
