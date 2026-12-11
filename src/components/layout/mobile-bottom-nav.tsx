@@ -5,11 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
-  Heart,
   Sparkles,
+  UserRound,
   TicketCheck,
   Bell,
-  MessageCircle,
   X,
   MessageSquare,
 } from "lucide-react";
@@ -45,6 +44,11 @@ interface MobileBottomNavigationProps {
   onOpenBookingStatus: () => void;
   /** The recommendations control (existing RecommendationsBell in sheet mode). */
   recommendationsSlot: React.ReactNode;
+  /** Account tab: dashboard (signed in) or sign-in page. */
+  accountHref: string;
+  accountAvatar?: string | null;
+  accountInitial?: string | null;
+  accountName?: string | null;
 }
 
 /** Slightly lighter than default — reads crisp and premium at 28px. */
@@ -74,12 +78,17 @@ export function MobileBottomNavigation({
   onOpenMessage,
   onOpenBookingStatus,
   recommendationsSlot,
+  accountHref,
+  accountAvatar,
+  accountInitial,
+  accountName,
 }: MobileBottomNavigationProps) {
   const pathname = usePathname();
   const [sheet, setSheet] = React.useState<null | "notifications" | "messages">(null);
   const hidden = useHideOnScrollDown(sheet !== null);
 
-  const favoritesActive = pathname === "/wishlist";
+  const accountActive =
+    pathname === accountHref || pathname.startsWith("/dashboard") || pathname.startsWith("/portal");
 
   return (
     <>
@@ -97,23 +106,6 @@ export function MobileBottomNavigation({
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <ul className="mx-auto flex h-16 max-w-lg items-stretch justify-between">
-          {/* 1 — Favorites */}
-          <Item>
-            <Link
-              href="/wishlist"
-              aria-label="Favorites"
-              aria-current={favoritesActive ? "page" : undefined}
-              className={cn(itemClass, favoritesActive ? activeClass : idleClass)}
-            >
-              {favoritesActive && <ActiveBar />}
-              {/* Solid heart once you're on the page — the familiar native cue. */}
-              <Heart
-                className={cn("h-7 w-7", favoritesActive && "fill-current")}
-                strokeWidth={ICON_STROKE}
-              />
-            </Link>
-          </Item>
-
           {/* 2 — Recommendations (existing bell, sheet mode) */}
           <Item>
             <span className={cn(itemClass, idleClass)}>{recommendationsSlot}</span>
@@ -134,8 +126,8 @@ export function MobileBottomNavigation({
           {/* 4 — Notifications */}
           <Item>
             <NavButton
-              label="Notifications"
-              count={notificationCount}
+              label="Notifications and messages"
+              count={notificationCount + messageCount}
               active={sheet === "notifications"}
               signedIn={signedIn}
               signInHref={signInHref}
@@ -146,26 +138,34 @@ export function MobileBottomNavigation({
             </NavButton>
           </Item>
 
-          {/* 5 — Messages */}
+          {/* Account — avatar, opens the dashboard (or sign-in). Messages
+              now live in the notifications sheet above. */}
           <Item>
-            <NavButton
-              label="Messages"
-              count={messageCount}
-              active={sheet === "messages"}
-              signedIn={signedIn}
-              signInHref={signInHref}
-              /* Tap again to close, like a native tab. */
-              onClick={() => setSheet((s) => (s === "messages" ? null : "messages"))}
+            <Link
+              href={accountHref}
+              aria-label={accountName ? `My account (${accountName})` : "Sign in or create account"}
+              aria-current={accountActive ? "page" : undefined}
+              className={cn(itemClass, accountActive ? activeClass : idleClass)}
             >
-              <MessageCircle className="h-7 w-7" strokeWidth={ICON_STROKE} />
-            </NavButton>
+              {accountActive && <ActiveBar />}
+              <span className="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-gradient-gold font-display text-sm font-bold text-forest-900 ring-2 ring-white/20">
+                {accountAvatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={accountAvatar} alt="" className="h-full w-full object-cover" />
+                ) : accountInitial ? (
+                  accountInitial
+                ) : (
+                  <UserRound className="h-5 w-5" strokeWidth={ICON_STROKE} />
+                )}
+              </span>
+            </Link>
           </Item>
         </ul>
       </nav>
 
       {sheet && (
         <Sheet
-          title={sheet === "notifications" ? "Notifications" : "Messages"}
+          title={sheet === "notifications" ? "Notifications & messages" : "Messages"}
           onClose={() => setSheet(null)}
         >
           {!signedIn ? (
@@ -175,38 +175,77 @@ export function MobileBottomNavigation({
               onGo={() => setSheet(null)}
             />
           ) : sheet === "notifications" ? (
-            notifications.length === 0 ? (
-              <Empty>No notifications yet.</Empty>
+            notifications.length === 0 && messages.length === 0 ? (
+              <Empty>No notifications or messages yet.</Empty>
             ) : (
-              notifications.map((n) => (
-                <button
-                  key={n.id}
-                  onClick={() => {
-                    onOpenNotification(n);
-                    setSheet(null);
-                  }}
-                  className={cn(rowClass, !n.is_read && "bg-gold/5")}
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
-                    <Bell className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2">
-                      <span className={cn("truncate text-sm font-semibold text-forest", !n.is_read && "font-bold")}>
-                        {n.title}
+              <>
+                {messages.length > 0 && <SheetHeading>Messages</SheetHeading>}
+                {messages.map((m) => {
+                const unread = isMessageUnread(m.id);
+                return (
+                  <button
+                    key={m.id}
+                    onClick={() => {
+                      onOpenMessage(m.id);
+                      setSheet(null);
+                    }}
+                    className={cn(rowClass, unread && "bg-forest-50/40")}
+                  >
+                    <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-forest-50 text-forest-600">
+                      <MessageSquare className="h-4 w-4" />
+                      {unread && (
+                        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className={cn("truncate text-sm font-semibold text-forest", unread && "font-bold")}>
+                          {m.who}
+                        </span>
+                        <span className="shrink-0 text-[10px] text-muted-foreground">
+                          {timeAgo(m.time)}
+                        </span>
                       </span>
-                      <span className="shrink-0 text-[10px] text-muted-foreground">
-                        {timeAgo(n.created_at)}
+                      <span className="mt-0.5 line-clamp-1 block text-xs text-muted-foreground">
+                        {m.text}
                       </span>
                     </span>
-                    {n.message && (
-                      <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
-                        {n.message}
+                  </button>
+                );
+                })}
+                {notifications.length > 0 && messages.length > 0 && (
+                  <SheetHeading>Notifications</SheetHeading>
+                )}
+                {notifications.map((n) => (
+                  <button
+                    key={n.id}
+                    onClick={() => {
+                      onOpenNotification(n);
+                      setSheet(null);
+                    }}
+                    className={cn(rowClass, !n.is_read && "bg-gold/5")}
+                  >
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
+                      <Bell className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className={cn("truncate text-sm font-semibold text-forest", !n.is_read && "font-bold")}>
+                          {n.title}
+                        </span>
+                        <span className="shrink-0 text-[10px] text-muted-foreground">
+                          {timeAgo(n.created_at)}
+                        </span>
                       </span>
-                    )}
-                  </span>
-                </button>
-              ))
+                      {n.message && (
+                        <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
+                          {n.message}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </>
             )
           ) : messages.length === 0 ? (
             <Empty>No messages yet.</Empty>
@@ -353,6 +392,14 @@ function NavButton({
         )}
       </span>
     </button>
+  );
+}
+
+function SheetHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="border-b border-border bg-muted/40 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+      {children}
+    </p>
   );
 }
 

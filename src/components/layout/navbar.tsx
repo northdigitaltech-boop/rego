@@ -417,31 +417,10 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
           <Logo />
         </div>
 
-        {/* Mobile: account / login icon on the left (where the logo used to sit) */}
-        <Link
-          href={accountHref}
-          aria-label={user ? "My account" : "Sign in or create account"}
-          title={user ? user.name : "Sign in / Sign up"}
-          className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-gradient-gold font-display text-sm font-bold text-forest-900 shadow-gold-glow transition-transform active:scale-95 xl:hidden"
-        >
-          {user?.avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={user.avatar} alt="" className="h-full w-full object-cover" />
-          ) : (
-            initial ?? <UserRound className="h-5 w-5" />
-          )}
-          {user && totalUnread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-forest-900 bg-red-500" />
-          )}
-        </Link>
-
-        {/* Mobile: centered logo */}
-        <Link
-          href="/"
-          aria-label="Rego home"
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 xl:hidden"
-        >
-          <BrandLogo className="h-14 w-auto" />
+        {/* Mobile: logo on the left. The account avatar moved to the bottom
+            navigation (last tab). */}
+        <Link href="/" aria-label="Rego home" className="flex items-center xl:hidden">
+          <BrandLogo className="h-11 w-auto" />
         </Link>
 
         {/* Desktop links */}
@@ -749,8 +728,15 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                   Become a Partner
                 </Link>
               )}
-              {/* Favorites, Recommendations and Booking Status now live in the
-                  fixed mobile bottom navigation, so they aren't repeated here. */}
+              <Link
+                href="/wishlist"
+                onClick={() => setOpen(false)}
+                className="mt-2 flex items-center justify-center gap-2 rounded-xl border border-white/20 px-4 py-3 font-semibold text-white hover:bg-white/5"
+              >
+                <Heart className="h-5 w-5" /> Saved{wishCount > 0 ? ` (${wishCount})` : ""}
+              </Link>
+              {/* Recommendations, booking status, notifications/messages and the
+                  account live in the fixed mobile bottom navigation. */}
               <div className="flex items-center gap-4 px-4 py-3">
                 <span className="text-sm font-medium text-white/90">PKR</span>
               </div>
@@ -776,6 +762,10 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
         onOpenNotification={openSysNotif}
         onOpenMessage={openNotif}
         onOpenBookingStatus={() => setStatusOpen(true)}
+        accountHref={accountHref}
+        accountAvatar={user?.avatar ?? null}
+        accountInitial={initial ?? null}
+        accountName={user?.name ?? null}
         recommendationsSlot={
           <RecommendationsBell
             sheet
