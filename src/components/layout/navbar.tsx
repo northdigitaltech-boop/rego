@@ -746,7 +746,13 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
 
       </div>
 
-      {statusOpen && <BookingStatusModal onClose={() => setStatusOpen(false)} />}
+      {/* Everything below sits inside the click-through <header>, so each
+          piece re-enables pointer events for itself. */}
+      {statusOpen && (
+        <div className="pointer-events-auto">
+          <BookingStatusModal onClose={() => setStatusOpen(false)} />
+        </div>
+      )}
 
       {/* Phone-only quick actions. All data/handlers are the ones already
           created above, so nothing is fetched twice. */}
