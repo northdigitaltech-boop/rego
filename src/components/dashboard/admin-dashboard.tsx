@@ -841,9 +841,33 @@ export function AdminDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminThreads]);
 
+  /* The account could not be loaded, so "not an admin" is not known — only
+     assumed. Sending an administrator to /signin on a failed request looks
+     like being locked out; say what happened and offer a retry instead. */
+  const accountUnknown = ready && !!user && user.role !== "admin" && !!user.profileUnreadable;
+
   React.useEffect(() => {
+    if (accountUnknown) return;
     if (ready && (!user || user.role !== "admin")) router.replace("/signin");
-  }, [ready, user, router]);
+  }, [ready, user, router, accountUnknown]);
+
+  if (accountUnknown) {
+    return (
+      <div className="container-px py-24 text-center">
+        <p className="font-semibold text-forest">We could not load your account.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Check your internet connection and this computer&apos;s date and time, then try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-4 rounded-full bg-forest px-5 py-2 text-sm font-semibold text-white hover:bg-forest-700"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   if (!ready || !user || user.role !== "admin") {
     return (

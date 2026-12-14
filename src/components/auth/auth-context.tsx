@@ -8,6 +8,7 @@ import { checkSignupEmail } from "@/lib/email-validation";
 import { checkEmailPolicy, type OAuthProviderId } from "@/lib/email-policy";
 import { notifyWelcome } from "@/lib/notify-events";
 import { clearStaffProfileCache } from "@/lib/staff-portal";
+import { isRoleChosen } from "@/lib/role-setup";
 
 export type AccountRole = "traveler" | "partner" | "admin";
 
@@ -23,6 +24,10 @@ export interface User {
    * Those users are asked once, on first visit, before they see the app.
    */
   roleChosen: boolean;
+  /** True when the profiles row could not be loaded, so `role` is only a
+   *  guess from metadata. Screens that depend on the role should say so
+   *  instead of treating the person as a traveller. */
+  profileUnreadable?: boolean;
 }
 
 interface AuthContextValue {
@@ -131,21 +136,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let fullName = (meta.full_name as string) ?? "";
     let avatar = (meta.avatar as string) ?? "";
     let biz = (meta.business_category as string) ?? "";
-    try {
-      const { data } = await supabase
-        .from("profiles")
-        .select("role, full_name, avatar, business_category")
-        .eq("id", su.id)
-        .maybeSingle();
-      if (data) {
-        const d = data as { role?: string; full_name?: string; avatar?: string; business_category?: string };
-        role = d.role ?? role;
-        fullName = d.full_name || fullName;
-        avatar = d.avatar ?? avatar;
-        biz = d.business_category ?? biz;
+    /* Read the profile, and KNOW whether the read worked. This used to drop
+       the error: any failed request left `data` empty, the role fell back to
+       "traveler", and an administrator whose auth metadata carries no role
+       was shown the "Traveller or Partner?" screen on /admin. One retry
+       covers a token that was mid-refresh. */
+    let profileRead = false;
+    let profileRole: string | null = null;
+    for (let attempt = 0; attempt < 2 && !profileRead; attempt++) {
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("role, full_name, avatar, business_category")
+          .eq("id", su.id)
+          .maybeSingle();
+        if (error) throw error;
+        profileRead = true;
+        if (data) {
+          const d = data as { role?: string; full_name?: string; avatar?: string; business_category?: string };
+          profileRole = d.role ?? null;
+          role = d.role ?? role;
+          fullName = d.full_name || fullName;
+          avatar = d.avatar ?? avatar;
+          biz = d.business_category ?? biz;
+        }
+      } catch {
+        /* profile fetch failed — retry once, then fall back to metadata */
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 700));
       }
-    } catch {
-      /* profile fetch failed — fall back to metadata */
     }
     setUser({
       name: fullName || su.email || "",
@@ -154,8 +172,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       businessCategory: (biz as CategorySlug) || undefined,
       avatar: avatar || undefined,
       // Email signup always writes `role` into user metadata; OAuth never
-      // does. Its absence is what tells us to ask.
-      roleChosen: Boolean(meta.role),
+      // does. Its absence is what tells us to ask — unless the profile
+      // already carries a real role, or could not be read at all.
+      roleChosen: isRoleChosen({ metaRole: meta.role, profileRead, profileRole }),
+      profileUnreadable: !profileRead,
     });
   }, []);
 

@@ -24,7 +24,7 @@ import { alertNewProvider } from "@/lib/admin-alerts";
  * could not register with Google at all.
  */
 export function RoleSetupGate({ children }: { children: React.ReactNode }) {
-  const { user, ready, chooseRole } = useAuth();
+  const { user, ready, chooseRole, logout } = useAuth();
 
   const [role, setRole] = React.useState<AccountRole>("traveler");
   const [businessCategory, setBusinessCategory] = React.useState<CategorySlug | "">("");
@@ -195,6 +195,16 @@ export function RoleSetupGate({ children }: { children: React.ReactNode }) {
 
         <p className="mt-4 text-center text-xs text-white/70">
           Signed in as {user?.email}
+          {" · "}
+          {/* The way out for someone on the wrong account. Without it the
+              only exit from this screen was to pick a role. */}
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="font-semibold text-white underline underline-offset-2 hover:text-gold"
+          >
+            Not you? Sign out
+          </button>
         </p>
       </div>
     </div>
