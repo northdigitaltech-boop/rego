@@ -27,6 +27,7 @@ import {
 import { blogTripLinks } from "@/lib/blog-trip-links";
 import { absoluteUrl } from "@/lib/site";
 import { photo } from "@/lib/utils";
+import { canonicalTargetSlug, resolveBlogCanonical } from "@/lib/blog-canonical";
 
 /* ============================================================
  * Article page.
@@ -62,10 +63,16 @@ export async function generateMetadata({
     post.excerpt?.trim() ||
     `${post.title} — from the Rego Blog & News.`;
 
+  /* An admin-typed canonical is used only if it resolves (lib/blog-canonical).
+     The second lookup runs only when the value points at ANOTHER article. */
+  const target = canonicalTargetSlug(post.canonical_url, post.slug);
+  const targetExists = target ? Boolean(await getPostBySlug(target).catch(() => null)) : false;
+  const canonical = resolveBlogCanonical(post, (s) => s === target && targetExists);
+
   return buildMetadata({
     title: post.seo_title?.trim() || post.title,
     description,
-    path: post.canonical_url?.trim() || `/blog-news/${post.slug}`,
+    path: canonical,
     image: post.og_image_url || post.featured_image_url,
     imageAlt: post.image_alt || post.title,
     type: "article",

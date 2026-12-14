@@ -105,3 +105,44 @@ export function categoryDescription(rawName: string, tagline?: string | null): s
     158
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Service in a place — "Hotels in Skardu"                             */
+/* ------------------------------------------------------------------ */
+
+/* What a traveller is choosing between on each kind of page. Appended to
+   the title only when it fits; the "<service> in <place>" part is never
+   shortened to make room for it. */
+const SERVICE_TITLE_TAIL: Record<string, string> = {
+  hotels: "Compare & Book Stays",
+  homestays: "Stay with Local Families",
+  hostels: "Budget Stays",
+  tours: "Prices & Itineraries",
+  transport: "Jeeps, Cars & Drivers",
+  guides: "Local Experts",
+  "travel-companies": "Local Tour Operators",
+  photographers: "Photo & Drone",
+  restaurants: "Local Food",
+};
+
+/** Title for /destinations/<place>/<service>, without the brand (the layout adds it). */
+export function serviceInPlaceTitle(serviceSlug: string, serviceName: string, rawPlace: string): string {
+  const place = tidyName(rawPlace);
+  /* "Skardu Tour Packages" is how people search for tours; everything else
+     reads naturally as "<service> in <place>". */
+  const head = serviceSlug === "tours" ? `${place} Tour Packages` : `${serviceName.trim()} in ${place}`;
+  const tail = SERVICE_TITLE_TAIL[serviceSlug];
+  const full = tail ? `${head} | ${tail}` : head;
+  return full.length <= TITLE_BUDGET ? full : head;
+}
+
+/**
+ * Description for the same page. `facts` is the page's own count/price
+ * phrase ("6 listings, from PKR 4,500 per night") or null — never invented.
+ */
+export function serviceInPlaceDescription(serviceName: string, rawPlace: string, facts?: string | null): string {
+  const place = tidyName(rawPlace);
+  const name = serviceName.trim().toLowerCase();
+  const lead = facts ? `${serviceName.trim()} in ${place}, ${REGION}: ${facts}. ` : `Browse ${name} in ${place}, ${REGION}. `;
+  return clamp(`${lead}Compare local providers and book or message them directly on Rego.`, 158);
+}

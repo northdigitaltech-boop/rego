@@ -10,7 +10,7 @@ import { Footer } from "@/components/layout/footer";
 import { ListingsBrowser } from "@/components/listings/listings-browser";
 import { AttractionsSection } from "@/components/destinations/attractions-section";
 import { destinations } from "@/lib/data";
-import { getDestinationBySlug } from "@/lib/destinations";
+import { cachedDestinationBySlug as getDestinationBySlug } from "@/lib/destinations-cached";
 import {
   getLocationSeo,
   getNearbyLocations,

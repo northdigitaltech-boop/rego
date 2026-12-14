@@ -10,8 +10,10 @@ import { getHostels } from "@/lib/hostels";
 import { getApprovedActivities } from "@/lib/activities";
 import { getPublishedEvents } from "@/lib/events";
 import { getApprovedRestaurants } from "@/lib/restaurants";
-import { getApprovedCompanies, getApprovedPackages, getApprovedGuides } from "@/lib/tour-companies";
-import { getApprovedProviders, getApprovedRentals } from "@/lib/transport";
+import { getApprovedCompanies, getApprovedPackages, getApprovedGuides, getApprovedTransports } from "@/lib/tour-companies";
+import { getApprovedServices, getApprovedRentals } from "@/lib/transport";
+import { sitemapListings } from "@/lib/sitemap-listings";
+import { isSelfCanonical } from "@/lib/blog-canonical";
 import { getApprovedMediaProviders } from "@/lib/media";
 import { getApprovedCoworking } from "@/lib/coworking";
 import { getApprovedRoadsideProviders } from "@/lib/roadside";
@@ -204,7 +206,7 @@ async function addDatabaseUrls(urls: MetadataRoute.Sitemap, now: Date | undefine
      in the admin never gets crawled, and one deleted there is still offered
      to Google. getDestinations() falls back to the built-in list on its own
      when the table is empty. */
-  const dests = (await safe(getDestinations)) as { slug?: string; image?: string }[];
+  const dests = (await safe(getDestinations)) as { slug?: string; name?: string; location?: string; image?: string }[];
   for (const d of dests) {
     if (!d?.slug) continue;
     const images = isRealPhotoUrl(d.image) ? [xmlSafe(d.image)] : undefined;
@@ -225,14 +227,19 @@ async function addDatabaseUrls(urls: MetadataRoute.Sitemap, now: Date | undefine
 
   // --- Blog & News. RLS already limits this to visible posts, so a
   //     scheduled article cannot leak into the sitemap before it is live. ---
-  for (const b of await safe(getAllPublishedPosts)) {
-    const post = b as unknown as {
-      slug?: string;
-      updated_at?: string;
-      published_at?: string;
-      featured_image_url?: string | null;
-    };
+  const posts = (await safe(getAllPublishedPosts)) as unknown as {
+    slug?: string;
+    updated_at?: string;
+    published_at?: string;
+    featured_image_url?: string | null;
+    canonical_url?: string | null;
+  }[];
+  const publishedSlugs = new Set(posts.map((p) => p?.slug).filter(Boolean) as string[]);
+  for (const post of posts) {
     if (!post?.slug) continue;
+    /* An article whose canonical is ANOTHER page is a declared duplicate;
+       only self-canonical articles are offered. Same resolver as the page. */
+    if (!isSelfCanonical({ slug: post.slug, canonical_url: post.canonical_url }, (s) => publishedSlugs.has(s))) continue;
     urls.push({
       images: isRealPhotoUrl(post.featured_image_url) ? [xmlSafe(post.featured_image_url)] : undefined,
       url: absoluteUrl(`/blog-news/${post.slug}`),
@@ -247,35 +254,46 @@ async function addDatabaseUrls(urls: MetadataRoute.Sitemap, now: Date | undefine
   // --- Dynamic, APPROVED/PUBLISHED listings (only 200-status public URLs) ---
   const [
     hotels, homestays, hostels, activities, events, restaurants,
-    companies, packages, guides, transport, rentals,
+    companies, packages, guides, tourTransports, transportServices, rentals,
     media, coworking, roadside, stories, expeditionCos, expeditionPros,
   ] = await Promise.all([
     safe(getHotels), safe(getHomestays), safe(getHostels), safe(getApprovedActivities), safe(getPublishedEvents), safe(getApprovedRestaurants),
-    safe(getApprovedCompanies), safe(getApprovedPackages), safe(getApprovedGuides), safe(getApprovedProviders), safe(getApprovedRentals),
+    safe(getApprovedCompanies), safe(getApprovedPackages), safe(getApprovedGuides), safe(getApprovedTransports), safe(getApprovedServices), safe(getApprovedRentals),
     safe(getApprovedMediaProviders), safe(getApprovedCoworking), safe(getApprovedRoadsideProviders), safe(getApprovedStories),
     safe(getExpeditionCompanies), safe(getExpeditionPros),
   ]);
 
-  // Listing-detail routes (all resolve through /listings/[id]).
-  const listingGroups: Row[][] = [
-    hotels as Row[], homestays as Row[], hostels as Row[], companies as Row[], packages as Row[],
-    guides as Row[], transport as Row[], rentals as Row[], media as Row[], restaurants as Row[],
-  ];
-  for (const group of listingGroups) {
-    for (const r of group) {
-      if (!r?.id) continue;
-      const photos = rowPhotos(r);
-      // No real photo → the page is noindex; do not offer it. See rowPhotos.
-      if (photos.length === 0) continue;
-      urls.push({
-        url: absoluteUrl(`/listings/${r.id}`),
-        lastModified: when(r, now),
-        changeFrequency: "weekly",
-        priority: 0.6,
-        // Google reads up to 1,000 per URL; a handful is what matters.
-        images: photos.slice(0, 5),
-      });
-    }
+  /* Listing-detail routes (all resolve through /listings/[id]).
+
+     Every row goes through sitemapListings(), which asks the SAME
+     listingIndexability() the page asks, on the same columns. A listing
+     the page marks noindex is therefore never offered here.
+
+     Transport PROVIDERS are not in this list on purpose: /listings/[id]
+     has no provider page (a provider appears on its services' pages), so
+     their ids were five "Listing not found" URLs. Transport services and
+     tour-company vehicles, which DO have pages, are now included. */
+  for (const l of sitemapListings({
+    stays: [...hotels, ...homestays, ...hostels],
+    companies,
+    packages,
+    tourTransports,
+    guides,
+    transportServices,
+    rentals,
+    media,
+    restaurants,
+  })) {
+    /* The page's own photo first. Only absolute URLs go in an image sitemap. */
+    const photos = [...new Set([...(isRealPhotoUrl(l.image) ? [xmlSafe(l.image)] : []), ...rowPhotos(l.row)])];
+    urls.push({
+      url: absoluteUrl(`/listings/${l.id}`),
+      lastModified: when(l.row as Row, now),
+      changeFrequency: "weekly",
+      priority: 0.6,
+      // Google reads up to 1,000 per URL; a handful is what matters.
+      images: photos.length ? photos.slice(0, 5) : undefined,
+    });
   }
 
   // Dedicated public routes.
@@ -295,116 +313,88 @@ async function addDatabaseUrls(urls: MetadataRoute.Sitemap, now: Date | undefine
     }
   }
 
-  /* ---- Market & Area pages -------------------------------------------
-     Every candidate is put through decideIndexable(), the SAME function
-     the page's own generateMetadata calls. A sitemap that lists pages
-     those pages mark noindex is a crawl-budget leak, and it is exactly
-     what happens when the rule gets implemented twice.
-
-     Nothing is emitted until the market module is switched on and areas
-     are made public, so today this adds zero URLs. -------------------- */
-  for (const p of await safeMarketPages()) {
+  /* ---- "<Service> in <Place>" pages ----------------------------------
+     e.g. /destinations/skardu/hotels. Each candidate is judged by
+     decideServicePage(), the SAME function the page's generateMetadata
+     calls, on the same listings — so a page that says noindex is never
+     offered here, and one that says index always is. ------------------ */
+  for (const p of await safeServicePages(dests)) {
     urls.push({
       url: absoluteUrl(p.path),
       lastModified: p.lastModified,
       changeFrequency: "weekly",
-      priority: p.service ? 0.6 : 0.75,
+      priority: 0.7,
     });
   }
-
 }
 
 /**
- * Location and location+service URLs that genuinely deserve indexing.
+ * Location+service URLs whose own page says "index".
  *
- * Returns [] on any failure. A sitemap must never 500 — an unreachable
- * sitemap is worse than an incomplete one, because crawlers back off from
- * the whole site rather than from one section.
+ * Walks the destinations the site links to, asks which services are open
+ * in each (the same RPC that decides whether the page exists at all), and
+ * applies the page's own index rule. Returns [] on any failure — a sitemap
+ * must never 500, and a smaller sitemap is better than no deployment.
+ *
+ * WHY NOT seo_page_candidates() ANY MORE
+ *   That RPC required the area's seo_enabled flag and the old "an admin
+ *   must have switched indexing on" rule, neither of which the page checks.
+ *   So /destinations/skardu/hotels said "index" while the sitemap left it
+ *   out (Dec 2026 audit). Enumerating the way the page resolves itself
+ *   removes the second opinion.
  */
-async function safeMarketPages(): Promise<
-  { path: string; service: string | null; lastModified: Date | undefined }[]
-> {
+async function safeServicePages(
+  dests: { slug?: string; name?: string; location?: string }[]
+): Promise<{ path: string; lastModified: Date | undefined }[]> {
   try {
-    const { supabase, isSupabaseConfigured } = await import("@/lib/supabase");
-    if (!isSupabaseConfigured) return [];
+    const { getPublicLocationBySlug, getOpenServices, getLocationSeoRows, locationPath } =
+      await import("@/lib/location-seo");
+    const { decideServicePage, serviceListingsAt, servicePlaceTerm } = await import(
+      "@/lib/location-service-page"
+    );
 
-    const { data, error } = await supabase.rpc("seo_page_candidates");
-    if (error || !Array.isArray(data)) return [];
+    const all = await cachedAllListings().catch(() => null);
+    /* No listings to count means no way to tell a full page from an empty
+       one. Offer nothing rather than guess. */
+    if (!all) return [];
 
-    const rows = data as {
-      location_id: string;
-      location_slug: string;
-      service_slug: string | null;
-      robots_index: boolean;
-      content_updated_at: string | null;
-    }[];
-    if (rows.length === 0) return [];
+    const out: { path: string; lastModified: Date | undefined }[] = [];
 
-    const {
-      contentLength,
-      decideIndexable,
-      getLocationSeo,
-      locationPath,
-    } = await import("@/lib/location-seo");
-
-    // Listing counts are the expensive part, so resolve each location once
-    // rather than once per service.
-    const countCache = new Map<string, number>();
-    const countFor = async (id: string) => {
-      if (countCache.has(id)) return countCache.get(id)!;
-      const { data: n } = await supabase.rpc("listing_count_at", { p_location_id: id });
-      const v = typeof n === "number" ? n : 0;
-      countCache.set(id, v);
-      return v;
-    };
-
-    const out: { path: string; service: string | null; lastModified: Date | undefined }[] = [];
-
-    /* ------------------------------------------------------------------
-       A BUDGET, BECAUSE THIS LOOP IS TWO ROUND TRIPS PER ROW
-
-       Every candidate costs a getLocationSeo and a listing_count_at, run
-       one after another. That was harmless while the market module was off
-       and the RPC returned nothing. The moment areas are made public it
-       becomes hundreds of sequential queries inside a route that Next
-       generates at build time with a timeout — and a route that times out
-       three times fails the build, with an error that says nothing about
-       why.
-
-       So: stop after DEADLINE_MS and return what has been collected. A
-       sitemap missing its newest area pages until the next revalidation is
-       a smaller problem than a site that will not deploy.
-       ------------------------------------------------------------------ */
+    /* Three round trips per destination, one after another. Stop after
+       DEADLINE_MS and return what has been collected: a sitemap missing a
+       few area pages until the next revalidation is a smaller problem than
+       a build that times out. */
     const DEADLINE_MS = 20_000;
     const startedAt = Date.now();
 
-    for (const r of rows) {
+    for (const d of dests) {
       if (Date.now() - startedAt > DEADLINE_MS) break;
+      if (!d?.slug || !d.name) continue;
 
-      const seo = await getLocationSeo(r.location_id, r.service_slug).catch(() => null);
-      const listingCount = await countFor(r.location_id);
+      const location = await getPublicLocationBySlug(d.slug).catch(() => null);
+      if (!location) continue;
 
-      const decision = decideIndexable({
-        // The SQL candidate query already required these four.
-        locationIsActive: true,
-        locationIsPublic: true,
-        seoEnabled: true,
-        serviceAvailable: true,
-        comingSoon: false,
-        robotsIndex: r.robots_index,
-        listingCount,
-        contentChars: contentLength(seo),
-      });
+      const [open, seoRows] = await Promise.all([
+        getOpenServices(location.id).catch(() => []),
+        getLocationSeoRows(location.id).catch(() => null),
+      ]);
+      /* SEO rows unreadable: an admin's "noindex" might be among them, so
+         nothing for this area is offered until they can be read. */
+      if (!seoRows) continue;
 
-      if (!decision.index) continue;
+      const placeTerm = servicePlaceTerm({ name: d.name, location: d.location }, location.name);
 
-      out.push({
-        path: locationPath(r.location_slug, r.service_slug),
-        service: r.service_slug,
-        /* lastmod reflects when the CONTENT changed, not when we deployed.
-           A lastmod that moves on every build teaches crawlers to ignore it. */
-        lastModified: toDate(r.content_updated_at),
-      });
+      for (const svc of open) {
+        const seo = seoRows.get(svc.slug) ?? null;
+        const count = serviceListingsAt(all, svc.slug, placeTerm).length;
+        if (!decideServicePage({ seo, serviceListingCount: count }).index) continue;
+        /* An admin canonical pointing elsewhere means this URL is not the
+           one to index. */
+        const canonical = seo?.canonical_url?.trim();
+        const path = locationPath(d.slug, svc.slug);
+        if (canonical && canonical !== path && canonical !== absoluteUrl(path)) continue;
+        out.push({ path, lastModified: toDate(seo?.content_updated_at) });
+      }
     }
 
     return out;

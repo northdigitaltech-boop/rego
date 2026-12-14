@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import type { Metadata } from "next";
 import { ListingsSkeleton } from "@/components/ui/listings-skeleton";
 import Link from "next/link";
@@ -12,14 +12,20 @@ import { getDestinationBySlug } from "@/lib/destinations";
 import { cachedAllListings } from "@/lib/home-feed-cached";
 import { getCategory } from "@/lib/data";
 import {
-  contentLength,
-  countListingsAt,
-  decideIndexable,
   getLocationSeo,
   getOpenServices,
   getPublicLocationBySlug,
   locationPath,
 } from "@/lib/location-seo";
+import {
+  decideServicePage,
+  serviceCategory,
+  serviceListingsAt,
+  servicePlaceTerm,
+  summarizeListings,
+  summaryPhrase,
+} from "@/lib/location-service-page";
+import { serviceInPlaceDescription, serviceInPlaceTitle } from "@/lib/seo-copy";
 import { BreadcrumbJsonLd, FaqJsonLd } from "@/components/seo/json-ld";
 import { photo } from "@/lib/utils";
 import { brandedTitle } from "@/lib/seo";
@@ -57,8 +63,8 @@ export const revalidate = 300;
 
 type Params = Promise<{ slug: string; service: string }>;
 
-/** Everything both metadata and the page body need, fetched once. */
-async function load(slug: string, service: string) {
+/** Everything both metadata and the page body need, fetched once per request. */
+const load = cache(async (slug: string, service: string) => {
   const location = await getPublicLocationBySlug(slug).catch(() => null);
   if (!location) return null;
 
@@ -71,25 +77,25 @@ async function load(slug: string, service: string) {
      svc, so reusing it costs no extra query. */
   const siblings = open.filter((s) => s.slug !== service);
 
-  const [destination, seo, listingCount] = await Promise.all([
+  const [destination, seo, allListings] = await Promise.all([
     getDestinationBySlug(slug).catch(() => null),
     getLocationSeo(location.id, service).catch(() => null),
-    countListingsAt([location.id]).catch(() => 0),
+    cachedAllListings().catch(() => []),
   ]);
 
-  const decision = decideIndexable({
-    locationIsActive: true, // getOpenServices already required this
-    locationIsPublic: true,
-    seoEnabled: true,
-    serviceAvailable: true,
-    comingSoon: false,
-    robotsIndex: seo?.robots_index ?? false,
-    listingCount,
-    contentChars: contentLength(seo),
-  });
+  /* The listings THIS page shows: this service, in this place. The index
+     decision used to count everything in the area, so twenty hotels made
+     "Photographers in Skardu" look full — and it could not be switched on
+     at all without an admin saving SEO settings first. Both the count and
+     the rule now live in lib/location-service-page.ts, which the sitemap
+     calls too. */
+  const placeTerm = servicePlaceTerm(destination, location.name);
+  const serviceListings = serviceListingsAt(allListings, service, placeTerm);
+  const summary = summarizeListings(serviceListings);
+  const decision = decideServicePage({ seo, serviceListingCount: serviceListings.length });
 
-  return { location, svc, siblings, destination, seo, listingCount, decision };
-}
+  return { location, svc, siblings, destination, seo, allListings, placeTerm, summary, decision };
+});
 
 export async function generateMetadata({
   params,
@@ -101,10 +107,13 @@ export async function generateMetadata({
   if (!d) return { title: "Not found", robots: { index: false, follow: false } };
 
   const place = d.destination?.name ?? d.location.name;
-  const title = d.seo?.seo_title?.trim() || `${d.svc.name} in ${place}`;
+  /* Admin-written copy wins. The fallbacks are built from the service, the
+     place and the page's own real numbers, so no two of these pages share a
+     title or a description. */
+  const title = d.seo?.seo_title?.trim() || serviceInPlaceTitle(service, d.svc.name, place);
   const description =
     d.seo?.meta_description?.trim() ||
-    `Browse ${d.svc.name.toLowerCase()} in ${place}, Gilgit-Baltistan. Compare options and book with Rego.`;
+    serviceInPlaceDescription(d.svc.name, place, summaryPhrase(d.summary));
 
   const canonical =
     d.seo?.canonical_url?.trim() || locationPath(slug, service);
@@ -157,11 +166,13 @@ export default async function LocationServicePage({
   const d = await load(slug, service);
   if (!d) notFound();
 
-  const { location, svc, siblings, destination, seo } = d;
+  const { location, svc, siblings, destination, seo, allListings, placeTerm, summary } = d;
   const place = destination?.name ?? location.name;
   const heroImage = seo?.hero_image || destination?.image;
-  const allListings = await cachedAllListings();
-  const category = getCategory(service);
+  /* The same category the index decision counted (lib/location-service-page),
+     so the number in the hero is the number of results below it. */
+  const category = getCategory(serviceCategory(service) ?? service)?.slug;
+  const facts = summaryPhrase(summary);
 
   return (
     <>
@@ -227,6 +238,13 @@ export default async function LocationServicePage({
               <p className="mt-2 max-w-2xl text-lg text-white/85">{seo.intro}</p>
             )}
 
+            {/* Counted from the listings below — never typed, never rounded. */}
+            {facts && (
+              <p className="mt-2 text-sm font-medium text-white/85">
+                {facts} on Rego
+              </p>
+            )}
+
             <span className="mt-3 flex items-center gap-1.5 text-sm font-medium text-gold">
               <MapPin className="h-4 w-4" /> Gilgit-Baltistan
             </span>
@@ -238,8 +256,8 @@ export default async function LocationServicePage({
         >
           <ListingsBrowser
             items={allListings}
-            initialLocation={destination?.location ?? location.name}
-            initialCategory={category?.slug}
+            initialLocation={placeTerm}
+            initialCategory={category}
             hideHeader
           />
         </Suspense>

@@ -103,6 +103,32 @@ export async function getLocationSeo(
   };
 }
 
+/**
+ * Every saved SEO row for one location (destination page and each service),
+ * keyed by service slug ("" = the destination page). One query, so the
+ * sitemap does not ask once per service.
+ */
+export async function getLocationSeoRows(
+  locationId: string,
+  language = "en"
+): Promise<Map<string, LocationSeoRow>> {
+  const out = new Map<string, LocationSeoRow>();
+  if (!isSupabaseConfigured || !locationId) return out;
+  const { data } = await supabase
+    .from("location_seo")
+    .select("*")
+    .eq("location_id", locationId)
+    .eq("language_code", language);
+  for (const raw of (data as Record<string, unknown>[] | null) ?? []) {
+    const row = {
+      ...(raw as unknown as LocationSeoRow),
+      faq: Array.isArray(raw.faq) ? (raw.faq as { q: string; a: string }[]) : [],
+    };
+    out.set(row.service_slug ?? "", row);
+  }
+  return out;
+}
+
 /** Admin-curated, not computed from distance — see the phase72 comment. */
 export async function getNearbyLocations(
   locationId: string
@@ -184,8 +210,26 @@ export function decideIndexable(input: {
   serviceAvailable: boolean;
   comingSoon: boolean;
   robotsIndex: boolean;
+  /**
+   * Listings a visitor will actually see on THIS page. For a
+   * location+service page that is listings of that service in that place —
+   * not everything in the area (20 hotels do not make "Photographers in
+   * Skardu" a page worth indexing).
+   */
   listingCount: number;
   contentChars: number;
+  /**
+   * Has an admin saved SEO settings for this page?
+   *
+   * true (default) — the "Allow indexing" switch is the admin's decision
+   *   and robotsIndex must be on.
+   * false — nobody has touched this page. It is judged on its listings
+   *   alone: indexable once it has enough of them, noindex while thin.
+   *   Without this, a page full of real hotels stayed noindex forever
+   *   simply because no one had opened the SEO tab for it (13 of 14
+   *   Skardu service pages, Dec 2026 audit).
+   */
+  hasSeoRow?: boolean;
 }): IndexDecision {
   if (!input.locationIsActive) {
     return { index: false, reason: "The area is not active." };
@@ -199,7 +243,8 @@ export function decideIndexable(input: {
   if (!input.serviceAvailable) {
     return { index: false, reason: "This service is not available in this area." };
   }
-  if (!input.robotsIndex) {
+  const hasSeoRow = input.hasSeoRow ?? true;
+  if (hasSeoRow && !input.robotsIndex) {
     return { index: false, reason: "Set to noindex in the SEO tab." };
   }
 
@@ -223,7 +268,10 @@ export function decideIndexable(input: {
     };
   }
 
-  return { index: true, reason: "Indexable." };
+  return {
+    index: true,
+    reason: hasSeoRow ? "Indexable." : "Indexable — automatic (enough real listings, no SEO settings saved).",
+  };
 }
 
 /**

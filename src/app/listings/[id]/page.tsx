@@ -18,6 +18,7 @@ import { HostelProfile } from "@/components/listings/hostel-profile";
 import { CompanyProfile } from "@/components/listings/company-profile";
 import { PhotographerProfile } from "@/components/listings/photographer-profile";
 import { listings, type Listing } from "@/lib/data";
+import { seoFields } from "@/lib/listing-seo-fields";
 import {
   getHotelRowById,
   getRoomsByHotel,
@@ -149,11 +150,10 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
     const label = stayRow.category_label || "";
     return {
       id,
+      ...seoFields.stay(stayRow),
       name: stayRow.title,
       kind: label || "Stay",
-      location: stayRow.location,
       text: stayRow.description,
-      image: stayRow.image,
       facts: [stayRow.price ? `From PKR ${Number(stayRow.price).toLocaleString("en-PK")}${stayRow.unit ? ` / ${stayRow.unit}` : ""}` : null],
       status: stayRow.status,
       /* Hostels are Hostel. A hotels-table row is only called Hotel or
@@ -176,8 +176,8 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
   const c = await getCompanyRowById(id);
   if (c) {
     return {
-      id, name: c.name, kind: "Travel company", location: c.location,
-      text: c.description, image: c.cover_image || c.logo, status: c.status,
+      id, ...seoFields.company(c), name: c.name, kind: "Travel company",
+      text: c.description, status: c.status,
       schemaType: "TravelAgency", table: "tour_companies", serviceSlug: "travel-companies",
     };
   }
@@ -185,9 +185,9 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
   const p = await getPackageById(id);
   if (p) {
     return {
-      id, name: p.title, kind: "Tour package",
-      location: p.destination || p.location, provider: p.company_name,
-      text: p.itinerary, image: p.image,
+      id, ...seoFields.tourPackage(p), name: p.title, kind: "Tour package",
+      provider: p.company_name,
+      text: p.itinerary,
       facts: [p.duration, p.package_type, p.difficulty_level],
       status: p.status,
       schemaType: "TouristTrip", table: "tour_packages", serviceSlug: "tours",
@@ -197,8 +197,8 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
   const t = await getTransportById(id);
   if (t) {
     return {
-      id, name: t.name, kind: "Vehicle hire", location: t.location || t.areas?.[0],
-      provider: t.company_name, image: t.image,
+      id, ...seoFields.tourTransport(t), name: t.name, kind: "Vehicle hire",
+      provider: t.company_name,
       facts: [t.vehicle_type, t.model_year, t.fuel_type, t.transmission, t.luggage_capacity],
       status: t.status,
       /* transports has no location_id (phase72 skipped it) — no hub links. */
@@ -209,8 +209,8 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
   const g = await getGuideById(id);
   if (g) {
     return {
-      id, name: g.name, kind: "Tour guide", location: g.city || g.location || g.areas?.[0],
-      provider: g.company_name, text: g.bio, image: g.image, status: g.status,
+      id, ...seoFields.guide(g), name: g.name, kind: "Tour guide",
+      provider: g.company_name, text: g.bio, status: g.status,
       schemaType: "Service", table: "tour_guides", serviceSlug: "guides",
     };
   }
@@ -218,9 +218,8 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
   const svc = await getServiceById(id);
   if (svc) {
     return {
-      id, name: svc.title, kind: "Transport service",
-      location: svc.location || svc.route || svc.pickup_location,
-      text: svc.description, image: svc.image, facts: [svc.vehicle_type],
+      id, ...seoFields.transportService(svc), name: svc.title, kind: "Transport service",
+      text: svc.description, facts: [svc.vehicle_type],
       status: svc.status,
       schemaType: "Service", table: "transport_services", serviceSlug: "transport",
     };
@@ -229,9 +228,8 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
   const rnt = await getRentalById(id);
   if (rnt) {
     return {
-      id, name: rnt.title, kind: "Vehicle rental",
-      location: rnt.location || rnt.pickup_location,
-      text: rnt.description, image: rnt.image, facts: [rnt.vehicle_type],
+      id, ...seoFields.rental(rnt), name: rnt.title, kind: "Vehicle rental",
+      text: rnt.description, facts: [rnt.vehicle_type],
       status: rnt.status,
       schemaType: "Service", table: "rental_vehicles", serviceSlug: "transport",
     };
@@ -240,9 +238,9 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
   const mp = await getMediaProviderRowById(id);
   if (mp) {
     return {
-      id, name: mp.name, kind: mp.service_type || "Photographer",
-      location: mp.city || mp.location || mp.areas?.[0], provider: mp.company_name,
-      text: mp.bio, image: mp.cover_image || mp.logo, status: mp.status,
+      id, ...seoFields.media(mp), name: mp.name, kind: mp.service_type || "Photographer",
+      provider: mp.company_name,
+      text: mp.bio, status: mp.status,
       schemaType: "Service", table: "media_providers", serviceSlug: "photographers",
     };
   }
@@ -250,8 +248,8 @@ const listingSeoInputFor = cache(async (id: string): Promise<ListingSeoInput | n
   const rest = await getRestaurantRowById(id);
   if (rest) {
     return {
-      id, name: rest.name, kind: "Restaurant", location: rest.city || rest.location,
-      text: rest.description, image: rest.cover_image || rest.logo,
+      id, ...seoFields.restaurant(rest), name: rest.name, kind: "Restaurant",
+      text: rest.description,
       facts: [rest.address], status: rest.status,
       schemaType: "Restaurant", streetAddress: rest.address,
       table: "restaurants", serviceSlug: "restaurants",

@@ -30,7 +30,7 @@ describe("suggested attractions stay out of the public path", () => {
 
   it("is not used by any page or public component", () => {
     for (const f of [
-      "src/app/destinations/[slug]/page.tsx",
+      "src/app/destinations/[slug]/(overview)/page.tsx",
       "src/components/destinations/attractions-section.tsx",
     ]) {
       expect(src(f), f).not.toContain("suggestedFor");

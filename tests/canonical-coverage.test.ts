@@ -45,6 +45,12 @@ const EXEMPT = [
   "connect/setup",
   "connect/requests",
   "safarnama/create",
+  /* Added Dec 2026 — all three are noindex by design and were failing this
+     test although nothing about them was wrong: */
+  "portal", // team portal: noindex + blocked in robots.txt
+  "flights/search", // one person's dates; noindex, nofollow
+  "flights/offer", // a priced offer that expires; noindex, nofollow
+  "account", // account deletion request; noindex
 ];
 
 function routeOf(file: string): string {
@@ -52,6 +58,8 @@ function routeOf(file: string): string {
     .replace(APP, "")
     .replace(/\\/g, "/")
     .replace(/\/page\.tsx$/, "")
+    /* Route groups — (browse), (overview) — are folders, not URL segments. */
+    .replace(/\/\([^/]+\)/g, "")
     .replace(/^\/?/, "/");
 }
 
@@ -88,7 +96,11 @@ describe("canonical coverage across the route tree", () => {
          The first version of this test only looked for a colon and reported
          two perfectly correct pages as broken. */
       const explicit = /alternates\s*:\s*\{[\s\S]{0,200}?\bcanonical\b/.test(src);
-      const viaHelper = /buildMetadata\s*\(/.test(src) && /path\s*:/.test(src);
+      const viaHelper =
+        (/buildMetadata\s*\(/.test(src) && /path\s*:/.test(src)) ||
+        /* /listings/[id]: listingMetadata() sets a self canonical from the
+           listing id (lib/listing-seo.ts) — the page never spells it out. */
+        /\blistingMetadata\s*\(/.test(src);
       expect(
         explicit || viaHelper,
         `${_route} has no canonical. Use buildMetadata({ path: "${_route}" }) from @/lib/seo.`
