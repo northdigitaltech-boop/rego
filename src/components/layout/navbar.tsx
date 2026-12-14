@@ -178,10 +178,35 @@ function SmartLink({
   );
 }
 
+/* ------------------------------------------------------------------
+   DESKTOP SHOWS EIGHT ITEMS, NOT ELEVEN
+
+   Eleven uppercase links plus the logo, four icons and the avatar need
+   about 1,480px; the bar has ~1,300. Flexbox answered by crushing the
+   logo and the icons to a few pixels wide. Rather than shrink the type
+   until it fits, the four least-used destinations move under "More".
+   The mobile menu still lists everything in full.
+   ------------------------------------------------------------------ */
+const MORE_LABELS = new Set(["Safarnama", "Rego Map", "About Us", "Contact Us"]);
+
+const desktopLinks: NavLink[] = [
+  ...navLinks.filter((l) => !MORE_LABELS.has(l.label)),
+  {
+    label: "More",
+    href: "/about",
+    align: "right",
+    children: navLinks
+      .filter((l) => MORE_LABELS.has(l.label))
+      /* "Contact Us" has its own children (Contact Us, How It Works);
+         a flat list is easier to scan than a menu inside a menu. */
+      .flatMap((l) => l.children ?? [{ label: l.label, href: l.href }]),
+  },
+];
+
 function Logo() {
   return (
     <Link href="/" aria-label="Rego home" className="flex items-center">
-      <BrandLogo className="h-16 w-auto" />
+      <BrandLogo className="h-11 w-auto shrink-0" />
     </Link>
   );
 }
@@ -400,7 +425,9 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
           gap around the pill never blocks the page underneath. */}
       <div
         className={cn(
-          "pointer-events-auto mx-auto max-w-[1440px] rounded-2xl border border-white/10 bg-forest-800/95 backdrop-blur-xl transition-[box-shadow,background-color] duration-300 supports-[backdrop-filter]:bg-forest-800/85",
+          /* Fully rounded on desktop (a true pill). Phones keep the softer
+             corner because the menu opens inside this same box. */
+          "pointer-events-auto mx-auto max-w-[1360px] rounded-[1.75rem] border border-white/10 bg-forest-800/95 backdrop-blur-xl transition-[box-shadow,background-color] duration-300 supports-[backdrop-filter]:bg-forest-800/85 xl:rounded-full",
           scrolled
             ? "shadow-[0_12px_32px_-12px_rgba(0,42,33,0.55)]"
             : "shadow-[0_8px_24px_-14px_rgba(0,42,33,0.45)]"
@@ -408,12 +435,14 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
       >
       <nav
         className={cn(
-          "relative flex items-center justify-between gap-2 px-3 transition-[height] duration-300 sm:px-5",
-          scrolled ? "h-16" : "h-[4.5rem]"
+          "relative flex items-center justify-between gap-3 px-3 transition-[height] duration-300 sm:px-5 xl:pl-7 xl:pr-3",
+          scrolled ? "h-14 xl:h-[3.75rem]" : "h-16 xl:h-[4.25rem]"
         )}
       >
         {/* Desktop: logo on the left */}
-        <div className="hidden xl:flex">
+        {/* shrink-0 everywhere in this bar: without it the logo and the icons
+            were squeezed to slivers when the links needed the room. */}
+        <div className="hidden shrink-0 xl:flex">
           <Logo />
         </div>
 
@@ -425,25 +454,28 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
 
         {/* Desktop links */}
         <div className="hidden items-center gap-0.5 xl:flex">
-          {navLinks.map((link) =>
+          {desktopLinks.map((link) =>
             link.children ? (
               <div key={link.label} className="group relative">
                 <Link
                   href={link.href}
                   className={cn(
-                    "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium uppercase tracking-wide text-white/90 transition-colors hover:text-gold",
-                    isActive(link) && "text-gold"
+                    "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold uppercase tracking-wide text-white/90 transition-colors hover:bg-white/10 hover:text-gold",
+                    isActive(link) && "bg-white/10 text-gold"
                   )}
                 >
                   {link.label}
-                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:rotate-180" />
                 </Link>
                 <div
                   className={cn(
-                    "invisible absolute top-full z-50 min-w-[240px] translate-y-2 rounded-2xl border border-border/70 bg-white/95 p-2 opacity-0 shadow-premium-lg backdrop-blur-xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100",
+                    /* pt-3 + inner box: a hover bridge, so the menu does not
+                       close while the pointer crosses the gap under the pill. */
+                    "invisible absolute top-full z-50 min-w-[240px] translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100",
                     link.align === "right" ? "right-0" : "left-0"
                   )}
                 >
+                  <div className="rounded-2xl border border-border/70 bg-white/95 p-2 shadow-premium-lg backdrop-blur-xl">
                   {link.children.map((c) => (
                     <SmartLink
                       key={c.label}
@@ -453,6 +485,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                       {c.label}
                     </SmartLink>
                   ))}
+                  </div>
                 </div>
               </div>
             ) : (
@@ -460,8 +493,8 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                 key={link.label}
                 href={link.href}
                 className={cn(
-                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium uppercase tracking-wide text-white/90 transition-colors hover:text-gold",
-                  isActive(link) && "text-gold"
+                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold uppercase tracking-wide text-white/90 transition-colors hover:bg-white/10 hover:text-gold",
+                  isActive(link) && "bg-white/10 text-gold"
                 )}
               >
                 {link.label}
@@ -473,39 +506,39 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
         {/* Right cluster (desktop): wishlist, recommendations, booking status,
             notifications and the account avatar. The white utility bar that
             used to sit above the navbar is gone; everything it held is here. */}
-        <div className="hidden items-center gap-4 xl:flex">
-              <div className="flex items-center gap-4">
+        <div className="hidden shrink-0 items-center gap-2 xl:flex">
+              <div className="flex shrink-0 items-center gap-1">
                 <Link
                   href="/wishlist"
                   aria-label="Wishlist"
-                  className="relative text-white/85 transition-colors hover:text-gold"
+                  className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-gold"
                 >
-                  <Heart className="h-5 w-5" />
+                  <Heart className="h-5 w-5 shrink-0" />
                   {wishCount > 0 && (
-                    <span className="absolute -right-2 -top-2 grid h-4 min-w-[16px] place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-forest-900">
+                    <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-[16px] place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-forest-900">
                       {wishCount}
                     </span>
                   )}
                 </Link>
-                <RecommendationsBell triggerClass="text-white/85 hover:text-gold" />
+                <RecommendationsBell triggerClass="h-9 w-9 shrink-0 justify-center rounded-full text-white/85 hover:bg-white/10 hover:text-gold" />
                 <button
                   onClick={() => setStatusOpen(true)}
                   aria-label="Booking status"
                   title="Check booking status"
-                  className="flex items-center text-white/85 transition-colors hover:text-gold"
+                  className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-gold"
                 >
-                  <TicketCheck className="h-5 w-5" />
+                  <TicketCheck className="h-5 w-5 shrink-0" />
                 </button>
                 <div className="relative flex items-center">
                   {user ? (
                     <button
                       onClick={() => setNotifOpen((v) => !v)}
                       aria-label="Notifications"
-                      className="relative flex items-center text-white/85 transition-colors hover:text-gold"
+                      className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-gold"
                     >
-                      <Bell className="h-5 w-5" />
+                      <Bell className="h-5 w-5 shrink-0" />
                       {totalUnread > 0 && (
-                        <span className="absolute -right-2 -top-2 grid h-4 min-w-[16px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                        <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-[16px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
                           {totalUnread}
                         </span>
                       )}
@@ -514,9 +547,9 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                     <Link
                       href="/signin"
                       aria-label="Notifications"
-                      className="relative block text-white/85 transition-colors hover:text-gold"
+                      className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-gold"
                     >
-                      <Bell className="h-5 w-5" />
+                      <Bell className="h-5 w-5 shrink-0" />
                     </Link>
                   )}
 

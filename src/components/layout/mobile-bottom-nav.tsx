@@ -99,17 +99,20 @@ export function MobileBottomNavigation({
              is click-through (pointer-events-none) so the gap around the
              floating navbar does not block the page. Without re-enabling it
              here, every tap on this bar fell through to the page below. */
-          "pointer-events-auto fixed inset-x-0 bottom-0 z-[100] xl:hidden",
-          // Same forest green as the top navbar.
-          "border-t border-white/10 bg-forest-800",
-          "shadow-[0_-2px_16px_rgba(0,42,33,0.25)]",
+          "pointer-events-auto fixed inset-x-3 z-[100] mx-auto max-w-md xl:hidden",
+          /* A floating, fully rounded bar — the same forest green as the top
+             navbar, lifted off the edge with a soft shadow. */
+          "rounded-full border border-white/10 bg-forest-800/95 backdrop-blur-xl supports-[backdrop-filter]:bg-forest-800/90",
+          "shadow-[0_10px_30px_-10px_rgba(0,42,33,0.6)]",
           // Slides away on scroll down, returns on scroll up.
           "transition-transform duration-300 ease-out will-change-transform",
-          hidden ? "translate-y-[calc(100%+env(safe-area-inset-bottom))]" : "translate-y-0"
+          hidden ? "translate-y-[calc(100%+env(safe-area-inset-bottom)+1.5rem)]" : "translate-y-0"
         )}
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        /* Sits 12px above the bottom edge, plus the phone's home-indicator
+           area where there is one. */
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }}
       >
-        <ul className="mx-auto flex h-16 max-w-lg items-stretch justify-between">
+        <ul className="flex h-14 items-stretch justify-between px-2">
           {/* 2 — Recommendations (existing bell, sheet mode) */}
           <Item>
             <span className={cn(itemClass, idleClass)}>{recommendationsSlot}</span>
@@ -297,7 +300,7 @@ export function MobileBottomNavigation({
 /* ---------------- building blocks ---------------- */
 
 const itemClass =
-  "relative flex h-full w-full min-h-[48px] min-w-[48px] items-center justify-center rounded-lg transition-[transform,color] duration-base ease-spring active:scale-90 active:duration-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800";
+  "relative flex h-full w-full min-h-[48px] min-w-[48px] items-center justify-center rounded-full transition-[transform,color] duration-base ease-spring active:scale-90 active:duration-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800";
 /* Snow-white icons on the forest-green bar; the active one goes fully opaque
    and is marked with the gold indicator bar. */
 const idleClass = "text-white/80 hover:text-white";
@@ -307,14 +310,18 @@ function Item({ children }: { children: React.ReactNode }) {
   return <li className="flex flex-1 items-stretch px-1">{children}</li>;
 }
 
-/** Thin indicator above the active icon. */
+/** Small indicator under the active icon. */
 function ActiveBar() {
   return (
     <span
       aria-hidden
       /* Grows out from the centre when a tab becomes active, so the eye is
          led to what changed (staging), then settles (slow out). */
-      className="tab-bar-in absolute inset-x-3 top-0 h-0.5 rounded-full bg-gold"
+      /* A short gold bar under the icon: a top-edge line would be clipped by
+         the bar's rounded ends. */
+      /* Centred with auto margins, not a translate: the tab-bar-in animation
+         owns `transform` and would cancel one. */
+      className="tab-bar-in absolute inset-x-0 bottom-1.5 mx-auto h-[3px] w-5 rounded-full bg-gold"
     />
   );
 }

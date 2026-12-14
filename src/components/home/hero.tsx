@@ -375,7 +375,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                     onClick={() => setActiveTab(tab.name)}
                     aria-pressed={active}
                     className={cn(
-                      "flex shrink-0 items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600",
+                      "flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600",
                       active
                         ? "bg-gradient-forest text-white shadow-soft"
                         : "text-forest/70 hover:bg-forest/5"
@@ -388,7 +388,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                   {i === FLIGHTS_AFTER - 1 && (
                     <button
                       onClick={() => router.push("/flights")}
-                      className="flex shrink-0 items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-forest/70 transition-colors hover:bg-forest/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
+                      className="flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-forest/70 transition-colors hover:bg-forest/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
                     >
                       <PlaneTakeoff className="h-4 w-4" />
                       Flights
@@ -404,7 +404,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                 aria-haspopup="menu"
                 aria-expanded={moreOpen}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600",
+                  "flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600",
                   moreServices.some((m) => m.name === activeTab)
                     ? "bg-gradient-forest text-white shadow-soft"
                     : "text-forest/70 hover:bg-forest/5"
@@ -448,9 +448,9 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
           </div>
 
           {/* Fields — adapt to the selected service */}
-          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-muted/30 p-2 lg:flex-row lg:items-stretch">
+          <div className="flex flex-col gap-2 rounded-[1.75rem] border border-border bg-muted/30 p-2 lg:flex-row lg:items-stretch lg:rounded-full">
             {/* Destination */}
-            <label className="group flex min-w-0 flex-[2] items-center gap-3 rounded-lg px-4 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
+            <label className="group flex min-w-0 flex-[2] items-center gap-3 rounded-full px-5 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
               <MapPin className="h-5 w-5 shrink-0 text-forest-600" />
               <span className="flex w-full flex-col">
                 <span className="text-xs font-semibold text-forest">{cfg.destLabel}</span>
@@ -467,7 +467,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
 
             {/* Date(s) */}
             {cfg.dates !== "none" && (
-              <label className="flex flex-1 items-center gap-3 rounded-lg px-4 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
+              <label className="flex flex-1 items-center gap-3 rounded-full px-5 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
                 <Calendar className="h-5 w-5 shrink-0 text-forest-600" />
                 <span className="flex w-full flex-col">
                   <span className="text-xs font-semibold text-forest">{cfg.dateLabel}</span>
@@ -491,7 +491,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
             {cfg.dates === "range" && (
               <label
                 className={cn(
-                  "flex flex-1 items-center gap-3 rounded-lg px-4 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40",
+                  "flex flex-1 items-center gap-3 rounded-full px-5 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40",
                   fieldError?.field === "dates" && "ring-2 ring-red-400"
                 )}
               >
@@ -521,7 +521,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
 
             {/* People */}
             {cfg.peopleLabel && (
-              <label className="flex flex-1 items-center gap-3 rounded-lg px-4 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
+              <label className="flex flex-1 items-center gap-3 rounded-full px-5 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
                 <UserRound className="h-5 w-5 shrink-0 text-forest-600" />
                 <span className="flex w-full flex-col">
                   <span className="text-xs font-semibold text-forest">{cfg.peopleLabel}</span>
@@ -547,7 +547,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
               onClick={handleSearch}
               variant="gold"
               size="lg"
-              className="h-auto min-h-[56px] shrink-0 gap-2 rounded-xl bg-gradient-forest px-7 text-white"
+              className="h-auto min-h-[56px] shrink-0 gap-2 rounded-full bg-gradient-forest px-8 text-white"
             >
               <Search className="h-5 w-5" />
               Search
