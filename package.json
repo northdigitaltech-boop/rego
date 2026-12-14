@@ -9,7 +9,8 @@
     "lint": "next lint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seo:check": "node scripts/seo-check.mjs"
+    "seo:check": "node scripts/seo-check.mjs",
+    "seo:audit": "node scripts/seo-sitemap-audit.mjs"
   },
   "browserslist": [
     "chrome >= 92",
