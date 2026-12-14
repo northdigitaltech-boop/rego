@@ -90,13 +90,13 @@ export function ActivitiesSection() {
     <CuratedRow
       title="Activities"
       subtitle="Adventures across Gilgit-Baltistan."
-      viewAllHref="/categories/activities"
+      viewAllHref="/activities"
       viewAllLabel="View All Activities"
       items={[
-        { title: "Trekking", desc: "Multi-day Karakoram treks", href: "/categories/trekking", icon: Mountain },
-        { title: "Camping", desc: "Overnight camps under the stars", href: "/categories/camping", icon: Tent },
-        { title: "Jeep Safari", desc: "4x4 to remote valleys", href: "/categories/jeep-safari", icon: Car },
-        { title: "Boating", desc: "Rides on turquoise lakes", href: "/categories/boating", icon: Sailboat },
+        { title: "Trekking", desc: "Multi-day Karakoram treks", href: "/activities?category=trekking", icon: Mountain },
+        { title: "Camping", desc: "Overnight camps under the stars", href: "/activities?category=camping", icon: Tent },
+        { title: "Jeep Safari", desc: "4x4 to remote valleys", href: "/activities?category=jeep-safari", icon: Car },
+        { title: "Boating", desc: "Rides on turquoise lakes", href: "/activities?category=boating", icon: Sailboat },
       ]}
     />
   );

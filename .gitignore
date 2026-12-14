@@ -42,3 +42,6 @@ presentation/
 # Android signing keys — never commit
 *.keystore
 *.jks
+
+# Stale file handles left by a network drive — never source
+.fuse_hidden*

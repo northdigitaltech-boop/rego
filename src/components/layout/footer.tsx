@@ -19,9 +19,12 @@ import { InstallAppButton } from "@/components/pwa/install-app-button";
 
 const quickLinks = [
   { label: "Services", href: "/listings" },
-  { label: "Activities", href: "/categories/camping" },
-  { label: "Roadside Assistance", href: "/categories/vehicle-recovery" },
-  { label: "Events & Expo", href: "/categories/festivals" },
+  /* Straight to the modules. These three pointed at /categories/camping,
+     /categories/vehicle-recovery and /categories/festivals — URLs that only
+     redirect — so every page on the site linked to three redirects. */
+  { label: "Activities", href: "/activities" },
+  { label: "Roadside Assistance", href: "/roadside" },
+  { label: "Events & Expo", href: "/events" },
   { label: "How It Works", href: "/how-it-works" },
   { label: "About Us", href: "/about" },
   { label: "Careers", href: "/careers" },
@@ -36,6 +39,8 @@ const topDestinations = [
   { label: "Hunza Valley", href: "/destinations/hunza-valley" },
   { label: "Gilgit", href: "/destinations/gilgit" },
   { label: "Nagar Valley", href: "/destinations/nagar-valley" },
+  { label: "Ghizer Valley", href: "/destinations/ghizer-valley" },
+  { label: "Astore Valley", href: "/destinations/astore-valley" },
 ];
 /* Slugs checked against the live sitemap. This list is on every page, and it
    linked /destinations/hunza, /deosai and /fairy-meadows — all three 404'd.

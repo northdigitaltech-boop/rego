@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const QUICK_LINKS = [
   { href: "/destinations", label: "Destinations" },
   { href: "/categories/hotels", label: "Hotels" },
-  { href: "/categories/tour-packages", label: "Tour packages" },
+  { href: "/categories/tours", label: "Tour packages" },
   { href: "/activities", label: "Activities" },
   { href: "/safarnama", label: "Travel stories" },
 ];
