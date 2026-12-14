@@ -95,7 +95,11 @@ export function MobileBottomNavigation({
       <nav
         aria-label="Quick actions"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-[100] xl:hidden",
+          /* pointer-events-auto: this bar is rendered inside the <header>, which
+             is click-through (pointer-events-none) so the gap around the
+             floating navbar does not block the page. Without re-enabling it
+             here, every tap on this bar fell through to the page below. */
+          "pointer-events-auto fixed inset-x-0 bottom-0 z-[100] xl:hidden",
           // Same forest green as the top navbar.
           "border-t border-white/10 bg-forest-800",
           "shadow-[0_-2px_16px_rgba(0,42,33,0.25)]",
