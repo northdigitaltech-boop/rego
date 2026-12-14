@@ -349,7 +349,7 @@ async function safeServicePages(
   try {
     const { getPublicLocationBySlug, getOpenServices, getLocationSeoRows, locationPath, safeLocationCanonical } =
       await import("@/lib/location-seo");
-    const { decideServicePage, serviceListingsAt, servicePlaceTerm } = await import(
+    const { decideServicePage, fallbackServices, serviceListingsAt, servicePlaceTerm } = await import(
       "@/lib/location-service-page"
     );
 
@@ -372,17 +372,27 @@ async function safeServicePages(
       if (!d?.slug || !d.name) continue;
 
       const location = await getPublicLocationBySlug(d.slug).catch(() => null);
-      if (!location) continue;
+      const placeTerm = servicePlaceTerm({ name: d.name, location: d.location }, location?.name ?? d.name);
 
-      const [open, seoRows] = await Promise.all([
-        getOpenServices(location.id).catch(() => []),
-        getLocationSeoRows(location.id).catch(() => null),
-      ]);
-      /* SEO rows unreadable: an admin's "noindex" might be among them, so
-         nothing for this area is offered until they can be read. */
-      if (!seoRows) continue;
-
-      const placeTerm = servicePlaceTerm({ name: d.name, location: d.location }, location.name);
+      /* Same two cases as the page: an area set up in Market & Area
+         Management (the admin's open services and saved SEO rows), or a
+         destination without one (services that have real listings here). */
+      let open: { slug: string; name: string }[];
+      let seoRows: Map<string, import("@/lib/location-seo").LocationSeoRow>;
+      if (location) {
+        const [o, rows] = await Promise.all([
+          getOpenServices(location.id).catch(() => []),
+          getLocationSeoRows(location.id).catch(() => null),
+        ]);
+        /* SEO rows unreadable: an admin's "noindex" might be among them, so
+           nothing for this area is offered until they can be read. */
+        if (!rows) continue;
+        open = o;
+        seoRows = rows;
+      } else {
+        open = fallbackServices(all, placeTerm);
+        seoRows = new Map();
+      }
 
       for (const svc of open) {
         const seo = seoRows.get(svc.slug) ?? null;

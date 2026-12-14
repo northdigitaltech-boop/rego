@@ -20,6 +20,7 @@ import {
 } from "@/lib/location-seo";
 import {
   decideServicePage,
+  fallbackServices,
   serviceCategory,
   serviceListingsAt,
   servicePlaceTerm,
@@ -66,23 +67,31 @@ type Params = Promise<{ slug: string; service: string }>;
 
 /** Everything both metadata and the page body need, fetched once per request. */
 const load = cache(async (slug: string, service: string) => {
-  const location = await getPublicLocationBySlug(slug).catch(() => null);
-  if (!location) return null;
+  const [location, destination, allListings] = await Promise.all([
+    getPublicLocationBySlug(slug).catch(() => null),
+    getDestinationBySlug(slug).catch(() => null),
+    cachedAllListings().catch(() => []),
+  ]);
+  if (!location && !destination) return null;
 
-  const open = await getOpenServices(location.id).catch(() => []);
+  const areaName = location?.name ?? destination!.name;
+  const placeTerm = servicePlaceTerm(destination, areaName);
+
+  /* Which services have a page here.
+     • Area set up in Market & Area Management → the admin's open services.
+     • Destination only (no public area yet) → the services that have real
+       listings in this place. See fallbackServices(). */
+  const open = location
+    ? await getOpenServices(location.id).catch(() => [])
+    : fallbackServices(allListings, placeTerm);
   const svc = open.find((s) => s.slug === service);
   if (!svc) return null; // service not available here → the page does not exist
 
   /* Kept, not discarded: the other services open in this area are the
-     related-services links at the foot of the page. Already fetched to find
-     svc, so reusing it costs no extra query. */
+     related-services links at the foot of the page. */
   const siblings = open.filter((s) => s.slug !== service);
 
-  const [destination, seo, allListings] = await Promise.all([
-    getDestinationBySlug(slug).catch(() => null),
-    getLocationSeo(location.id, service).catch(() => null),
-    cachedAllListings().catch(() => []),
-  ]);
+  const seo = location ? await getLocationSeo(location.id, service).catch(() => null) : null;
 
   /* The listings THIS page shows: this service, in this place. The index
      decision used to count everything in the area, so twenty hotels made
@@ -90,12 +99,11 @@ const load = cache(async (slug: string, service: string) => {
      at all without an admin saving SEO settings first. Both the count and
      the rule now live in lib/location-service-page.ts, which the sitemap
      calls too. */
-  const placeTerm = servicePlaceTerm(destination, location.name);
   const serviceListings = serviceListingsAt(allListings, service, placeTerm);
   const summary = summarizeListings(serviceListings);
   const decision = decideServicePage({ seo, serviceListingCount: serviceListings.length });
 
-  return { location, svc, siblings, destination, seo, allListings, placeTerm, summary, decision };
+  return { areaName, svc, siblings, destination, seo, allListings, placeTerm, summary, decision };
 });
 
 export async function generateMetadata({
@@ -107,7 +115,7 @@ export async function generateMetadata({
   const d = await load(slug, service);
   if (!d) return { title: "Not found", robots: { index: false, follow: false } };
 
-  const place = tidyName(d.destination?.name ?? d.location.name);
+  const place = tidyName(d.destination?.name ?? d.areaName);
   /* Admin-written copy wins. The fallbacks are built from the service, the
      place and the page's own real numbers, so no two of these pages share a
      title or a description. */
@@ -169,10 +177,10 @@ export default async function LocationServicePage({
   const d = await load(slug, service);
   if (!d) notFound();
 
-  const { location, svc, siblings, destination, seo, allListings, placeTerm, summary } = d;
+  const { areaName, svc, siblings, destination, seo, allListings, placeTerm, summary } = d;
   /* tidyName: destination names are stored in capitals ("SKARDU"); a heading
      that shouts one word reads worse than "Hotels in Skardu". */
-  const place = tidyName(destination?.name ?? location.name);
+  const place = tidyName(destination?.name ?? areaName);
   const heroImage = seo?.hero_image || destination?.image;
   /* The same category the index decision counted (lib/location-service-page),
      so the number in the hero is the number of results below it. */

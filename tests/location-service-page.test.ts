@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Listing } from "@/lib/data";
 import {
   decideServicePage,
+  fallbackServices,
   serviceCategory,
   serviceListingsAt,
   servicePlaceTerm,
@@ -162,5 +163,18 @@ describe("safeLocationCanonical", () => {
     expect(safeLocationCanonical("/destinations/skardu", self)).toBe("/destinations/skardu");
     expect(safeLocationCanonical("https://www.rego.services/destinations/skardu/", self)).toBe("/destinations/skardu");
     expect(safeLocationCanonical("https://rego.services/destinations/skardu/hotels?x=1", self)).toBe(self);
+  });
+});
+
+describe("destinations with no area set up", () => {
+  it("get a page only for services that have real listings there", () => {
+    expect(fallbackServices(feed, "Skardu").map((s) => s.slug)).toEqual(["hotels", "tours", "photographers"]);
+    expect(fallbackServices(feed, "Hunza").map((s) => s.slug)).toEqual(["hotels"]);
+    expect(fallbackServices(feed, "Astore")).toEqual([]);
+  });
+
+  it("still does not index a thin one", () => {
+    const n = serviceListingsAt(feed, "hotels", "Hunza").length; // 1
+    expect(decideServicePage({ seo: null, serviceListingCount: n }).index).toBe(false);
   });
 });

@@ -36,6 +36,36 @@ const FEED_SERVICES = new Set([
   "restaurants",
 ]);
 
+/** Display names for the feed services, in the order they are offered. */
+const FEED_SERVICE_NAMES: [slug: string, name: string][] = [
+  ["hotels", "Hotels"],
+  ["homestays", "Homestays"],
+  ["hostels", "Hostels"],
+  ["tours", "Tour Packages"],
+  ["transport", "Transport"],
+  ["travel-companies", "Travel Companies"],
+  ["guides", "Tour Guides"],
+  ["photographers", "Photographers"],
+  ["restaurants", "Restaurants"],
+];
+
+/**
+ * Service pages for a destination that has NO area set up in Market & Area
+ * Management (only Skardu had one in Dec 2026, so "Hotels in Hunza" did not
+ * exist as a page at all).
+ *
+ * A page is offered only for a service with at least one real listing in
+ * that place — nothing is created for an empty combination — and it is
+ * still noindex until it has enough listings (decideServicePage). Once an
+ * admin makes the area public, the admin's own list of open services takes
+ * over and this is no longer consulted.
+ */
+export function fallbackServices(all: Listing[], placeTerm: string): { slug: string; name: string }[] {
+  return FEED_SERVICE_NAMES.filter(([slug]) => serviceListingsAt(all, slug, placeTerm).length > 0).map(
+    ([slug, name]) => ({ slug, name })
+  );
+}
+
 /** The Listing.category this service page filters by, or null. */
 export function serviceCategory(service: string): string | null {
   return FEED_SERVICES.has(service) ? service : null;

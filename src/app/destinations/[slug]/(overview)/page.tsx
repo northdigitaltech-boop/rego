@@ -34,6 +34,7 @@ import { cachedAllListings } from "@/lib/home-feed-cached";
 import { countForDestination, destinationFilterTerm, listingCountLabel } from "@/lib/destination-counts";
 import { photo, cn } from "@/lib/utils";
 import { destinationDescription, destinationTitle, tidyName } from "@/lib/seo-copy";
+import { fallbackServices, servicePlaceTerm } from "@/lib/location-service-page";
 
 const QUICK_FILTERS = [
   { slug: "", label: "All" },
@@ -178,7 +179,13 @@ export default async function DestinationPage({
   const location = await getPublicLocationBySlug(slug).catch(() => null);
   const seo = location ? await getLocationSeo(location.id, null).catch(() => null) : null;
   const nearby = location ? await getNearbyLocations(location.id).catch(() => []) : [];
-  const openServices = location ? await getOpenServices(location.id).catch(() => []) : [];
+  /* Links to "<service> in <place>" pages. With an area set up, the admin's
+     open services; without one, the services that have real listings here —
+     the same rule the service page uses to decide whether it exists, so
+     none of these links can lead to a missing page. */
+  const openServices = location
+    ? await getOpenServices(location.id).catch(() => [])
+    : fallbackServices(allListings, servicePlaceTerm(destination, destination.name));
 
   /* Published answers for this destination. Behind a flag while Phase 2 is
      rolled out one destination at a time — with it off, this page renders
@@ -321,7 +328,7 @@ export default async function DestinationPage({
                   href={locationPath(slug, s.slug)}
                   className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-forest transition-colors hover:border-forest-600 hover:bg-forest-50"
                 >
-                  {s.name} in {destination.name}
+                  {s.name} in {tidyName(destination.name)}
                 </Link>
               ))}
             </div>
