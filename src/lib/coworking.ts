@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { isUuid } from "@/lib/hotels";
 import type { CancellationFields } from "@/lib/booking-cancellation";
+import { gaEvent } from "@/lib/ga-events";
 
 /* ============================================================
  * Co-working Spaces data layer
@@ -199,7 +200,10 @@ export type CoworkingBookingInput = {
 };
 
 export async function createCoworkingBooking(input: CoworkingBookingInput) {
-  return supabase.from("coworking_bookings").insert(input).select().single();
+  const res = await supabase.from("coworking_bookings").insert(input).select().single();
+  /* Awaited once and returned as-is; the event is only a label. */
+  if (!res.error) gaEvent("booking_completed", { service: "coworking" });
+  return res;
 }
 
 export async function getCoworkingBookingsByOwner(

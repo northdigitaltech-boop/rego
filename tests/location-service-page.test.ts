@@ -9,7 +9,8 @@ import {
   summarizeListings,
   summaryPhrase,
 } from "@/lib/location-service-page";
-import { serviceInPlaceDescription, serviceInPlaceTitle } from "@/lib/seo-copy";
+import { destinationDescription, serviceInPlaceDescription, serviceInPlaceTitle, tidySentence } from "@/lib/seo-copy";
+import { safeLocationCanonical } from "@/lib/location-seo";
 
 /* "Hotels in Skardu" pages. Dec 2026 audit: 13 of 14 Skardu service pages
    were noindex, because indexing needed an admin to save SEO settings and
@@ -126,5 +127,40 @@ describe("titles and descriptions", () => {
     expect(d).toContain("3 listings, from PKR 4,500 per night");
     expect(d.length).toBeLessThanOrEqual(158);
     expect(serviceInPlaceDescription("Hotels", "Skardu", null)).toMatch(/^Browse hotels in Skardu/);
+  });
+});
+
+describe("destination descriptions", () => {
+  it("turns a shouted tagline into a sentence and leaves mixed case alone", () => {
+    expect(tidySentence("THE HEAVEN ON EARTH")).toBe("The heaven on earth");
+    expect(tidySentence("Gateway to K2.")).toBe("Gateway to K2");
+  });
+
+  it("always ends on a full sentence within the snippet budget", () => {
+    for (const [name, tagline] of [
+      ["SKARDU", "THE HEAVEN ON EARTH"],
+      ["Hunza Valley", "A long tagline about apricot blossom, forts, glaciers and the Karakoram Highway"],
+      ["Ghizer Valley", null],
+    ] as const) {
+      const d = destinationDescription(name, tagline);
+      expect(d.length, d).toBeLessThanOrEqual(158);
+      expect(d.endsWith("."), d).toBe(true);
+      expect(d).not.toMatch(/HEAVEN|SKARDU/);
+    }
+    expect(destinationDescription("SKARDU", "THE HEAVEN ON EARTH")).toMatch(/^The heaven on earth\. Plan a trip to Skardu/);
+  });
+});
+
+describe("safeLocationCanonical", () => {
+  const self = "/destinations/skardu/hotels";
+  it("is the page itself when nothing, or nonsense, was typed", () => {
+    for (const v of [null, "", "  ", "/blog/skardu", "/", "https://example.org/x", "//evil.example", "not a url"]) {
+      expect(safeLocationCanonical(v, self)).toBe(self);
+    }
+  });
+  it("honours another destination URL on this site, in any written form", () => {
+    expect(safeLocationCanonical("/destinations/skardu", self)).toBe("/destinations/skardu");
+    expect(safeLocationCanonical("https://www.rego.services/destinations/skardu/", self)).toBe("/destinations/skardu");
+    expect(safeLocationCanonical("https://rego.services/destinations/skardu/hotels?x=1", self)).toBe(self);
   });
 });

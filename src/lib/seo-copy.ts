@@ -74,16 +74,31 @@ export function destinationTitle(rawName: string): string {
   return full.length <= TITLE_BUDGET ? full : `${name} Travel Guide & Bookings`;
 }
 
+/**
+ * A tagline as a sentence. Admin-typed taglines are often ALL CAPS ("THE
+ * HEAVEN ON EARTH"), which reads as shouting in a search snippet; mixed-case
+ * text is left exactly as written.
+ */
+export function tidySentence(raw: string): string {
+  const t = raw.trim().replace(/[.\s]+$/, "");
+  if (!t || /[a-z]/.test(t)) return t;
+  const lower = t.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
 export function destinationDescription(rawName: string, tagline?: string | null): string {
   const name = tidyName(rawName);
-  const lead = tagline?.trim()
-    ? `${tagline.trim().replace(/[.\s]+$/, "")}. `
-    : "";
-  return clamp(
-    `${lead}Plan a trip to ${name}, ${REGION} — hotels, homestays, tour packages, ` +
-      `transport and local guides, with prices and answers to common questions.`,
-    158
-  );
+  const lead = tagline?.trim() ? `${tidySentence(tagline)}. ` : "";
+  /* Built to END on a full sentence inside the budget. The old single long
+     sentence was cut mid-phrase ("…and answers to") whenever a tagline was
+     present. If even the short form does not fit, the tagline is dropped —
+     the place and what can be booked there matter more. */
+  const long = `Plan a trip to ${name}, ${REGION} — hotels, homestays, tour packages, transport and local guides, with prices.`;
+  const short = `Plan a trip to ${name}, ${REGION} — hotels, tours, transport and guides, with prices.`;
+  for (const candidate of [lead + long, lead + short, long, short]) {
+    if (candidate.length <= 158) return candidate;
+  }
+  return clamp(short, 158);
 }
 
 /* ------------------------------------------------------------------ */

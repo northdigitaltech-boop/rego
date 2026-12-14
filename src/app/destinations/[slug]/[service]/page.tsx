@@ -16,6 +16,7 @@ import {
   getOpenServices,
   getPublicLocationBySlug,
   locationPath,
+  safeLocationCanonical,
 } from "@/lib/location-seo";
 import {
   decideServicePage,
@@ -25,7 +26,7 @@ import {
   summarizeListings,
   summaryPhrase,
 } from "@/lib/location-service-page";
-import { serviceInPlaceDescription, serviceInPlaceTitle } from "@/lib/seo-copy";
+import { serviceInPlaceDescription, serviceInPlaceTitle, tidyName } from "@/lib/seo-copy";
 import { BreadcrumbJsonLd, FaqJsonLd } from "@/components/seo/json-ld";
 import { photo } from "@/lib/utils";
 import { brandedTitle } from "@/lib/seo";
@@ -106,7 +107,7 @@ export async function generateMetadata({
   const d = await load(slug, service);
   if (!d) return { title: "Not found", robots: { index: false, follow: false } };
 
-  const place = d.destination?.name ?? d.location.name;
+  const place = tidyName(d.destination?.name ?? d.location.name);
   /* Admin-written copy wins. The fallbacks are built from the service, the
      place and the page's own real numbers, so no two of these pages share a
      title or a description. */
@@ -115,8 +116,10 @@ export async function generateMetadata({
     d.seo?.meta_description?.trim() ||
     serviceInPlaceDescription(d.svc.name, place, summaryPhrase(d.summary));
 
-  const canonical =
-    d.seo?.canonical_url?.trim() || locationPath(slug, service);
+  /* An admin canonical is honoured only when it is another destination
+     URL on this site; anything else (a typo, a path that 404s) would take
+     this page out of the index. */
+  const canonical = safeLocationCanonical(d.seo?.canonical_url, locationPath(slug, service));
 
   /* The page's own hero, then the destination photo, then the brand card —
      so a share never goes out without an image. og_image was the only
@@ -167,7 +170,9 @@ export default async function LocationServicePage({
   if (!d) notFound();
 
   const { location, svc, siblings, destination, seo, allListings, placeTerm, summary } = d;
-  const place = destination?.name ?? location.name;
+  /* tidyName: destination names are stored in capitals ("SKARDU"); a heading
+     that shouts one word reads worse than "Hotels in Skardu". */
+  const place = tidyName(destination?.name ?? location.name);
   const heroImage = seo?.hero_image || destination?.image;
   /* The same category the index decision counted (lib/location-service-page),
      so the number in the hero is the number of results below it. */

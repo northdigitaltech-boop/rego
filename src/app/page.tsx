@@ -65,11 +65,14 @@ export const revalidate = 600;
    58 characters, so Google shows all of it. absoluteTitle because the layout's
    "— Rego" suffix would otherwise make it "… | REGO — Rego". */
 export const metadata: Metadata = buildMetadata({
-  absoluteTitle: "REGO | Gilgit Baltistan Tourism Marketplace & Travel Booking",
+  /* Dec 2026: the words people search lead, the brand closes. "Gilgit
+     Baltistan Tourism" was already in the H1; the title now starts with it
+     instead of with a name nobody searches for yet. 55 characters. */
+  absoluteTitle: "Gilgit Baltistan Tourism | Hotels, Tours & Guides | REGO",
   description:
-    "Hotels, tour packages, transport, guides and activities across " +
-    "Gilgit-Baltistan — Skardu, Hunza, Gilgit and beyond. Book local " +
-    "providers directly on Rego.",
+    "Plan your trip to Gilgit-Baltistan. Compare hotels, tour packages " +
+    "and transport in Skardu, Hunza and Gilgit, then book with local " +
+    "providers on REGO.",
   path: "/",
 });
 

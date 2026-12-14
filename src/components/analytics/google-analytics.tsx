@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useConsent } from "@/lib/consent";
 import { IS_INDEXABLE } from "@/lib/site";
 import { GA4_ID } from "@/lib/google-tag";
+import { clickEvent, gaEvent, pathEvent } from "@/lib/ga-events";
 import { useVisitTracker } from "@/lib/use-visit-tracker";
 
 /* ============================================================
@@ -90,7 +91,29 @@ function RouteChangeTracker() {
       page_title: document.title,
       send_to: GA_ID,
     });
+    /* A listing or destination page view is also a named event, so the
+       funnel can be read without parsing URLs in GA. */
+    const extra = pathEvent(pathname);
+    if (extra) gaEvent(extra.name, extra.params);
   }, [pathname]);
+
+  /* One listener for every call / WhatsApp link on the site, and anything
+     marked data-ga="…". Only the event name and the page path are sent —
+     never the number that was dialled. */
+  React.useEffect(() => {
+    if (!GA_ID) return;
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.("a[href], [data-ga]");
+      if (!el) return;
+      const name = clickEvent({
+        href: el.getAttribute("href"),
+        dataGa: el.getAttribute("data-ga"),
+      });
+      if (name) gaEvent(name, { page_path: window.location.pathname });
+    };
+    document.addEventListener("click", onClick, { capture: true, passive: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
+  }, []);
 
   return null;
 }

@@ -306,3 +306,32 @@ export function contentLength(
 export function locationPath(slug: string, service?: string | null): string {
   return service ? `/destinations/${slug}/${service}` : `/destinations/${slug}`;
 }
+
+/**
+ * The canonical to emit for a destination or location+service page.
+ *
+ * The SEO tab has a free-text "Canonical URL" box. A canonical is only
+ * useful when it resolves, so a typed value is honoured only when it is a
+ * /destinations/… path on this site (written as a path or in full, with or
+ * without www). Anything else — a typo, another section, another site —
+ * falls back to the page's own URL instead of pointing search engines at a
+ * page that may not exist. Pure; tested in tests/location-service-page.
+ */
+export function safeLocationCanonical(raw: string | null | undefined, self: string): string {
+  const v = (raw ?? "").trim();
+  if (!v) return self;
+  let path: string | null = null;
+  if (v.startsWith("/") && !v.startsWith("//")) {
+    path = v;
+  } else {
+    try {
+      const u = new URL(v);
+      if (/^(www\.)?rego\.services$/i.test(u.hostname)) path = u.pathname;
+    } catch {
+      path = null;
+    }
+  }
+  if (!path) return self;
+  path = path.split(/[?#]/)[0].replace(/\/+$/, "");
+  return /^\/destinations\/[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(path) ? path : self;
+}

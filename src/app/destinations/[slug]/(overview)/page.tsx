@@ -16,8 +16,7 @@ import {
   getNearbyLocations,
   getPublicLocationBySlug,
   getOpenServices,
-  locationPath,
-} from "@/lib/location-seo";
+  locationPath, safeLocationCanonical } from "@/lib/location-seo";
 import {
   BreadcrumbJsonLd,
   FaqJsonLd,
@@ -100,7 +99,7 @@ export async function generateMetadata({
      The quick filters are the same page with a client-side filter applied —
      they contain no unique content, so every filtered view must point back
      here or they compete with each other for the same query. */
-  const canonical = seo?.canonical_url?.trim() || `/destinations/${slug}`;
+  const canonical = safeLocationCanonical(seo?.canonical_url, `/destinations/${slug}`);
 
   return {
     /* brandedTitle: seo_title is typed by an admin and may already name

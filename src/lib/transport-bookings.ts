@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import type { CancellationFields } from "@/lib/booking-cancellation";
+import { gaEvent } from "@/lib/ga-events";
 
 export interface TransportBookingRow extends CancellationFields {
   id: string;
@@ -56,11 +57,14 @@ export function transportBookingRef(id: string) {
    correct for all of them. The column default is still 'pending', which is
    what an insert from anywhere else will get. */
 export async function createTransportBooking(input: TransportBookingInput) {
-  return supabase
+  const res = await supabase
     .from("transport_bookings")
     .insert({ ...input, status: "accepted" })
     .select()
     .single();
+  /* Awaited once and returned as-is; the event is only a label. */
+  if (!res.error) gaEvent("booking_completed", { service: "transport" });
+  return res;
 }
 
 export async function getTransportBookingsByOwner(

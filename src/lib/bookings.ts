@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import type { CancellationFields } from "@/lib/booking-cancellation";
+import { gaEvent } from "@/lib/ga-events";
 
 export interface BookingRow extends CancellationFields {
   id: string;
@@ -51,7 +52,10 @@ export async function createBooking(input: BookingInput) {
      checkout that was abandoned. It is confirmed in notifyBookingSubmitted
      instead, which is the point the existing code already treats as the
      moment the booking becomes real. */
-  return supabase.from("bookings").insert(input).select().single();
+  const res = await supabase.from("bookings").insert(input).select().single();
+  /* Created before the payment step, so this is a START, not a completion. */
+  if (!res.error) gaEvent("begin_checkout", { service: "hotels" });
+  return res;
 }
 
 export async function getBookingsByCustomer(

@@ -61,6 +61,7 @@ import {
 import { ReviewCard } from "@/components/listings/reviews-section";
 import { sendBookingNotification } from "@/lib/messages";
 import { cn, formatPrice, realGallery } from "@/lib/utils";
+import { gaEvent } from "@/lib/ga-events";
 
 
 const tabs = [
@@ -488,6 +489,7 @@ export function HotelProfile({
        customer was still choosing how to pay; this is the first point at
        which they have actually committed. */
     void setBookingStatus(bookedId, "accepted");
+    gaEvent("booking_completed", { service: "hotels" });
 
     void sendBookingNotification({
       booking_id: bookedId,

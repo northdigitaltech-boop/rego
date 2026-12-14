@@ -25,6 +25,7 @@ import {
   clearSavedFilters,
   addRecentSearch,
 } from "@/lib/search-memory";
+import { gaEvent } from "@/lib/ga-events";
 
 const trustBadges = [
   /* Only claims the site can back: there is no price-match policy and no
@@ -207,6 +208,8 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
     if (destination.trim()) {
       addRecentSearch({ label: destination.trim(), service: activeTab });
     }
+    /* Which tab was searched and whether a place was given — not what was typed. */
+    gaEvent("search", { search_category: activeTab, has_destination: Boolean(destination.trim()) });
 
     const p = dateParams();
     const qs = p.toString();

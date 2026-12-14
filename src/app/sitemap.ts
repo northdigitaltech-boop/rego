@@ -347,7 +347,7 @@ async function safeServicePages(
   dests: { slug?: string; name?: string; location?: string }[]
 ): Promise<{ path: string; lastModified: Date | undefined }[]> {
   try {
-    const { getPublicLocationBySlug, getOpenServices, getLocationSeoRows, locationPath } =
+    const { getPublicLocationBySlug, getOpenServices, getLocationSeoRows, locationPath, safeLocationCanonical } =
       await import("@/lib/location-seo");
     const { decideServicePage, serviceListingsAt, servicePlaceTerm } = await import(
       "@/lib/location-service-page"
@@ -390,9 +390,8 @@ async function safeServicePages(
         if (!decideServicePage({ seo, serviceListingCount: count }).index) continue;
         /* An admin canonical pointing elsewhere means this URL is not the
            one to index. */
-        const canonical = seo?.canonical_url?.trim();
         const path = locationPath(d.slug, svc.slug);
-        if (canonical && canonical !== path && canonical !== absoluteUrl(path)) continue;
+        if (safeLocationCanonical(seo?.canonical_url, path) !== path) continue;
         out.push({ path, lastModified: toDate(seo?.content_updated_at) });
       }
     }

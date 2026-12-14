@@ -13,6 +13,8 @@ import {
   type ServiceCategoryRow,
 } from "@/lib/markets";
 import { contentLength, decideIndexable } from "@/lib/location-seo";
+import { serviceListingsAt, servicePlaceTerm } from "@/lib/location-service-page";
+import { feedAllListings } from "@/lib/home-feed";
 import { cn } from "@/lib/utils";
 
 /* ============================================================
@@ -55,6 +57,9 @@ export function SeoEditor({
   const [saved, setSaved] = React.useState(false);
   const [error, setError] = React.useState("");
   const [listings, setListings] = React.useState(0);
+  /* Has anything been saved for this page? Until it has, the public page
+     decides for itself from its listings ("automatic"). */
+  const [hasRow, setHasRow] = React.useState(false);
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -62,12 +67,37 @@ export function SeoEditor({
     setError("");
     const [row, n] = await Promise.all([
       getSeo(location.id, service || null).catch(() => null),
-      getListingCount(location.id).catch(() => 0),
+      /* A service page is judged on listings OF THAT SERVICE in this place —
+         the same count the public page and the sitemap use — not on
+         everything in the area. The destination page keeps the area total. */
+      service
+        ? feedAllListings()
+            .then((all) => serviceListingsAt(all, service, servicePlaceTerm(null, location.name)).length)
+            .catch(() => 0)
+        : getListingCount(location.id).catch(() => 0),
     ]);
-    setDraft(row ?? { ...EMPTY_SEO });
+    /* No saved row for a service page that is ALREADY indexed automatically:
+       start with "Allow indexing" on. Otherwise typing a title and pressing
+       Save would quietly write the switch as off and pull a full page out of
+       Google. */
+    const autoIndexed =
+      Boolean(service) &&
+      decideIndexable({
+        locationIsActive: resolved.isActive,
+        locationIsPublic: resolved.isPublic,
+        seoEnabled: resolved.seoEnabled,
+        serviceAvailable: true,
+        comingSoon: resolved.comingSoon,
+        robotsIndex: false,
+        hasSeoRow: false,
+        listingCount: n,
+        contentChars: 0,
+      }).index;
+    setDraft(row ?? { ...EMPTY_SEO, robots_index: autoIndexed || EMPTY_SEO.robots_index });
+    setHasRow(Boolean(row));
     setListings(n);
     setLoading(false);
-  }, [location.id, service]);
+  }, [location.id, location.name, service, resolved.isActive, resolved.isPublic, resolved.seoEnabled, resolved.comingSoon]);
 
   React.useEffect(() => {
     void load();
@@ -94,6 +124,10 @@ export function SeoEditor({
     robotsIndex: draft.robots_index,
     listingCount: listings,
     contentChars: chars,
+    /* For a service page with nothing saved yet, show what the site does
+       today (automatic). Once the switch is on, or settings were saved, the
+       switch decides — which is also what saving this form will make true. */
+    hasSeoRow: service ? hasRow || draft.robots_index : true,
   });
 
   const save = async () => {
@@ -101,7 +135,10 @@ export function SeoEditor({
     setError("");
     const r = await saveSeo(location.id, service || null, draft);
     if (!r.ok) setError(r.error || "Could not save.");
-    else setSaved(true);
+    else {
+      setSaved(true);
+      setHasRow(true);
+    }
     setSaving(false);
   };
 
@@ -156,9 +193,15 @@ export function SeoEditor({
           </p>
           <p className="mt-0.5 text-muted-foreground">{verdict.reason}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {listings} approved listing{listings === 1 ? "" : "s"} · {chars} characters
-            of written content
+            {listings} approved listing{listings === 1 ? "" : "s"}
+            {service ? " of this service here" : ""} · {chars} characters of written content
           </p>
+          {service && !hasRow && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Nothing saved for this page yet, so it is automatic: indexed once it has 3 or more
+              listings. Saving this form makes the “Allow indexing” switch below the decision.
+            </p>
+          )}
         </div>
       </div>
 
@@ -263,7 +306,7 @@ export function SeoEditor({
           label="Allow indexing"
           checked={draft.robots_index}
           onChange={(v) => set("robots_index", v)}
-          hint="Permission, not a guarantee — the page still has to pass the content check above."
+          hint="Permission, not a guarantee — the page still has to pass the content check above. Once you save, a page with this switch off stays out of Google even if it is full of listings."
         />
         <Toggle
           label="Follow links"

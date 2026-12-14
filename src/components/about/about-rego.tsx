@@ -93,9 +93,11 @@ function AboutIntro() {
       <div className="container-px grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
           <Label>{intro.label}</Label>
-          <h2 className="mt-4 font-display text-3xl font-bold leading-tight text-forest sm:text-4xl">
+          {/* The page's one H1. It was an h2, which left /about with no
+              primary heading at all. Same classes — nothing moves. */}
+          <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-forest sm:text-4xl">
             {intro.heading}
-          </h2>
+          </h1>
           <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-muted-foreground">
             {intro.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
           </div>

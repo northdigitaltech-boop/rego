@@ -53,6 +53,7 @@ import {
   getPublicTeamMembers,
   type CompanyStaffGuide,
 } from "@/lib/expeditions";
+import { siteConfig } from "@/lib/site";
 
 /* Twenty of the forty-one category slugs do nothing but redirect into
    /roadside, /events or /activities. Pre-rendering them spent build CPU
@@ -113,6 +114,9 @@ export async function generateMetadata({
       description,
       url: `/categories/${slug}`,
       type: "website",
+      /* A page-level openGraph object replaces the layout's, image included —
+         so without this line the share card had no picture at all. */
+      images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: categoryTitle(category.name) }],
     },
   };
 }

@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { isUuid } from "@/lib/hotels";
 import { type Listing } from "@/lib/data";
 import { type CancellationFields } from "@/lib/booking-cancellation";
+import { gaEvent } from "@/lib/ga-events";
 
 /* ================================================================== */
 /* Types                                                               */
@@ -576,7 +577,10 @@ export interface ExpeditionBookingInput {
 }
 
 export async function createExpeditionBooking(input: ExpeditionBookingInput) {
-  return supabase.from("expedition_bookings").insert(input).select().single();
+  const res = await supabase.from("expedition_bookings").insert(input).select().single();
+  /* Awaited once and returned as-is; the event is only a label. */
+  if (!res.error) gaEvent("booking_completed", { service: "expeditions" });
+  return res;
 }
 
 /** For a provider: everything sent to them, newest first. */

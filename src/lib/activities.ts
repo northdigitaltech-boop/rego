@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { isUuid } from "@/lib/hotels";
 import type { CancellationFields } from "@/lib/booking-cancellation";
+import { gaEvent } from "@/lib/ga-events";
 
 /* ============================================================
  * Activities & Adventures data layer
@@ -204,7 +205,10 @@ export type ActivityBookingInput = {
 };
 
 export async function createActivityBooking(input: ActivityBookingInput) {
-  return supabase.from("activity_bookings").insert(input).select().single();
+  const res = await supabase.from("activity_bookings").insert(input).select().single();
+  /* Awaited once and returned as-is; the event is only a label. */
+  if (!res.error) gaEvent("booking_completed", { service: "activities" });
+  return res;
 }
 export async function getActivityBookingsByOwner(email: string): Promise<ActivityBookingRow[]> {
   if (!isSupabaseConfigured || !email) return [];
