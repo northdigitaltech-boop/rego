@@ -381,3 +381,33 @@ describe("photo credits", () => {
     expect(p.hero_credit_url).toBeNull();
   });
 });
+
+describe("article outline (the 'On this page' links)", () => {
+  it("lists h2 headings with stable ids, and skips h3s", async () => {
+    const { outlineOf } = await import("@/lib/markdown-outline");
+    const text = "## How Attabad Lake was formed\n\ntext\n\n### A sub-heading\n\n## The tunnels on the [Karakoram Highway](/x)\n\n## When to go";
+    expect(outlineOf(text, 0)).toEqual([
+      { id: "how-attabad-lake-was-formed", text: "How Attabad Lake was formed" },
+      { id: "the-tunnels-on-the-karakoram-highway", text: "The tunnels on the Karakoram Highway" },
+      { id: "when-to-go", text: "When to go" },
+    ]);
+  });
+
+  it("gives a repeated heading its own id", async () => {
+    const { outlineOf } = await import("@/lib/markdown-outline");
+    expect(outlineOf("## When to go\n\n## When to go", 0).map((h) => h.id)).toEqual([
+      "when-to-go",
+      "when-to-go-2",
+    ]);
+  });
+
+  it("ignores headings inside a code block", async () => {
+    const { outlineOf } = await import("@/lib/markdown-outline");
+    expect(outlineOf("```\n## not a heading\n```\n\n## Real", 0).map((h) => h.text)).toEqual(["Real"]);
+  });
+
+  it("with the blog's offset, '# Title' is the h2", async () => {
+    const { outlineOf } = await import("@/lib/markdown-outline");
+    expect(outlineOf("# Title\n\n## Sub", 1).map((h) => h.text)).toEqual(["Title"]);
+  });
+});
