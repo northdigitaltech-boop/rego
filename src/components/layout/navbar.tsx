@@ -58,13 +58,6 @@ type NavLink = {
 
 const navLinks: NavLink[] = [
   { label: "Home", href: "/" },
-  /* The children here are the fallback. The real list is loaded from the
-     database by useDestinationLinks() — see `withDestinations` below. */
-  {
-    label: "Destinations",
-    href: "/destinations",
-    children: [{ label: "All Destinations", href: "/destinations" }],
-  },
   {
     label: "Services",
     href: "/listings",
@@ -137,6 +130,13 @@ const navLinks: NavLink[] = [
   },
   { label: "Safarnama", href: "/safarnama" },
   { label: "Blog & News", href: "/blog-news" },
+  /* The children here are the fallback. The real list is loaded from the
+     database by useDestinationLinks() — see `withDestinations` below. */
+  {
+    label: "Destinations",
+    href: "/destinations",
+    children: [{ label: "All Destinations", href: "/destinations" }],
+  },
   { label: "Rego Map", href: "/map" },
   { label: "About Us", href: "/about" },
   {
