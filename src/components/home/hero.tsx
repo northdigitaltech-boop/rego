@@ -15,6 +15,8 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { SiteSearch } from "@/components/ui/site-search";
+import { allResultsHref, rankItems } from "@/lib/site-search";
+import { loadSearchIndex } from "@/lib/site-search-data";
 import { HeroWeather } from "@/components/home/hero-weather";
 import { searchTabs, type CategorySlug } from "@/lib/data";
 import { cn } from "@/lib/utils";
@@ -185,8 +187,8 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
     setPickedHref("");
   };
 
-  // Only runs when the Search button is clicked.
-  const handleSearch = () => {
+  // Runs when the Search button is clicked, or Enter is pressed in the field.
+  const handleSearch = async () => {
     // Validate beside the field rather than in a banner at the top.
     setFieldError(null);
     if (cfg.dates === "range" && checkIn && checkOut && checkOut <= checkIn) {
@@ -216,6 +218,20 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
         qs ? `${pickedHref}${pickedHref.includes("?") ? "&" : "?"}${qs}` : pickedHref
       );
       return;
+    }
+    /* Free text that was not picked from the list. If it names a place
+       ("skardu", "hunz") it is a destination and the search below filters the
+       chosen service by it. If it does not ("hotel", "prado", a company's
+       name) it is a search of everything, and the listings page runs it with
+       the same matching as the suggestions — instead of looking for a place
+       called "hotel" and finding nothing. */
+    const typed = destination.trim();
+    if (typed) {
+      const top = rankItems(await loadSearchIndex(), typed)[0];
+      if (!top || top.item.group !== "destination") {
+        router.push(allResultsHref(typed));
+        return;
+      }
     }
     if (destination.trim()) p.set("location", destination.trim());
     const cat = tabToCategory[activeTab];
@@ -459,6 +475,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                   value={destination}
                   onChange={handleDestChange}
                   onPick={setPickedHref}
+                  onSubmit={handleSearch}
                   placeholder={cfg.destPlaceholder}
                   className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                 />
