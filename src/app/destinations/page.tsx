@@ -56,6 +56,18 @@ export default async function DestinationsPage() {
     })),
   ];
 
+  /* Creative Commons photos must be credited where they are shown. The
+     cards are too small to carry a credit each, so they are listed once
+     under the grid, each linking to the photo's source page. */
+  const photoCredits = landing
+    .filter((p) => p.hero_image && p.hero_credit)
+    .map((p) => ({
+      slug: p.slug,
+      name: p.name.split(",")[0].trim(),
+      credit: p.hero_credit as string,
+      url: p.hero_credit_url,
+    }));
+
   return (
     <>
       <BreadcrumbJsonLd
@@ -144,6 +156,33 @@ export default async function DestinationsPage() {
                   </Link>
                 ))}
               </div>
+
+              {photoCredits.length > 0 && (
+                <details className="mt-8 text-xs text-muted-foreground">
+                  <summary className="cursor-pointer font-semibold text-forest">
+                    Photo credits
+                  </summary>
+                  <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                    {photoCredits.map((c) => (
+                      <li key={c.slug}>
+                        <span className="font-semibold text-forest">{c.name}</span> —{" "}
+                        {c.url ? (
+                          <a
+                            href={c.url}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            className="underline underline-offset-2 hover:text-forest"
+                          >
+                            {c.credit}
+                          </a>
+                        ) : (
+                          c.credit
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </>
           )}
         </section>

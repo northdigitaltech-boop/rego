@@ -358,3 +358,26 @@ describe("<head> for a keyword page", () => {
     expect(joinPlaces(["a", "b", "c"])).toBe("A, B and C");
   });
 });
+
+describe("photo credits", () => {
+  it("keeps the credit and an http(s) source link", () => {
+    const p = rowToLandingPage({
+      hero_credit: " Photo: A. Person, CC BY-SA 4.0, via Wikimedia Commons ",
+      hero_credit_url: "https://commons.wikimedia.org/wiki/File:X.jpg",
+    });
+    expect(p.hero_credit).toBe("Photo: A. Person, CC BY-SA 4.0, via Wikimedia Commons");
+    expect(p.hero_credit_url).toBe("https://commons.wikimedia.org/wiki/File:X.jpg");
+  });
+
+  it("drops a source link that is not a plain web address", () => {
+    for (const bad of ["javascript:alert(1)", "data:text/html,x", "//evil.example", "commons.wikimedia.org/x", ""]) {
+      expect(rowToLandingPage({ hero_credit_url: bad }).hero_credit_url).toBeNull();
+    }
+  });
+
+  it("is null when the columns do not exist yet", () => {
+    const p = rowToLandingPage({ slug: "x-y" });
+    expect(p.hero_credit).toBeNull();
+    expect(p.hero_credit_url).toBeNull();
+  });
+});

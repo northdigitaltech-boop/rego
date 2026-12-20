@@ -18,6 +18,8 @@ Run in Supabase → SQL Editor, in this order:
 
 1. `supabase/phase143-landing-pages.sql` — the table and the first 9 pages
 2. `supabase/phase144-landing-pages-batch2.sql` — the next 14 pages
+3. `supabase/phase145-landing-content.sql` — draft articles and FAQs (after you have reviewed them)
+4. `supabase/phase146-landing-photos.sql` — hero photos with credits
 
 Both are safe to run again; they never overwrite a page edited in the admin.
 
@@ -107,6 +109,22 @@ pages whose article or FAQ is still empty.
 
 The drafts contain no prices and no drive times, and photos are still yours
 to add.
+
+## Photos
+
+`supabase/phase146-landing-photos.sql` gives every page a hero photo from
+Wikimedia Commons: a real photograph of the place, published by its author
+under a Creative Commons licence that allows commercial reuse.
+
+- **The credit is the licence condition.** The page prints "Photo: name,
+  licence, via Wikimedia Commons" on the photo, and `/destinations` lists all
+  credits under the cards. Do not remove a credit while its photo is in use.
+- **The photos are linked, not copied.** If one is renamed or deleted on
+  Wikimedia, that page shows no photo until you choose another.
+- **To use your own photo:** Admin → Keyword Pages → upload it. The Wikimedia
+  photo and its credit are replaced; your own photos need no credit.
+- The SQL only fills pages that have no photo, so it never replaces one you
+  chose.
 
 ## Files
 
