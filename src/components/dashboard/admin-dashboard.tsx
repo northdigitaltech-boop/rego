@@ -5,6 +5,7 @@ import { useDashboardDrill, DashboardBack } from "@/components/dashboard/dashboa
 import Link from "next/link";
 import { AdminAuthSecurity } from "@/components/dashboard/admin-auth-security";
 import { AdminDeletionRequests } from "@/components/dashboard/admin-deletion-requests";
+import { AdminLandingPages } from "@/components/dashboard/admin-landing-pages";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -545,6 +546,7 @@ type Tab =
   | "regomap"
   | "messages"
   | "destinations"
+  | "keyword-pages"
   | "hero"
   | "about"
   | "contact"
@@ -598,6 +600,7 @@ const nav: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "regomap", label: "Rego Map", icon: MapPin },
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "destinations", label: "Destinations", icon: MapPin },
+  { id: "keyword-pages", label: "Keyword Pages (SEO)", icon: FileText },
   { id: "hero", label: "Homepage Hero", icon: ImagePlus },
   { id: "about", label: "About Page", icon: Info },
   { id: "contact", label: "Contact Page", icon: Phone },
@@ -1159,6 +1162,7 @@ export function AdminDashboard() {
           {tab === "destinations" && (
             <DestinationsAdmin rows={destRows} onChange={refresh} />
           )}
+          {tab === "keyword-pages" && <AdminLandingPages />}
           {tab === "markets" && <MarketAreas />}
           {tab === "team" && <TeamManagement />}
           {tab === "blog" && <AdminBlog />}

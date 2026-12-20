@@ -25,7 +25,7 @@ function safeUrl(raw: string): string | null {
 
 const INLINE = /(!?\[[^\]]*\]\([^)]+\))|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\n]+\*)|(_[^_\n]+_)|(`[^`]+`)/g;
 
-function renderInline(text: string, keyBase: string): React.ReactNode[] {
+function renderInline(text: string, keyBase: string, trusted = false): React.ReactNode[] {
   const out: React.ReactNode[] = [];
   let last = 0;
   let m: RegExpExecArray | null;
@@ -65,7 +65,16 @@ function renderInline(text: string, keyBase: string): React.ReactNode[] {
             key={k}
             href={href}
             target={href.startsWith("http") ? "_blank" : undefined}
-            rel="noopener noreferrer nofollow ugc"
+            /* Traveller-written text gets nofollow/ugc. Text REGO's own
+               editors wrote does not: a nofollow on a link from our guide to
+               our own destination page throws that internal link away. */
+            rel={
+              trusted
+                ? href.startsWith("http")
+                  ? "noopener noreferrer"
+                  : undefined
+                : "noopener noreferrer nofollow ugc"
+            }
             className="font-semibold text-forest-600 underline underline-offset-2 hover:text-gold"
           >
             {label}
@@ -111,22 +120,36 @@ export function StoryMarkdown({
   text,
   className = "",
   paragraphClassName = "text-[15px] leading-relaxed text-forest/90",
+  trusted = false,
+  headingOffset = 1,
 }: {
   text: string;
   className?: string;
   /** Paragraph styling. Defaults to the Safarnama look; the blog overrides
    *  it so an article body reads as body copy rather than brand green. */
   paragraphClassName?: string;
+  /** Written by REGO's editors (admin-only), not by a visitor: links are
+   *  followed. Never set this for user-submitted text. */
+  trusted?: boolean;
+  /** Added to the markdown level to get the HTML tag. The default (1) turns
+   *  "# Title" into an h2. Keyword pages pass 0 so "## Title" is an h2 and
+   *  "### Title" an h3; the result never goes above h2 either way. */
+  headingOffset?: number;
 }) {
   const blocks = React.useMemo(
-    () => parse(text ?? "", paragraphClassName),
-    [text, paragraphClassName]
+    () => parse(text ?? "", paragraphClassName, trusted, headingOffset),
+    [text, paragraphClassName, trusted, headingOffset]
   );
   if (!text?.trim()) return null;
   return <div className={`space-y-4 ${className}`}>{blocks}</div>;
 }
 
-function parse(src: string, paraClass: string): React.ReactNode[] {
+function parse(
+  src: string,
+  paraClass: string,
+  trusted = false,
+  headingOffset = 1
+): React.ReactNode[] {
   const lines = src.replace(/\r\n?/g, "\n").split("\n");
   const out: React.ReactNode[] = [];
   let i = 0;
@@ -138,7 +161,7 @@ function parse(src: string, paraClass: string): React.ReactNode[] {
     if (joined) {
       out.push(
         <p key={`p${key++}`} className={paraClass}>
-          {renderInline(joined, `p${key}`)}
+          {renderInline(joined, `p${key}`, trusted)}
         </p>
       );
     }
@@ -191,8 +214,12 @@ function parse(src: string, paraClass: string): React.ReactNode[] {
     const h = /^(#{1,6})\s+(.*)$/.exec(trimmed);
     if (h) {
       flushParagraph(para);
-      const level = h[1].length;
-      const Tag = (`h${Math.min(level + 1, 6)}`) as "h2";
+      const mdLevel = h[1].length;
+      /* The tag level, 2–6: the page already has its one h1. Sizes follow
+         the tag, so an h2 looks like an h2 whichever offset produced it. */
+      const tagLevel = Math.min(Math.max(mdLevel + headingOffset, 2), 6);
+      const level = tagLevel - 1;
+      const Tag = (`h${tagLevel}`) as "h2";
       out.push(
         <Tag
           key={`h${key++}`}
@@ -200,7 +227,7 @@ function parse(src: string, paraClass: string): React.ReactNode[] {
             level <= 2 ? "mt-6" : "mt-4"
           }`}
         >
-          {renderInline(h[2], `h${key}`)}
+          {renderInline(h[2], `h${key}`, trusted)}
         </Tag>
       );
       i += 1;
@@ -220,7 +247,7 @@ function parse(src: string, paraClass: string): React.ReactNode[] {
           key={`q${key++}`}
           className="border-l-4 border-gold bg-muted/40 py-2 pl-4 text-[15px] italic leading-relaxed text-forest/80"
         >
-          {renderInline(body.join(" "), `q${key}`)}
+          {renderInline(body.join(" "), `q${key}`, trusted)}
         </blockquote>
       );
       continue;
@@ -246,7 +273,7 @@ function parse(src: string, paraClass: string): React.ReactNode[] {
           } marker:text-gold`}
         >
           {items.map((it, n) => (
-            <li key={n}>{renderInline(it, `l${key}-${n}`)}</li>
+            <li key={n}>{renderInline(it, `l${key}-${n}`, trusted)}</li>
           ))}
         </ListTag>
       );
@@ -258,7 +285,7 @@ function parse(src: string, paraClass: string): React.ReactNode[] {
       flushParagraph(para);
       out.push(
         <React.Fragment key={`img${key++}`}>
-          {renderInline(trimmed, `img${key}`)}
+          {renderInline(trimmed, `img${key}`, trusted)}
         </React.Fragment>
       );
       i += 1;

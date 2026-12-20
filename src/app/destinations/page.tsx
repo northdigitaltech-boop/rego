@@ -9,6 +9,10 @@ import { getDestinations } from "@/lib/destinations";
 import { withLiveCounts } from "@/lib/destination-counts";
 import { cachedAllListings } from "@/lib/home-feed-cached";
 import { photo } from "@/lib/utils";
+import { getLandingPageCards } from "@/lib/landing-pages-data";
+import { exactListingCount } from "@/lib/landing-pages";
+import { listingCountLabel } from "@/lib/destination-counts";
+import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 
 /* ISR window. Marketplace content changes when a provider lists or an
    admin approves — a few times a day, not every minute. At 60s every
@@ -30,13 +34,36 @@ export const metadata: Metadata = buildMetadata({
 
 export default async function DestinationsPage() {
   /* Live counts — see lib/destination-counts.ts. */
-  const destinations = withLiveCounts(
-    await getDestinations(),
-    await cachedAllListings().catch(() => null)
-  );
+  const listings = await cachedAllListings().catch(() => null);
+  const legacy = withLiveCounts(await getDestinations(), listings);
+
+  /* Keyword pages (Admin → Keyword Pages) of kind "destination" are
+     destinations too, and this index is what links to every one of them —
+     no page is reachable only from the sitemap. A keyword page that shares
+     a slug with an older destination replaces its card: same address, one
+     card. Counts are live and exact, never typed. */
+  const landing = await getLandingPageCards("destination").catch(() => []);
+  const landingSlugs = new Set(landing.map((p) => p.slug));
+  const destinations = [
+    ...legacy.filter((d) => !landingSlugs.has(d.slug)),
+    ...landing.map((p) => ({
+      slug: p.slug,
+      name: p.name.split(",")[0].trim(),
+      location: p.name.includes(",") ? p.name.split(",").slice(1).join(",").trim() : "Gilgit-Baltistan",
+      tagline: p.short_line ?? "",
+      image: p.hero_image || legacy.find((d) => d.slug === p.slug)?.image || "",
+      stays: listings ? listingCountLabel(exactListingCount(p, listings)) : undefined,
+    })),
+  ];
 
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", path: "/" },
+          { name: "Destinations", path: "/destinations" },
+        ]}
+      />
       <Navbar />
       <main className="min-h-screen">
         {/* Hero */}

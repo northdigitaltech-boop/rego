@@ -89,8 +89,12 @@ describe("canonical coverage across the route tree", () => {
          two perfectly correct pages as broken. */
       const explicit = /alternates\s*:\s*\{[\s\S]{0,200}?\bcanonical\b/.test(src);
       const viaHelper = /buildMetadata\s*\(/.test(src) && /path\s*:/.test(src);
+      /* Keyword pages: landingMetadata() calls buildMetadata({ path }) with
+         the page's own address. That it does is asserted directly in
+         tests/landing-pages.test.ts, so it counts here. */
+      const viaLanding = /landingMetadata\s*\(/.test(src);
       expect(
-        explicit || viaHelper,
+        explicit || viaHelper || viaLanding,
         `${_route} has no canonical. Use buildMetadata({ path: "${_route}" }) from @/lib/seo.`
       ).toBe(true);
     }

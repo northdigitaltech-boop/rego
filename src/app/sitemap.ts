@@ -21,6 +21,13 @@ import { getApprovedCompanies as getExpeditionCompanies, getApprovedPros as getE
 import { categoryHasOwnPage, categoryIsEmpty } from "@/lib/category-routing";
 import { cachedAllListings } from "@/lib/home-feed-cached";
 import { getDestinations } from "@/lib/destinations";
+import { getPublishedLandingPages } from "@/lib/landing-pages-data";
+import {
+  decideLandingIndex,
+  exactListingCount,
+  landingContentChars,
+  landingPath,
+} from "@/lib/landing-pages";
 import { isStockPhoto } from "@/lib/utils";
 
 // Re-generate the sitemap at most hourly.
@@ -200,6 +207,36 @@ async function addDatabaseUrls(urls: MetadataRoute.Sitemap, now: Date | undefine
   const add = (path: string, opts: Partial<MetadataRoute.Sitemap[number]> = {}) =>
     urls.push({ url: absoluteUrl(path), lastModified: now, changeFrequency: "weekly", priority: 0.6, ...opts });
 
+  /* --- Keyword pages (Admin → Keyword Pages) ---
+     Listed only when decideLandingIndex() says the page may be indexed —
+     the same function the page's own robots tag uses, so the sitemap never
+     offers a page that then says noindex. A keyword page that has taken
+     over an older destination's address also takes over its sitemap entry
+     (see the skip in the destinations loop below): the page that is served
+     is the one whose rule decides. */
+  const landingDestinationSlugs = new Set<string>();
+  {
+    const pages = await safe(getPublishedLandingPages);
+    const feed = await cachedAllListings().catch(() => null);
+    for (const p of pages) {
+      if (p.kind === "destination") landingDestinationSlugs.add(p.slug);
+      const decision = decideLandingIndex({
+        status: p.status,
+        robotsIndex: p.robots_index,
+        exactListings: feed ? exactListingCount(p, feed) : 0,
+        contentChars: landingContentChars(p),
+      });
+      if (!decision.index) continue;
+      urls.push({
+        url: absoluteUrl(landingPath(p)),
+        lastModified: toDate(p.updated_at ?? undefined, now),
+        changeFrequency: "weekly",
+        priority: 0.8,
+        images: isRealPhotoUrl(p.hero_image) ? [xmlSafe(p.hero_image)] : undefined,
+      });
+    }
+  }
+
   /* From the database, not the built-in list — otherwise a destination added
      in the admin never gets crawled, and one deleted there is still offered
      to Google. getDestinations() falls back to the built-in list on its own
@@ -207,6 +244,7 @@ async function addDatabaseUrls(urls: MetadataRoute.Sitemap, now: Date | undefine
   const dests = (await safe(getDestinations)) as { slug?: string; image?: string }[];
   for (const d of dests) {
     if (!d?.slug) continue;
+    if (landingDestinationSlugs.has(d.slug)) continue;
     const images = isRealPhotoUrl(d.image) ? [xmlSafe(d.image)] : undefined;
     add(`/destinations/${d.slug}`, { changeFrequency: "weekly", priority: 0.7, images });
   }

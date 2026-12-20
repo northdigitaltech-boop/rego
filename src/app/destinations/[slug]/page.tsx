@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import { ListingsSkeleton } from "@/components/ui/listings-skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin } from "lucide-react";
+import { ChevronRight, MapPin } from "lucide-react";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ListingsBrowser } from "@/components/listings/listings-browser";
 import { AttractionsSection } from "@/components/destinations/attractions-section";
 import { destinations } from "@/lib/data";
-import { getDestinationBySlug } from "@/lib/destinations";
+import { getDestinationBySlug, getDestinations } from "@/lib/destinations";
 import {
   getLocationSeo,
   getNearbyLocations,
@@ -35,6 +35,13 @@ import { cachedAllListings } from "@/lib/home-feed-cached";
 import { countForDestination, destinationFilterTerm, listingCountLabel } from "@/lib/destination-counts";
 import { photo, cn } from "@/lib/utils";
 import { destinationDescription, destinationTitle, tidyName } from "@/lib/seo-copy";
+import { LandingPageView } from "@/components/landing/landing-page-view";
+import { cachedLandingCards, cachedLandingPage } from "@/lib/landing-pages-cached";
+import {
+  landingMetadata,
+  mergeDestinationCandidates,
+  relatedLinks,
+} from "@/lib/landing-pages-render";
 
 const QUICK_FILTERS = [
   { slug: "", label: "All" },
@@ -78,6 +85,14 @@ export async function generateMetadata({
   /* ?category= views: canonical to the base page (below) AND noindex, so
      Google stops reporting them as separate pages (GSC 24 Nov). */
   const filtered = Boolean((await searchParams).category);
+
+  /* A keyword page (Admin → Keyword Pages) with this slug is the page for
+     this address. See the same check in the component below. */
+  const landing = await cachedLandingPage("destination", slug);
+  if (landing) {
+    return landingMetadata(landing, await cachedAllListings().catch(() => null));
+  }
+
   const destination = await getDestinationBySlug(slug);
   if (!destination) return { title: "Destination not found" };
 
@@ -165,6 +180,44 @@ export default async function DestinationPage({
   const filtered = activeCat !== "";
   const activeLabel =
     QUICK_FILTERS.find((f) => f.slug === activeCat)?.label ?? "";
+
+  /* ---- Keyword page ----
+     A published row in `landing_pages` with this slug is rendered with the
+     keyword-page template. Most have no older destination behind them
+     (/destinations/attabad-lake). Where one exists (/destinations/skardu),
+     what that page offered — its attractions and its "Hotels in Skardu"
+     links — is carried into the new template, so publishing a keyword page
+     never removes an internal link that was there before. */
+  const landing = await cachedLandingPage("destination", slug);
+  if (landing) {
+    const [listings, landingCards, legacyAll, legacy, legacyLocation] = await Promise.all([
+      cachedAllListings().catch(() => []),
+      cachedLandingCards("destination").catch(() => []),
+      getDestinations().catch(() => []),
+      getDestinationBySlug(slug).catch(() => null),
+      getPublicLocationBySlug(slug).catch(() => null),
+    ]);
+    const services = legacyLocation
+      ? await getOpenServices(legacyLocation.id).catch(() => [])
+      : [];
+    const place = landing.name.split(",")[0].trim();
+    return (
+      <LandingPageView
+        page={landing}
+        listings={listings}
+        related={relatedLinks(landing, mergeDestinationCandidates(landingCards, legacyAll))}
+        extras={{
+          attractions: legacy?.attractions ?? [],
+          attractionsImage: landing.hero_image || legacy?.image || undefined,
+          serviceLinks: services.map((s) => ({
+            href: locationPath(slug, s.slug),
+            label: `${s.name} in ${place}`,
+          })),
+        }}
+      />
+    );
+  }
+
   const destination = await getDestinationBySlug(slug);
   if (!destination) notFound();
   const allListings = await cachedAllListings();
@@ -234,6 +287,22 @@ export default async function DestinationPage({
             <div className="absolute inset-0 bg-gradient-to-t from-forest-900/90 via-forest-900/50 to-forest-900/40" />
           </div>
           <div className="container-px flex min-h-[320px] flex-col justify-end py-10">
+            {/* Visible breadcrumb — every destination links back to the index. */}
+            <nav aria-label="Breadcrumb" className="mb-3">
+              <ol className="flex flex-wrap items-center gap-1 text-xs font-semibold text-white/80">
+                <li>
+                  <Link href="/" className="hover:text-gold">Home</Link>
+                </li>
+                <li className="flex items-center gap-1">
+                  <ChevronRight className="h-3.5 w-3.5 text-white/50" aria-hidden />
+                  <Link href="/destinations" className="hover:text-gold">Destinations</Link>
+                </li>
+                <li className="flex items-center gap-1">
+                  <ChevronRight className="h-3.5 w-3.5 text-white/50" aria-hidden />
+                  <span aria-current="page" className="text-gold">{tidyName(destination.name)}</span>
+                </li>
+              </ol>
+            </nav>
             <span className="flex items-center gap-1.5 text-sm font-medium text-gold">
               <MapPin className="h-4 w-4" /> Gilgit Baltistan
             </span>
