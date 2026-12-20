@@ -194,3 +194,39 @@ describe("the listings page filter agrees with the search box", () => {
     expect(r.total).toBeGreaterThan(r.listingTotal);
   });
 });
+
+describe("what a result card and its preview may show", () => {
+  it("carries a listing's photo, price, provider and facts", () => {
+    const it = listingToSearchItem({
+      id: "t9",
+      title: "Deosai Jeep Safari",
+      category: "tours",
+      categoryLabel: "Tour Package",
+      location: "Skardu",
+      provider: "North Peak Travels",
+      image: " https://res.cloudinary.com/x/a.jpg ",
+      price: 45000,
+      unit: "person",
+      rating: 4.6,
+      reviews: 12,
+      facts: [{ label: "3 days" }, { label: "Up to 6" }, { label: "Jeep" }, { label: "extra" }],
+    });
+    expect(it.image).toBe("https://res.cloudinary.com/x/a.jpg");
+    expect(it.price).toBe(45000);
+    expect(it.unit).toBe("person");
+    expect(it.provider).toBe("North Peak Travels");
+    expect(it.facts).toEqual(["3 days", "Up to 6", "Jeep"]);
+    expect(it.reviews).toBe(12);
+  });
+
+  it("shows no price for a listing without one", () => {
+    expect(listingToSearchItem({ id: "x", title: "X", category: "guides", price: 0 }).price).toBeUndefined();
+    expect(listingToSearchItem({ id: "x", title: "X", category: "guides", price: null }).price).toBeUndefined();
+  });
+
+  it("details are never searched — a price is not a keyword", () => {
+    const priced = [listingToSearchItem({ id: "p", title: "Quiet House", category: "hotels", location: "Skardu", price: 45000, unit: "night" })];
+    expect(searchSite(priced, "45000").total).toBe(0);
+    expect(searchSite(priced, "night").total).toBe(0);
+  });
+});
