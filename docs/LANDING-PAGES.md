@@ -92,11 +92,21 @@ In the page editor, **Blog posts on the same keyword** takes blog slugs. Each
 of those articles then shows a link to the keyword page at the top of its
 text, so the keyword page is the main one and the article supports it.
 
-## What was not written for you
+## Draft articles and FAQs
 
-The seed contains titles, meta descriptions and short intros. It contains
-**no guide article, no FAQ and no photo** — those are REGO's to supply. Nothing
-about a place (distances, prices, seasons, road conditions) was invented.
+`docs/landing-content/` holds a draft article and FAQ for every page, each
+with its sources and a list of things to confirm. Read
+`docs/landing-content/README.md` first. After review:
+
+```
+npm run landing:content     # checks the files, writes supabase/phase145-landing-content.sql
+```
+
+Then run `supabase/phase145-landing-content.sql` in Supabase. It fills only
+pages whose article or FAQ is still empty.
+
+The drafts contain no prices and no drive times, and photos are still yours
+to add.
 
 ## Files
 
@@ -108,3 +118,4 @@ about a place (distances, prices, seasons, road conditions) was invented.
 - `src/app/destinations/[slug]/page.tsx` — `/destinations/<slug>` pages
 - `src/components/dashboard/admin-landing-pages.tsx` — the admin editor
 - `tests/landing-pages.test.ts`
+- `docs/landing-content/*.md`, `scripts/build-landing-content.mjs`, `supabase/phase145-landing-content.sql`
