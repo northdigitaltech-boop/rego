@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ListingCard } from "@/components/home/listing-card";
 import { StoryMarkdown } from "@/components/safarnama/story-markdown";
+import { outlineOf } from "@/lib/markdown-outline";
 import { AttractionsSection } from "@/components/destinations/attractions-section";
 import {
   BreadcrumbJsonLd,
@@ -104,6 +105,9 @@ export function LandingPageView({
   /* The credit belongs to the page's own photo, never to a borrowed one. */
   const credit = ownHero ? page.hero_credit?.trim() || "" : "";
   const description = landingDescription(page);
+  /* "On this page": the article's h2 headings, with the same ids the
+     renderer puts on them. */
+  const outline = page.article ? outlineOf(page.article, 0) : [];
 
   return (
     <>
@@ -252,38 +256,128 @@ export function LandingPageView({
           </section>
         )}
 
-        {/* ---------------- Guide article ---------------- */}
+        {/* ---------------- Guide article ----------------
+            Full container width, like the listings above it: the guide in a
+            card on the left, and beside it a panel that stays in view with
+            the contents of the article and the next things to do. The text
+            column itself stays a readable width — a line of prose running
+            the whole 1,300px is harder to read, not more premium. */}
         {page.article && (
           <section className="border-t border-border bg-muted/30">
-            <article className="container-px py-12">
-              <div className="mx-auto max-w-3xl">
-                <StoryMarkdown
-                  text={page.article}
-                  paragraphClassName="text-base leading-relaxed text-foreground"
-                  trusted
-                  headingOffset={0}
-                />
+            <div className="container-px py-12 sm:py-14">
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+                <article className="rounded-3xl border border-border/70 bg-card p-6 shadow-premium sm:p-10 lg:p-12">
+                  <p className="text-xs font-bold uppercase tracking-wider text-gold">
+                    Travel guide
+                  </p>
+                  <StoryMarkdown
+                    className="mt-2"
+                    text={page.article}
+                    paragraphClassName="text-base leading-relaxed text-foreground sm:text-[17px]"
+                    trusted
+                    headingOffset={0}
+                    anchorHeadings
+                  />
+                </article>
+
+                <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
+                  {outline.length > 1 && (
+                    <nav
+                      aria-label="On this page"
+                      className="rounded-3xl border border-border/70 bg-card p-5 shadow-premium"
+                    >
+                      <p className="font-display text-sm font-bold uppercase tracking-wide text-forest">
+                        On this page
+                      </p>
+                      <ol className="mt-3 space-y-1">
+                        {outline.map((h, i) => (
+                          <li key={h.id}>
+                            <a
+                              href={`#${h.id}`}
+                              className="flex gap-2.5 rounded-lg px-2 py-1.5 text-sm leading-snug text-muted-foreground transition-colors hover:bg-forest-50 hover:text-forest"
+                            >
+                              <span className="w-4 shrink-0 text-right font-semibold tabular-nums text-gold">
+                                {i + 1}
+                              </span>
+                              {h.text}
+                            </a>
+                          </li>
+                        ))}
+                        {page.faq.length > 0 && (
+                          <li>
+                            <a
+                              href="#faq"
+                              className="flex gap-2.5 rounded-lg px-2 py-1.5 text-sm leading-snug text-muted-foreground transition-colors hover:bg-forest-50 hover:text-forest"
+                            >
+                              <span className="w-4 shrink-0 text-right font-semibold text-gold">?</span>
+                              Frequently asked questions
+                            </a>
+                          </li>
+                        )}
+                      </ol>
+                    </nav>
+                  )}
+
+                  <div className="overflow-hidden rounded-3xl bg-gradient-forest p-5 text-white shadow-premium">
+                    <p className="font-display text-lg font-bold leading-snug">
+                      Plan {placeName} on REGO
+                    </p>
+                    {countLabel && (
+                      <p className="mt-1 text-sm font-semibold text-gold">{countLabel} from local providers</p>
+                    )}
+                    <div className="mt-4 grid gap-2">
+                      <Link
+                        href="/rego-ai"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-4 py-2.5 text-sm font-bold text-forest-900 transition-transform hover:-translate-y-0.5"
+                      >
+                        <Sparkles className="h-4 w-4" /> Plan your trip
+                      </Link>
+                      <Link
+                        href="/map"
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                      >
+                        <MapIcon className="h-4 w-4" /> Open the REGO map
+                      </Link>
+                      <Link
+                        href="/partner"
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                      >
+                        <Store className="h-4 w-4" /> List your service
+                      </Link>
+                    </div>
+                  </div>
+                </aside>
               </div>
-            </article>
+            </div>
           </section>
         )}
 
-        {/* ---------------- FAQ ---------------- */}
+        {/* ---------------- FAQ ----------------
+            Two columns of cards across the full width. Every answer is on
+            the page as text (not hidden behind a click), which is what the
+            FAQ markup above describes. */}
         {page.faq.length > 0 && (
-          <section className="container-px py-12">
-            <div className="mx-auto max-w-3xl">
-              <h2 className="font-display text-2xl font-bold text-forest">
-                {placeName}: frequently asked questions
-              </h2>
-              <dl className="mt-4 divide-y divide-border">
-                {page.faq.map((f, i) => (
-                  <div key={i} className="py-4">
-                    <dt className="font-semibold text-forest">{f.q}</dt>
-                    <dd className="mt-1 leading-relaxed text-muted-foreground">{f.a}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+          <section id="faq" className="container-px scroll-mt-28 py-12 sm:py-14">
+            <p className="text-xs font-bold uppercase tracking-wider text-gold">Good to know</p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-forest sm:text-3xl">
+              {placeName}: frequently asked questions
+            </h2>
+            <dl className="mt-6 grid gap-4 md:grid-cols-2">
+              {page.faq.map((f, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-border/70 bg-card p-5 shadow-soft sm:p-6"
+                >
+                  <dt className="flex gap-3 font-display text-base font-bold leading-snug text-forest">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold/20 text-xs font-bold text-forest">
+                      {i + 1}
+                    </span>
+                    {f.q}
+                  </dt>
+                  <dd className="mt-2 pl-9 leading-relaxed text-muted-foreground">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
         )}
 

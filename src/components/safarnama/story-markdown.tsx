@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { headingTagLevel, makeAnchorer } from "@/lib/markdown-outline";
+
 /* ============================================================
  * Markdown renderer for traveller-written stories.
  *
@@ -122,6 +124,7 @@ export function StoryMarkdown({
   paragraphClassName = "text-[15px] leading-relaxed text-forest/90",
   trusted = false,
   headingOffset = 1,
+  anchorHeadings = false,
 }: {
   text: string;
   className?: string;
@@ -135,10 +138,13 @@ export function StoryMarkdown({
    *  "# Title" into an h2. Keyword pages pass 0 so "## Title" is an h2 and
    *  "### Title" an h3; the result never goes above h2 either way. */
   headingOffset?: number;
+  /** Give every h2 an id (see outlineOf) so a table of contents can link
+   *  to it. */
+  anchorHeadings?: boolean;
 }) {
   const blocks = React.useMemo(
-    () => parse(text ?? "", paragraphClassName, trusted, headingOffset),
-    [text, paragraphClassName, trusted, headingOffset]
+    () => parse(text ?? "", paragraphClassName, trusted, headingOffset, anchorHeadings),
+    [text, paragraphClassName, trusted, headingOffset, anchorHeadings]
   );
   if (!text?.trim()) return null;
   return <div className={`space-y-4 ${className}`}>{blocks}</div>;
@@ -148,8 +154,10 @@ function parse(
   src: string,
   paraClass: string,
   trusted = false,
-  headingOffset = 1
+  headingOffset = 1,
+  anchorHeadings = false
 ): React.ReactNode[] {
+  const anchor = makeAnchorer();
   const lines = src.replace(/\r\n?/g, "\n").split("\n");
   const out: React.ReactNode[] = [];
   let i = 0;
@@ -217,15 +225,19 @@ function parse(
       const mdLevel = h[1].length;
       /* The tag level, 2–6: the page already has its one h1. Sizes follow
          the tag, so an h2 looks like an h2 whichever offset produced it. */
-      const tagLevel = Math.min(Math.max(mdLevel + headingOffset, 2), 6);
+      const tagLevel = headingTagLevel(mdLevel, headingOffset);
       const level = tagLevel - 1;
       const Tag = (`h${tagLevel}`) as "h2";
+      /* Only h2s are link targets. scroll-mt keeps the heading clear of the
+         floating navbar when a link jumps to it. */
+      const id = anchorHeadings && tagLevel === 2 ? anchor(h[2]) : undefined;
       out.push(
         <Tag
           key={`h${key++}`}
+          id={id}
           className={`font-display font-bold text-forest ${H_SIZES[level - 1]} ${
             level <= 2 ? "mt-6" : "mt-4"
-          }`}
+          }${id ? " scroll-mt-28" : ""}`}
         >
           {renderInline(h[2], `h${key}`, trusted)}
         </Tag>
