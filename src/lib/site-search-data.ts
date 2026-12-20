@@ -75,7 +75,10 @@ async function build(): Promise<SearchItem[]> {
     sub: p.kind === "destination" ? "Destination" : "Guide",
     group: "destination",
     place: p.filter_places.join(" "),
-    keywords: `${p.keyword} ${p.short_line ?? ""}`,
+    /* Only the page's keyword. Its short line reads "Hotels, tours, guides
+       and cars for …" on every destination, which made all of them answer
+       a search for "hotel". */
+    keywords: p.keyword,
     image: p.hero_image || legacyImage.get(landingPath(p)) || undefined,
     summary: p.short_line ?? undefined,
   }));

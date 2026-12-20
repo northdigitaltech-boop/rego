@@ -247,19 +247,11 @@ export function NavSearchDialog() {
                 </button>
               </div>
 
-              {/* ---------- Preview (left) and results (right) ----------
+              {/* ---------- Results (left) and preview (right) ----------
                   The preview shows the result under the pointer or the arrow
                   keys, and the best match until one is chosen. Below 1024px
                   there is no room for it, so the cards stand alone. */}
               <div className="flex min-h-0 flex-1">
-              {preview && (
-                <aside
-                  aria-live="polite"
-                  className="hidden w-[340px] shrink-0 overflow-y-auto border-r border-border bg-muted/30 p-4 lg:block"
-                >
-                  <SearchPreview item={preview} onOpen={pick} />
-                </aside>
-              )}
               <ul id="nav-search-list" role="listbox" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain py-1">
                 {results ? (
                   <>
@@ -341,6 +333,14 @@ export function NavSearchDialog() {
                   </li>
                 )}
               </ul>
+              {preview && (
+                <aside
+                  aria-live="polite"
+                  className="hidden w-[340px] shrink-0 overflow-y-auto border-l border-border bg-muted/30 p-4 lg:block"
+                >
+                  <SearchPreview item={preview} onOpen={pick} />
+                </aside>
+              )}
               </div>
 
               {/* ---------- Footer ---------- */}
