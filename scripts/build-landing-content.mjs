@@ -1,0 +1,155 @@
+#!/usr/bin/env node
+/* ============================================================
+ * Keyword pages: review files  ->  SQL
+ *
+ *   node scripts/build-landing-content.mjs
+ *
+ * Reads docs/landing-content/<slug>.md (one per page: "# Article",
+ * "# FAQ", "# Sources", "# Review notes") and writes
+ * supabase/phase145-landing-content.sql.
+ *
+ * The .md files are where the text is read, checked and corrected by
+ * a person. The SQL is only a way to load them without pasting 23
+ * articles into the admin by hand. Edit the .md, run this again, run
+ * the SQL.
+ *
+ * It also CHECKS every file and stops on a problem:
+ *   - each page has an article and 4-6 FAQ entries
+ *   - one H2 contains the page's keyword
+ *   - every internal link points at a page that exists
+ *   - no H1 in the article (the page already has one)
+ * ============================================================ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIR = path.join(ROOT, "docs", "landing-content");
+const OUT = path.join(ROOT, "supabase", "phase145-landing-content.sql");
+
+/** kind="page" rows live at /<slug>; everything else at /destinations/<slug>. */
+const ROOT_PAGES = new Set([
+  "skardu-trip",
+  "gilgit-baltistan-tourism",
+  "best-travel-company-in-gilgit-baltistan",
+]);
+/** Destination pages that exist without a keyword-page file. */
+const LEGACY_DESTINATIONS = new Set(["gilgit", "ghizer-valley", "roundu-valley", "nagar-valley"]);
+/** /categories/<slug> is one dynamic route; these are the slugs it serves. */
+const CATEGORIES = new Set(["hotels", "homestays", "hostels", "tours", "travel-companies", "guides", "transport", "restaurants"]);
+
+const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+
+function parse(file) {
+  const text = fs.readFileSync(path.join(DIR, file), "utf8").replace(/\r\n?/g, "\n");
+  const slug = file.replace(/\.md$/, "");
+  const keyword = /Keyword:\s*(.+)$/m.exec(text)?.[1]?.trim() ?? "";
+  const section = (name) => {
+    /* A section runs to the next top-level heading; a sentinel heading is
+       appended so the last section ends too. */
+    const m = new RegExp(`^# ${name}\\n([\\s\\S]*?)(?=^# [A-Z])`, "m").exec(text + "\n# End\n");
+    return (m?.[1] ?? "").trim();
+  };
+  const article = section("Article");
+  const faq = [];
+  for (const block of section("FAQ").split(/\n\s*\n/)) {
+    const q = /^Q:\s*(.+)$/m.exec(block)?.[1]?.trim();
+    const a = /^A:\s*([\s\S]+)$/m.exec(block)?.[1]?.replace(/\s*\n\s*/g, " ").trim();
+    if (q && a) faq.push({ q, a });
+  }
+  const sources = section("Sources").split("\n").map((l) => l.replace(/^-\s*/, "").trim()).filter(Boolean);
+  return { slug, keyword, article, faq, sources };
+}
+
+const files = fs.readdirSync(DIR).filter((f) => f.endsWith(".md") && f !== "README.md").sort();
+const pages = files.map(parse);
+const slugs = new Set(pages.map((p) => p.slug));
+
+function linkExists(href) {
+  const clean = href.split(/[?#]/)[0].replace(/\/$/, "") || "/";
+  if (clean === "/") return true;
+  const dest = /^\/destinations\/([a-z0-9-]+)$/.exec(clean);
+  if (dest) return (slugs.has(dest[1]) && !ROOT_PAGES.has(dest[1])) || LEGACY_DESTINATIONS.has(dest[1]);
+  const cat = /^\/categories\/([a-z0-9-]+)$/.exec(clean);
+  if (cat) return CATEGORIES.has(cat[1]);
+  const root = /^\/([a-z0-9-]+)$/.exec(clean);
+  if (root && ROOT_PAGES.has(root[1])) return slugs.has(root[1]);
+  /* Anything else must be a real route folder with a page. */
+  return fs.existsSync(path.join(ROOT, "src", "app", ...clean.split("/").filter(Boolean), "page.tsx"));
+}
+
+const problems = [];
+for (const p of pages) {
+  const at = (msg) => problems.push(`${p.slug}: ${msg}`);
+  if (!p.keyword) at("no 'Keyword:' line");
+  if (p.article.length < 600) at(`article too short (${p.article.length} characters)`);
+  if (/^#\s/m.test(p.article)) at("article contains an H1 ('# '); use '## ' and '### '");
+  const h2s = [...p.article.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
+  if (!h2s.some((h) => plain(h).includes(plain(p.keyword)))) at(`no H2 contains the keyword "${p.keyword}"`);
+  if (p.faq.length < 4 || p.faq.length > 6) at(`${p.faq.length} FAQ entries (need 4-6)`);
+  if (p.sources.length === 0) at("no sources listed");
+  for (const m of p.article.matchAll(/\]\((\/[^)\s]*)\)/g)) {
+    if (!linkExists(m[1])) at(`internal link does not exist: ${m[1]}`);
+  }
+  if (!/\]\(\/map\)/.test(p.article)) at("no link to /map");
+  if (/\$rego_[a-z]+\$/.test(p.article + JSON.stringify(p.faq))) at("contains the SQL quoting tag");
+}
+if (problems.length) {
+  console.error("Problems found — nothing written:\n  " + problems.join("\n  "));
+  process.exit(1);
+}
+
+const words = (s) => s.split(/\s+/).filter(Boolean).length;
+let sql = `/* ============================================================
+ * phase145 — guide articles and FAQs for the keyword pages
+ *
+ * GENERATED by scripts/build-landing-content.mjs from the files in
+ * docs/landing-content (one .md per page). Do not edit this file:
+ * edit the .md, run the script, run this again.
+ *
+ * READ THE .md FILES BEFORE RUNNING THIS. Each one ends with
+ * "Review notes" listing what could not be verified and what a
+ * person who knows the place should confirm. Running this puts the
+ * text on the live website for every page that is published.
+ *
+ * SAFE TO RE-RUN, AND IT NEVER OVERWRITES YOUR EDITS:
+ *   - an article is written only where the page has none;
+ *   - FAQs are written only where the page has none.
+ * A page edited in the admin is therefore left exactly as it is.
+ * To reload one page from its file, clear its article/FAQ in the
+ * admin first.
+ *
+ * ROLLBACK (removes the loaded text; the pages themselves stay):
+ *   update public.landing_pages set article = null, faq = '[]'::jsonb
+ *   where slug in (${pages.map((p) => `'${p.slug}'`).join(", ")});
+ *   -- only do this if nobody has edited those pages in the admin since.
+ * ============================================================ */
+
+do $$
+begin
+  if to_regclass('public.landing_pages') is null then
+    raise exception 'public.landing_pages missing — run phase143-landing-pages.sql first.';
+  end if;
+end $$;
+`;
+for (const p of pages) {
+  sql += `
+-- ${p.slug}  (${words(p.article)} words, ${p.faq.length} FAQ)
+update public.landing_pages
+   set article = $rego_article$${p.article}$rego_article$
+ where slug = '${p.slug}' and coalesce(btrim(article), '') = '';
+update public.landing_pages
+   set faq = $rego_faq$${JSON.stringify(p.faq)}$rego_faq$::jsonb
+ where slug = '${p.slug}' and faq = '[]'::jsonb;
+`;
+}
+/* Postgres block comments nest: a stray slash-star inside the header would
+   swallow the whole file. Checked here because it fails only when run. */
+const header = sql.slice(0, sql.indexOf("do $$"));
+if ((header.match(/\/\*/g) ?? []).length !== 1) {
+  console.error("The SQL header contains a nested comment opener.");
+  process.exit(1);
+}
+fs.writeFileSync(OUT, sql);
+console.log(`Wrote ${path.relative(ROOT, OUT)} — ${pages.length} pages`);
+for (const p of pages) console.log(`  ${p.slug.padEnd(42)} ${String(words(p.article)).padStart(4)} words  ${p.faq.length} FAQ  ${p.sources.length} sources`);
