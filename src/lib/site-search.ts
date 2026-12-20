@@ -45,6 +45,21 @@ export interface SearchItem {
   /** Extra words it should be found by; never shown. */
   keywords?: string;
   featured?: boolean;
+
+  /* ---- Shown on the result card and in the preview; never searched ---- */
+  /** A real photo, or empty. Stock placeholders are dropped by photo(). */
+  image?: string;
+  /** A sentence about it: a destination's short line, an article's excerpt. */
+  summary?: string;
+  /** Listings only. 0 or missing = no price shown. */
+  price?: number;
+  unit?: string;
+  /** Shown only when `reviews` is above zero — never an invented score. */
+  rating?: number;
+  reviews?: number;
+  provider?: string;
+  /** Up to three at-a-glance facts ("3 days", "4 seats"). */
+  facts?: string[];
 }
 
 /** Heading shown above each group of results, in this default order. */
@@ -349,6 +364,12 @@ export function listingToSearchItem(l: {
   location?: string | null;
   provider?: string | null;
   featured?: boolean;
+  image?: string | null;
+  price?: number | null;
+  unit?: string | null;
+  rating?: number | null;
+  reviews?: number | null;
+  facts?: { label: string }[] | null;
 }): SearchItem {
   const where = (l.location ?? "").trim();
   const kind = (l.categoryLabel ?? "").trim() || "Listing";
@@ -360,6 +381,13 @@ export function listingToSearchItem(l: {
     place: where,
     keywords: `${l.categoryLabel ?? ""} ${l.provider ?? ""}`,
     featured: Boolean(l.featured),
+    image: (l.image ?? "").trim() || undefined,
+    price: typeof l.price === "number" && l.price > 0 ? l.price : undefined,
+    unit: (l.unit ?? "").trim() || undefined,
+    rating: typeof l.rating === "number" ? l.rating : undefined,
+    reviews: typeof l.reviews === "number" ? l.reviews : undefined,
+    provider: (l.provider ?? "").trim() || undefined,
+    facts: (l.facts ?? []).map((f) => f.label).filter(Boolean).slice(0, 3),
   };
 }
 

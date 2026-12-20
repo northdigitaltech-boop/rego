@@ -29,16 +29,19 @@ async function blogItems(): Promise<SearchItem[]> {
   /* Row-level security already limits this to published posts. */
   const { data } = await supabase
     .from("blog_posts")
-    .select("slug,title")
+    .select("slug,title,excerpt,featured_image_url")
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(300);
-  return ((data as { slug?: string; title?: string }[] | null) ?? [])
+  type Row = { slug?: string; title?: string; excerpt?: string | null; featured_image_url?: string | null };
+  return ((data as Row[] | null) ?? [])
     .filter((p) => p.slug && p.title)
     .map((p) => ({
       href: `/blog-news/${p.slug}`,
       label: p.title as string,
       sub: "Blog & News",
       group: "article" as const,
+      image: p.featured_image_url?.trim() || undefined,
+      summary: p.excerpt?.trim() || undefined,
     }));
 }
 
@@ -62,6 +65,10 @@ async function build(): Promise<SearchItem[]> {
     safe(blogItems()),
   ]);
 
+  /* A keyword page that has no photo of its own yet borrows the older
+     destination's — the same thing the page itself does. */
+  const legacyImage = new Map(destinations.map((d) => [`/destinations/${d.slug}`, d.image]));
+
   const pageItems: SearchItem[] = pages.map((p) => ({
     href: landingPath(p),
     label: p.name,
@@ -69,6 +76,8 @@ async function build(): Promise<SearchItem[]> {
     group: "destination",
     place: p.filter_places.join(" "),
     keywords: `${p.keyword} ${p.short_line ?? ""}`,
+    image: p.hero_image || legacyImage.get(landingPath(p)) || undefined,
+    summary: p.short_line ?? undefined,
   }));
 
   const destinationItems: SearchItem[] = destinations.map((d) => ({
@@ -77,6 +86,8 @@ async function build(): Promise<SearchItem[]> {
     sub: "Destination",
     group: "destination",
     place: d.location,
+    image: d.image || undefined,
+    summary: d.tagline || undefined,
   }));
 
   /* Order matters only for duplicates: a keyword page and an older

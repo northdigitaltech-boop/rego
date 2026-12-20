@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Clock, Loader2, Search, TrendingUp, X } from "lucide-react";
 
-import { SearchResultList, useSearchIndex } from "@/components/search/search-results";
+import { SearchPreview, SearchResultList, useSearchIndex } from "@/components/search/search-results";
 import {
   STATIC_SEARCH_ITEMS,
   allResultsHref,
@@ -137,6 +137,9 @@ export function NavSearchDialog() {
   );
   React.useEffect(() => setCursor(-1), [query]);
 
+  /* What the preview shows: the highlighted result, else the best match. */
+  const preview: SearchItem | null = results?.flat[cursor] ?? results?.flat[0] ?? null;
+
   const go = (href: string, label?: string) => {
     if (label) addRecentSearch({ label, href });
     setOpen(false);
@@ -192,7 +195,13 @@ export function NavSearchDialog() {
               if (e.target === e.currentTarget) setOpen(false);
             }}
           >
-            <div className="flex max-h-[calc(100dvh-6rem)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-premium-lg sm:max-h-[calc(100dvh-9rem)]">
+            <div
+              className={cn(
+                "flex max-h-[calc(100dvh-6rem)] w-full flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-premium-lg transition-[max-width] duration-base sm:max-h-[calc(100dvh-9rem)]",
+                /* Wider once there is something to preview. */
+                preview ? "max-w-2xl lg:max-w-5xl" : "max-w-2xl"
+              )}
+            >
               {/* ---------- Input ---------- */}
               <div className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
                 {loading ? (
@@ -238,8 +247,20 @@ export function NavSearchDialog() {
                 </button>
               </div>
 
-              {/* ---------- Results ---------- */}
-              <ul id="nav-search-list" role="listbox" className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-1">
+              {/* ---------- Preview (left) and results (right) ----------
+                  The preview shows the result under the pointer or the arrow
+                  keys, and the best match until one is chosen. Below 1024px
+                  there is no room for it, so the cards stand alone. */}
+              <div className="flex min-h-0 flex-1">
+              {preview && (
+                <aside
+                  aria-live="polite"
+                  className="hidden w-[340px] shrink-0 overflow-y-auto border-r border-border bg-muted/30 p-4 lg:block"
+                >
+                  <SearchPreview item={preview} onOpen={pick} />
+                </aside>
+              )}
+              <ul id="nav-search-list" role="listbox" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain py-1">
                 {results ? (
                   <>
                     <SearchResultList
@@ -320,6 +341,7 @@ export function NavSearchDialog() {
                   </li>
                 )}
               </ul>
+              </div>
 
               {/* ---------- Footer ---------- */}
               {results && results.listingTotal > 0 && (
