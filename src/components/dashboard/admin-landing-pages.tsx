@@ -77,6 +77,8 @@ const EMPTY: Draft = {
   meta_description: null,
   hero_image: null,
   hero_alt: null,
+  hero_credit: null,
+  hero_credit_url: null,
   intro: null,
   article: null,
   faq: [],
@@ -221,6 +223,8 @@ export function AdminLandingPages() {
       meta_description: nil(page.meta_description),
       hero_image: nil(page.hero_image),
       hero_alt: nil(page.hero_alt),
+      hero_credit: nil(page.hero_credit),
+      hero_credit_url: nil(page.hero_credit_url),
       intro: nil(page.intro),
       article: nil(page.article),
       faq: page.faq,
@@ -238,9 +242,21 @@ export function AdminLandingPages() {
     setBusy(true);
     try {
       const before = rows?.find((r) => r.id === draft.id);
-      const res = draft.id
-        ? await supabase.from("landing_pages").update(payload).eq("id", draft.id).select().single()
-        : await supabase.from("landing_pages").insert(payload).select().single();
+      const write = (body: Record<string, unknown>) =>
+        draft.id
+          ? supabase.from("landing_pages").update(body).eq("id", draft.id).select().single()
+          : supabase.from("landing_pages").insert(body).select().single();
+      let res = await write(payload);
+      /* The photo-credit columns arrive with phase146. Until that file has
+         been run, save everything else rather than failing the whole save. */
+      let creditSkipped = false;
+      if (res.error && /hero_credit/i.test(res.error.message)) {
+        const { hero_credit: _c, hero_credit_url: _u, ...rest } = payload;
+        void _c;
+        void _u;
+        res = await write(rest);
+        creditSkipped = true;
+      }
       if (res.error) throw res.error;
       const row = rowToLandingPage(res.data as Record<string, unknown>);
       await revalidate(
@@ -249,9 +265,12 @@ export function AdminLandingPages() {
       );
       setDraft(toDraft(row));
       setSaved(
-        row.status === "published"
+        (row.status === "published"
           ? "Saved. The page is updated on the website."
-          : "Saved as a draft. It is not on the website until you publish it."
+          : "Saved as a draft. It is not on the website until you publish it.") +
+          (creditSkipped
+            ? " The photo credit was not saved: run supabase/phase146-landing-photos.sql first."
+            : "")
       );
       await load();
     } catch (e) {
@@ -477,7 +496,42 @@ export function AdminLandingPages() {
               <p className="text-sm text-muted-foreground">
                 A real photograph of the place that REGO has the right to use. No AI-generated or stock images.
               </p>
-              <ImageUpload value={draft.hero_image ?? ""} onChange={(url) => set("hero_image", url || null)} folder="destinations" />
+              <ImageUpload
+                value={draft.hero_image ?? ""}
+                onChange={(url) => {
+                  /* A different photo has a different author. Clearing the
+                     credit here means the old photographer is never left
+                     credited under somebody else's picture. */
+                  setSaved("");
+                  setDraft((d) =>
+                    d ? { ...d, hero_image: url || null, hero_credit: null, hero_credit_url: null } : d
+                  );
+                }}
+                folder="destinations"
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field
+                  label="Photo credit"
+                  hint="Required for Creative Commons photos: author and licence, shown on the page. Leave empty for REGO's own photos."
+                >
+                  <input
+                    value={draft.hero_credit ?? ""}
+                    onChange={(e) => set("hero_credit", e.target.value)}
+                    className={input}
+                    maxLength={300}
+                    placeholder="Photo: Name, CC BY-SA 4.0, via Wikimedia Commons"
+                  />
+                </Field>
+                <Field label="Photo source link" hint="The page the photo came from">
+                  <input
+                    value={draft.hero_credit_url ?? ""}
+                    onChange={(e) => set("hero_credit_url", e.target.value)}
+                    className={input}
+                    maxLength={1000}
+                    placeholder="https://commons.wikimedia.org/wiki/File:…"
+                  />
+                </Field>
+              </div>
               <Field label="Alt text" hint="Describe the photo, with the keyword in it">
                 <input value={draft.hero_alt ?? ""} onChange={(e) => set("hero_alt", e.target.value)} className={input} maxLength={300} placeholder={`e.g. ${page.name || "Attabad Lake"} seen from the road`} />
               </Field>

@@ -208,6 +208,7 @@ export default async function DestinationPage({
         listings={listings}
         related={relatedLinks(landing, mergeDestinationCandidates(landingCards, legacyAll))}
         extras={{
+          heroImage: legacy?.image || undefined,
           attractions: legacy?.attractions ?? [],
           attractionsImage: landing.hero_image || legacy?.image || undefined,
           serviceLinks: services.map((s) => ({

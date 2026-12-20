@@ -49,6 +49,9 @@ export interface RelatedLink {
 /** What an existing destination page already had, carried over so nothing
  *  that page offered disappears when a keyword page takes its address. */
 export interface LandingExtras {
+  /** The older destination's photo, used only while the keyword page has
+   *  none of its own — so publishing never swaps a photo for a blank. */
+  heroImage?: string;
   attractions?: Attraction[];
   attractionsImage?: string;
   serviceLinks?: { href: string; label: string }[];
@@ -96,7 +99,10 @@ export function LandingPageView({
           { name: page.name, path },
         ];
 
-  const hero = page.hero_image?.trim() || "";
+  const ownHero = page.hero_image?.trim() || "";
+  const hero = ownHero || extras?.heroImage?.trim() || "";
+  /* The credit belongs to the page's own photo, never to a borrowed one. */
+  const credit = ownHero ? page.hero_credit?.trim() || "" : "";
   const description = landingDescription(page);
 
   return (
@@ -177,6 +183,26 @@ export function LandingPageView({
               </p>
             )}
           </div>
+
+          {/* Photo credit. Creative Commons photos are free to use on the
+              condition that the author and licence are named where the photo
+              is shown — this line is that condition, not decoration. */}
+          {credit && (
+            <p className="absolute bottom-2 right-3 max-w-[70%] text-right text-[10px] leading-tight text-white/75">
+              {page.hero_credit_url ? (
+                <a
+                  href={page.hero_credit_url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="underline decoration-white/40 underline-offset-2 hover:text-white"
+                >
+                  {credit}
+                </a>
+              ) : (
+                credit
+              )}
+            </p>
+          )}
         </section>
 
         {/* ---------------- Intro ---------------- */}

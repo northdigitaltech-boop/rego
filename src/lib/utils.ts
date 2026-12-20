@@ -192,5 +192,17 @@ function optimizeImg(url: string, width: number): string {
     if (/\/upload\/[^/]*(c_|q_|f_)/.test(url)) return url;
     return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
   }
+
+  /* Wikimedia Commons thumbnails: ".../thumb/a/ab/Name.jpg/1920px-Name.jpg".
+     Commons serves a fixed set of widths, so the request is moved to the
+     smallest of those that covers what is being drawn — a 1920px hero photo
+     is not downloaded to paint a 700px card. */
+  if (/^https:\/\/(upload|thumb)\.wikimedia\.org\/.+\/thumb\//.test(url)) {
+    const step = WIKIMEDIA_WIDTHS.find((w) => w >= width) ?? 1920;
+    return url.replace(/\/\d+px-([^/]+)$/, `/${step}px-$1`);
+  }
   return url;
 }
+
+/** Thumbnail widths Wikimedia Commons serves. */
+const WIKIMEDIA_WIDTHS = [330, 500, 960, 1280, 1920];

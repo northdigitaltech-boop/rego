@@ -63,19 +63,30 @@ export async function getPublishedLandingPages(): Promise<LandingPage[]> {
   }
 }
 
+/* hero_credit / hero_credit_url arrive with supabase/phase146. Asking for a
+   column that does not exist fails the whole query, which would empty the
+   /destinations index on any deployment made before that file was run. So
+   the cards are asked for with the new columns first and, if that fails,
+   again without them. */
+const CARD_COLUMNS_WITH_CREDIT = `${CARD_COLUMNS},hero_credit,hero_credit_url`;
+
 /** Published pages without the article — for cards, menus and related links. */
 export async function getLandingPageCards(kind?: LandingKind): Promise<LandingPage[]> {
   if (!isSupabaseConfigured) return [];
-  try {
+  const run = async (columns: string) => {
     let q = supabase
       .from("landing_pages")
-      .select(CARD_COLUMNS)
+      .select(columns)
       .eq("status", "published")
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true })
       .limit(2000);
     if (kind) q = q.eq("kind", kind);
-    const { data, error } = await q;
+    return q;
+  };
+  try {
+    let { data, error } = await run(CARD_COLUMNS_WITH_CREDIT);
+    if (error) ({ data, error } = await run(CARD_COLUMNS));
     if (error || !data) return [];
     return (data as unknown as Record<string, unknown>[]).map(rowToLandingPage);
   } catch {

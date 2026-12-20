@@ -49,6 +49,11 @@ export interface LandingPage {
   meta_description: string | null;
   hero_image: string | null;
   hero_alt: string | null;
+  /** Who took the photo and under which licence — shown on the page. A
+   *  Creative Commons photo may only be used with this line present. */
+  hero_credit: string | null;
+  /** The photo's source page (where the licence is stated). */
+  hero_credit_url: string | null;
   intro: string | null;
   article: string | null;
   faq: LandingFaq[];
@@ -508,6 +513,12 @@ export function parseFaq(v: unknown): LandingFaq[] {
     .filter((f) => f.q && f.a);
 }
 
+/** An http(s) address, or null — never a javascript: or data: link. */
+function safeHttpUrl(v: unknown): string | null {
+  const s = typeof v === "string" ? v.trim() : "";
+  return /^https?:\/\/[^\s"<>]+$/i.test(s) ? s : null;
+}
+
 const str = (v: unknown): string | null => {
   const s = typeof v === "string" ? v.trim() : "";
   return s ? s : null;
@@ -530,6 +541,8 @@ export function rowToLandingPage(row: Record<string, unknown>): LandingPage {
     meta_description: str(row.meta_description),
     hero_image: str(row.hero_image),
     hero_alt: str(row.hero_alt),
+    hero_credit: str(row.hero_credit),
+    hero_credit_url: safeHttpUrl(row.hero_credit_url),
     intro: str(row.intro),
     article: str(row.article),
     faq: parseFaq(row.faq),
