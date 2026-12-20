@@ -89,17 +89,19 @@ export function Reveal({ className, children, index = 0 }: RevealProps) {
     <div
       ref={ref}
       className={cn(
-        /* Restrained: 12px of travel on a slow-out curve. The previous 24px
-           slide on every section made the page feel like it was arriving in
-           pieces; this reads as content settling into place. */
-        "motion-safe:transition-[opacity,transform] motion-safe:duration-slow motion-safe:ease-out",
+        /* The original feel, restored: 24px of travel over 700ms on a gentle
+           ease-out. A shorter, steeper version (12px, 420ms, expo curve) was
+           tried and read as a quick pop — most of the movement was over in
+           the first 150ms, which is the opposite of smooth. */
+        "motion-safe:transition-[opacity,transform] motion-safe:duration-[700ms] motion-safe:ease-[cubic-bezier(0,0,0.58,1)]",
         shown
           ? "opacity-100 translate-y-0"
-          : "motion-safe:opacity-0 motion-safe:translate-y-3",
+          : "motion-safe:opacity-0 motion-safe:translate-y-6",
         className
       )}
-      /* Stagger capped at 4 steps so a long grid never waits half a second. */
-      style={shown ? { transitionDelay: `${Math.min(index, 4) * 60}ms` } : undefined}
+      /* 80ms between siblings, as before. Capped at 6 steps so the last
+         card of a long grid is never left waiting on an empty space. */
+      style={shown ? { transitionDelay: `${Math.min(index, 6) * 80}ms` } : undefined}
     >
       {children}
     </div>

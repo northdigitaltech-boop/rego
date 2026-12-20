@@ -25,6 +25,8 @@ import {
   readingTime,
 } from "@/lib/blog";
 import { blogTripLinks } from "@/lib/blog-trip-links";
+import { getLandingPagesForBlog } from "@/lib/landing-pages-data";
+import { landingPath } from "@/lib/landing-pages";
 import { absoluteUrl } from "@/lib/site";
 import { photo } from "@/lib/utils";
 import { canonicalTargetSlug, resolveBlogCanonical } from "@/lib/blog-canonical";
@@ -90,9 +92,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
      rather than an empty page returning 200. */
   if (!post) notFound();
 
-  const [related, tripLinks] = await Promise.all([
+  const [related, tripLinks, mainPages] = await Promise.all([
     getRelatedPosts(post, 3),
     blogTripLinks(post),
+    /* Keyword pages that are the main page for what this article is about
+       (Admin → Keyword Pages → "Blog posts on the same keyword"). */
+    getLandingPagesForBlog(post.slug),
   ]);
   const mins = readingTime(post.content);
   const date = formatPostDate(post.published_at ?? post.created_at);
@@ -229,6 +234,29 @@ export default async function ArticlePage({ params }: { params: Params }) {
           {/* ---- Body ---- */}
           <div className="container-px py-10">
             <div className="mx-auto max-w-3xl">
+              {/* ---- The main page for this topic ----
+                  Where a keyword page targets the same search as this
+                  article, the article points to it — first thing in the
+                  body, so both a reader and a search engine learn which of
+                  the two is the page to book from. */}
+              {mainPages.length > 0 && (
+                <aside className="mb-8 rounded-2xl border border-gold/40 bg-gold/10 p-4">
+                  <p className="text-sm font-semibold text-forest">
+                    Looking to book?{" "}
+                    {mainPages.map((p, i) => (
+                      <span key={p.slug}>
+                        {i > 0 && " · "}
+                        <Link
+                          href={landingPath(p)}
+                          className="underline underline-offset-2 hover:text-gold"
+                        >
+                          {p.name}: {p.short_line ? lowerFirst(p.short_line) : "compare and book on REGO"}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
+                </aside>
+              )}
               <StoryMarkdown
                 text={post.content}
                 paragraphClassName="text-base leading-relaxed text-foreground"
@@ -323,4 +351,9 @@ export default async function ArticlePage({ params }: { params: Params }) {
       <Footer />
     </>
   );
+}
+
+/** "Compare travel companies" → "compare travel companies", mid-sentence. */
+function lowerFirst(s: string): string {
+  return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 }

@@ -5,6 +5,7 @@ import { useDashboardDrill, DashboardBack } from "@/components/dashboard/dashboa
 import Link from "next/link";
 import { AdminAuthSecurity } from "@/components/dashboard/admin-auth-security";
 import { AdminDeletionRequests } from "@/components/dashboard/admin-deletion-requests";
+import { AdminLandingPages } from "@/components/dashboard/admin-landing-pages";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -545,6 +546,7 @@ type Tab =
   | "regomap"
   | "messages"
   | "destinations"
+  | "keyword-pages"
   | "hero"
   | "about"
   | "contact"
@@ -598,6 +600,7 @@ const nav: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "regomap", label: "Rego Map", icon: MapPin },
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "destinations", label: "Destinations", icon: MapPin },
+  { id: "keyword-pages", label: "Keyword Pages (SEO)", icon: FileText },
   { id: "hero", label: "Homepage Hero", icon: ImagePlus },
   { id: "about", label: "About Page", icon: Info },
   { id: "contact", label: "Contact Page", icon: Phone },
@@ -841,9 +844,33 @@ export function AdminDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminThreads]);
 
+  /* The account could not be loaded, so "not an admin" is not known — only
+     assumed. Sending an administrator to /signin on a failed request looks
+     like being locked out; say what happened and offer a retry instead. */
+  const accountUnknown = ready && !!user && user.role !== "admin" && !!user.profileUnreadable;
+
   React.useEffect(() => {
+    if (accountUnknown) return;
     if (ready && (!user || user.role !== "admin")) router.replace("/signin");
-  }, [ready, user, router]);
+  }, [ready, user, router, accountUnknown]);
+
+  if (accountUnknown) {
+    return (
+      <div className="container-px py-24 text-center">
+        <p className="font-semibold text-forest">We could not load your account.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Check your internet connection and this computer&apos;s date and time, then try again.
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-4 rounded-full bg-forest px-5 py-2 text-sm font-semibold text-white hover:bg-forest-700"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   if (!ready || !user || user.role !== "admin") {
     return (
@@ -1135,6 +1162,7 @@ export function AdminDashboard() {
           {tab === "destinations" && (
             <DestinationsAdmin rows={destRows} onChange={refresh} />
           )}
+          {tab === "keyword-pages" && <AdminLandingPages />}
           {tab === "markets" && <MarketAreas />}
           {tab === "team" && <TeamManagement />}
           {tab === "blog" && <AdminBlog />}

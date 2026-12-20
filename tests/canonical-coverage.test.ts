@@ -101,8 +101,12 @@ describe("canonical coverage across the route tree", () => {
         /* /listings/[id]: listingMetadata() sets a self canonical from the
            listing id (lib/listing-seo.ts) — the page never spells it out. */
         /\blistingMetadata\s*\(/.test(src);
+      /* Keyword pages: landingMetadata() calls buildMetadata({ path }) with
+         the page's own address. That it does is asserted directly in
+         tests/landing-pages.test.ts, so it counts here. */
+      const viaLanding = /landingMetadata\s*\(/.test(src);
       expect(
-        explicit || viaHelper,
+        explicit || viaHelper || viaLanding,
         `${_route} has no canonical. Use buildMetadata({ path: "${_route}" }) from @/lib/seo.`
       ).toBe(true);
     }

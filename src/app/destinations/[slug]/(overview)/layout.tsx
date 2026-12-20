@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { cachedDestinationBySlug } from "@/lib/destinations-cached";
+import { cachedLandingPage } from "@/lib/landing-pages-cached";
 
 /* ============================================================
  * Existence check for /destinations/[slug], ABOVE the skeleton.
@@ -26,6 +27,14 @@ export default async function DestinationOverviewLayout({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  if (!(await cachedDestinationBySlug(slug))) notFound();
+  /* Two things can live at this address: a published keyword page
+     (Admin → Keyword Pages) or a destination. Either one exists → the page
+     renders; neither → a real 404. Both lookups are request-cached, so the
+     page below reuses these results rather than asking again. */
+  const [landing, destination] = await Promise.all([
+    cachedLandingPage("destination", slug),
+    cachedDestinationBySlug(slug),
+  ]);
+  if (!landing && !destination) notFound();
   return children;
 }

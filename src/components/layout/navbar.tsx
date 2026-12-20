@@ -34,6 +34,7 @@ import type { NavNotif } from "@/lib/navbar-alerts";
 import { useUnread } from "@/lib/use-unread";
 import { useWishlist } from "@/lib/wishlist";
 import { cn } from "@/lib/utils";
+import { useDestinationLinks } from "@/lib/use-destination-links";
 /* siteConfig and contactLinks were imported here but only ever mentioned in
    a comment below — dead since the helpline moved to its own hook. */
 
@@ -57,6 +58,13 @@ type NavLink = {
 
 const navLinks: NavLink[] = [
   { label: "Home", href: "/" },
+  /* The children here are the fallback. The real list is loaded from the
+     database by useDestinationLinks() — see `withDestinations` below. */
+  {
+    label: "Destinations",
+    href: "/destinations",
+    children: [{ label: "All Destinations", href: "/destinations" }],
+  },
   {
     label: "Services",
     href: "/listings",
@@ -179,7 +187,7 @@ function SmartLink({
 }
 
 /* ------------------------------------------------------------------
-   DESKTOP SHOWS EIGHT ITEMS, NOT ELEVEN
+   DESKTOP SHOWS EIGHT ITEMS, NOT TWELVE
 
    Eleven uppercase links plus the logo, four icons and the avatar need
    about 1,480px; the bar has ~1,300. Flexbox answered by crushing the
@@ -187,7 +195,9 @@ function SmartLink({
    until it fits, the four least-used destinations move under "More".
    The mobile menu still lists everything in full.
    ------------------------------------------------------------------ */
-const MORE_LABELS = new Set(["Safarnama", "Rego Map", "About Us", "Contact Us"]);
+/* "Destinations" joined the bar, so "Jobs" moved under More to keep the
+   count at eight — a ninth item brings back the crushed logo. */
+const MORE_LABELS = new Set(["Jobs", "Safarnama", "Rego Map", "About Us", "Contact Us"]);
 
 const desktopLinks: NavLink[] = [
   ...navLinks.filter((l) => !MORE_LABELS.has(l.label)),
@@ -226,6 +236,22 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
   const [openSections, setOpenSections] = React.useState<Set<string>>(new Set());
   const { user } = useAuth();
   const pathname = usePathname();
+
+  /* The Destinations menu lists what is in the database. */
+  const destinationLinks = useDestinationLinks();
+  const withDestinations = React.useCallback(
+    (link: NavLink): NavLink =>
+      link.label === "Destinations" && destinationLinks.length > 0
+        ? {
+            ...link,
+            children: [
+              { label: "All Destinations", href: "/destinations" },
+              ...destinationLinks,
+            ],
+          }
+        : link,
+    [destinationLinks]
+  );
   // On full-width dashboards (e.g. Rego Map) the bar should span edge-to-edge
   // instead of being centered in the 1320px container.
 
@@ -454,7 +480,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
 
         {/* Desktop links */}
         <div className="hidden items-center gap-0.5 xl:flex">
-          {desktopLinks.map((link) =>
+          {desktopLinks.map(withDestinations).map((link) =>
             link.children ? (
               <div key={link.label} className="group relative">
                 <Link
@@ -696,7 +722,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
         <div>
             <div className="h-[calc(100dvh-6.5rem)] overflow-y-auto border-t border-white/10 px-3 py-4">
               <div className="flex flex-col gap-1">
-                {navLinks.map((link) =>
+                {navLinks.map(withDestinations).map((link) =>
                   link.children ? (
                     <div key={link.label} className="rounded-lg">
                       <button
