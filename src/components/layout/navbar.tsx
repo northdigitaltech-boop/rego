@@ -453,7 +453,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
         className={cn(
           /* Fully rounded on desktop (a true pill). Phones keep the softer
              corner because the menu opens inside this same box. */
-          "pointer-events-auto mx-auto max-w-[1360px] rounded-[1.75rem] border border-white/10 bg-forest-800/95 backdrop-blur-xl transition-[box-shadow,background-color] duration-300 supports-[backdrop-filter]:bg-forest-800/85 xl:rounded-full",
+          "pointer-events-auto mx-auto max-w-[1360px] 2xl:max-w-[1480px] rounded-[1.75rem] border border-white/10 bg-forest-800/95 backdrop-blur-xl transition-[box-shadow,background-color] duration-300 supports-[backdrop-filter]:bg-forest-800/85 xl:rounded-full",
           scrolled
             ? "shadow-[0_12px_32px_-12px_rgba(0,42,33,0.55)]"
             : "shadow-[0_8px_24px_-14px_rgba(0,42,33,0.45)]"
@@ -478,7 +478,16 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
           <BrandLogo className="h-11 w-auto" />
         </Link>
 
-        {/* Desktop links */}
+        {/* Desktop links.
+
+            MEASURED ON THE LIVE SITE, NOT GUESSED (20 Dec 2026). With
+            "Destinations" in the bar the full-size row needs 1,414px and the
+            pill was 1,360px, so the account avatar sat 43px outside it — and
+            168px outside on a 1280px laptop. Two sizes fix it:
+              • 1280–1535px: 12px type, tighter padding, no "Home"
+                → 1,214px, which fits the 1,234px a 1280 screen gives;
+              • 1536px and up: the original size in a 1,480px pill.
+            Adding a ninth link, or a longer label, needs this re-measured. */}
         <div className="hidden items-center gap-0.5 xl:flex">
           {desktopLinks.map(withDestinations).map((link) =>
             link.children ? (
@@ -486,7 +495,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                 <Link
                   href={link.href}
                   className={cn(
-                    "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold uppercase tracking-wide text-white/90 transition-colors hover:bg-white/10 hover:text-gold",
+                    "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[12px] font-semibold uppercase tracking-normal text-white/90 2xl:px-3 2xl:text-[13px] 2xl:tracking-wide transition-colors hover:bg-white/10 hover:text-gold",
                     isActive(link) && "bg-white/10 text-gold"
                   )}
                 >
@@ -519,8 +528,11 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                 key={link.label}
                 href={link.href}
                 className={cn(
-                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold uppercase tracking-wide text-white/90 transition-colors hover:bg-white/10 hover:text-gold",
-                  isActive(link) && "bg-white/10 text-gold"
+                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[12px] font-semibold uppercase tracking-normal text-white/90 2xl:px-3 2xl:text-[13px] 2xl:tracking-wide transition-colors hover:bg-white/10 hover:text-gold",
+                  isActive(link) && "bg-white/10 text-gold",
+                  /* Below 1536px the bar has no room for "Home" — the logo
+                     beside it already goes there. */
+                  link.href === "/" && "hidden 2xl:flex"
                 )}
               >
                 {link.label}
