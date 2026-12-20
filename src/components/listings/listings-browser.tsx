@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { matchesDestination } from "@/lib/destination-counts";
+import { listingMatchesQuery } from "@/lib/site-search";
 import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X, Search } from "lucide-react";
 
@@ -87,8 +88,9 @@ export function ListingsBrowser({
       if (location !== "all" && !matchesDestination(l.location, location)) return false;
       if (l.price > maxPrice) return false;
       if (l.rating < minRating) return false;
-      if (query && !l.title.toLowerCase().includes(query.toLowerCase()))
-        return false;
+      /* Same matching as the site search: "hotel skardu" means hotels in
+         Skardu, not titles containing that exact text. */
+      if (query && !listingMatchesQuery(l, query)) return false;
       return true;
     });
     return sortItems(list, sort, (l) => ({

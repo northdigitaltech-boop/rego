@@ -35,6 +35,7 @@ import { useUnread } from "@/lib/use-unread";
 import { useWishlist } from "@/lib/wishlist";
 import { cn } from "@/lib/utils";
 import { useDestinationLinks } from "@/lib/use-destination-links";
+import { NavSearchButton, NavSearchDialog } from "@/components/search/nav-search";
 /* siteConfig and contactLinks were imported here but only ever mentioned in
    a comment below — dead since the helpline moved to its own hook. */
 
@@ -461,7 +462,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
       >
       <nav
         className={cn(
-          "relative flex items-center justify-between gap-3 px-3 transition-[height] duration-300 sm:px-5 xl:pl-7 xl:pr-3",
+          "relative flex items-center justify-between gap-3 px-3 transition-[height] duration-300 sm:px-5 xl:gap-2 xl:pl-5 xl:pr-3 2xl:gap-3 2xl:pl-7",
           scrolled ? "h-14 xl:h-[3.75rem]" : "h-16 xl:h-[4.25rem]"
         )}
       >
@@ -484,9 +485,10 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
             "Destinations" in the bar the full-size row needs 1,414px and the
             pill was 1,360px, so the account avatar sat 43px outside it — and
             168px outside on a 1280px laptop. Two sizes fix it:
-              • 1280–1535px: 12px type, tighter padding, no "Home"
-                → 1,214px, which fits the 1,234px a 1280 screen gives;
+              • 1280–1535px: 12px type, tighter padding, no "Home";
               • 1536px and up: the original size in a 1,480px pill.
+            The search button (40px) was added after that and paid for with
+            smaller gaps below 1536px — re-measured the same way.
             Adding a ninth link, or a longer label, needs this re-measured. */}
         <div className="hidden items-center gap-0.5 xl:flex">
           {desktopLinks.map(withDestinations).map((link) =>
@@ -495,7 +497,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                 <Link
                   href={link.href}
                   className={cn(
-                    "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[12px] font-semibold uppercase tracking-normal text-white/90 2xl:px-3 2xl:text-[13px] 2xl:tracking-wide transition-colors hover:bg-white/10 hover:text-gold",
+                    "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-2 text-[12px] font-semibold uppercase tracking-normal text-white/90 2xl:px-3 2xl:text-[13px] 2xl:tracking-wide transition-colors hover:bg-white/10 hover:text-gold",
                     isActive(link) && "bg-white/10 text-gold"
                   )}
                 >
@@ -528,7 +530,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                 key={link.label}
                 href={link.href}
                 className={cn(
-                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[12px] font-semibold uppercase tracking-normal text-white/90 2xl:px-3 2xl:text-[13px] 2xl:tracking-wide transition-colors hover:bg-white/10 hover:text-gold",
+                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-2 text-[12px] font-semibold uppercase tracking-normal text-white/90 2xl:px-3 2xl:text-[13px] 2xl:tracking-wide transition-colors hover:bg-white/10 hover:text-gold",
                   isActive(link) && "bg-white/10 text-gold",
                   /* Below 1536px the bar has no room for "Home" — the logo
                      beside it already goes there. */
@@ -545,7 +547,8 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
             notifications and the account avatar. The white utility bar that
             used to sit above the navbar is gone; everything it held is here. */}
         <div className="hidden shrink-0 items-center gap-2 xl:flex">
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center gap-0.5 2xl:gap-1">
+                <NavSearchButton className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/85 transition-colors hover:bg-white/10 hover:text-gold" />
                 <Link
                   href="/wishlist"
                   aria-label="Wishlist"
@@ -711,15 +714,21 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
           </Link>
         </div>
 
-        {/* Mobile: hamburger stays on the right */}
-        <button
-          aria-label="Toggle menu"
-          onClick={() => setOpen((v) => !v)}
-          className="grid h-11 w-11 place-items-center rounded-full text-white transition-colors hover:bg-white/10 xl:hidden"
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        {/* Mobile: search, then the hamburger, on the right */}
+        <div className="flex items-center xl:hidden">
+          <NavSearchButton className="grid h-11 w-11 place-items-center rounded-full text-white transition-colors hover:bg-white/10" />
+          <button
+            aria-label="Toggle menu"
+            onClick={() => setOpen((v) => !v)}
+            className="grid h-11 w-11 place-items-center rounded-full text-white transition-colors hover:bg-white/10"
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </nav>
+
+      {/* The one search panel both buttons open (also Ctrl+K and "/"). */}
+      <NavSearchDialog />
 
       {/* Was AnimatePresence. It stays in the DOM now and collapses with CSS —
           inert while closed, so nothing inside it can be tabbed to or read out
