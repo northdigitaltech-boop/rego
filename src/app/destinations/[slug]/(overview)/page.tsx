@@ -32,6 +32,7 @@ import { destinationDescription, destinationTitle, tidyName } from "@/lib/seo-co
 import { fallbackServices, servicePlaceTerm } from "@/lib/location-service-page";
 import { LandingPageView } from "@/components/landing/landing-page-view";
 import { NavButton } from "@/components/ui/nav-button";
+import { getLandingPageCards } from "@/lib/landing-pages-data";
 import { cachedDestinations } from "@/lib/destinations-cached";
 import {
   cachedLocationSeo,
@@ -61,9 +62,22 @@ const QUICK_FILTERS = [
   { slug: "restaurants", label: "Restaurants" },
 ];
 
-// Pre-render the built-in destinations; admin-added ones render on demand.
-export function generateStaticParams() {
-  return destinations.map((d) => ({ slug: d.slug }));
+/* Built ahead of time: the built-in destinations AND every published
+   keyword page.
+
+   Measured on the live site, 21 Dec 2026: the slugs listed here were served
+   from cache in about 0.1 s; keyword pages NOT listed here (attabad-lake,
+   deosai-national-park, …) were rendered on every request and took about
+   2 s. This route still has pages that read the query string (the older
+   destinations), and for a route like that Next.js only caches what it built
+   at deploy time — a page first met at runtime is rendered each time.
+
+   So a keyword page published in the admin is fast from the next deploy
+   onward; until then it works, just more slowly. */
+export async function generateStaticParams() {
+  const pages = await getLandingPageCards("destination").catch(() => []);
+  const slugs = new Set([...destinations.map((d) => d.slug), ...pages.map((p) => p.slug)]);
+  return [...slugs].map((slug) => ({ slug }));
 }
 
 /* ISR window. Marketplace content changes when a provider lists or an
