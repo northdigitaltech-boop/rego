@@ -1,6 +1,5 @@
-import { cache } from "react";
-
-import { getDestinationBySlug } from "@/lib/destinations";
+import { getDestinationBySlug, getDestinations } from "@/lib/destinations";
+import { sharedCache } from "@/lib/shared-cache";
 
 /**
  * getDestinationBySlug, once per request.
@@ -11,4 +10,13 @@ import { getDestinationBySlug } from "@/lib/destinations";
  * also imported by client components (site search, admin), and cache() is a
  * server-side API.
  */
-export const cachedDestinationBySlug = cache(getDestinationBySlug);
+/* Shared between requests for five minutes as well — see shared-cache.ts.
+   A slug that is not a destination is never stored. */
+export const cachedDestinationBySlug = sharedCache(getDestinationBySlug, "destination-by-slug-v1", {
+  tags: ["destinations"],
+});
+
+/** Every destination, for cards and related links. */
+export const cachedDestinations = sharedCache(getDestinations, "destinations-v1", {
+  tags: ["destinations"],
+});

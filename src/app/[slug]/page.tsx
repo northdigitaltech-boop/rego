@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { LandingPageView } from "@/components/landing/landing-page-view";
-import { getDestinations } from "@/lib/destinations";
+import { cachedDestinations } from "@/lib/destinations-cached";
 import { cachedAllListings } from "@/lib/home-feed-cached";
 import { isValidLandingSlug, RESERVED_ROOT_SLUGS } from "@/lib/landing-pages";
 import { cachedLandingCards, cachedLandingPage } from "@/lib/landing-pages-cached";
@@ -74,7 +74,7 @@ export default async function KeywordPage({
   const [listings, landingDestinations, legacyDestinations] = await Promise.all([
     cachedAllListings().catch(() => []),
     cachedLandingCards("destination").catch(() => []),
-    getDestinations().catch(() => []),
+    cachedDestinations().catch(() => []),
   ]);
 
   return (

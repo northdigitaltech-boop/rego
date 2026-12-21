@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { isValidLandingSlug } from "@/lib/landing-pages";
+import { LANDING_PAGES_TAG } from "@/lib/landing-pages-cached";
 
 /* ============================================================
  * POST /api/admin/landing-revalidate
@@ -84,6 +85,9 @@ export async function POST(req: Request) {
   }
   for (const slug of clean(body.blogSlugs)) paths.add(`/blog-news/${slug}`);
 
+  /* The stored page rows as well as the rendered pages — otherwise an edit
+     would wait out the five-minute data cache (lib/landing-pages-cached.ts). */
+  revalidateTag(LANDING_PAGES_TAG);
   for (const p of paths) revalidatePath(p);
   return NextResponse.json({ ok: true, revalidated: paths.size });
 }

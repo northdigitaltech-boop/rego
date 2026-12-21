@@ -1,13 +1,19 @@
-import { cache } from "react";
+import { getLandingPage, getLandingPageCards } from "@/lib/landing-pages-data";
+import { sharedCache } from "@/lib/shared-cache";
 
-import {
-  getLandingPage,
-  getLandingPageCards,
-} from "@/lib/landing-pages-data";
+/* Server components only — same naming as home-feed-cached.ts.
 
-/* Request-scoped deduplication, server components only — same reason and
-   same naming as home-feed-cached.ts. generateMetadata and the page body
-   both need the row; this makes that one query instead of two. */
+   Shared between requests for five minutes (see shared-cache.ts for why).
+   A page that does not exist is never stored, so publishing a new page
+   works at once; an edit to an existing page is cleared by the admin's
+   save (revalidateTag below) rather than waiting out the five minutes. */
 
-export const cachedLandingPage = cache(getLandingPage);
-export const cachedLandingCards = cache(getLandingPageCards);
+export const LANDING_PAGES_TAG = "landing-pages";
+
+export const cachedLandingPage = sharedCache(getLandingPage, "landing-page-v1", {
+  tags: [LANDING_PAGES_TAG],
+});
+
+export const cachedLandingCards = sharedCache(getLandingPageCards, "landing-cards-v1", {
+  tags: [LANDING_PAGES_TAG],
+});

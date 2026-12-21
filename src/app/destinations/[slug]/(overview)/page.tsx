@@ -11,13 +11,7 @@ import { ListingsBrowser } from "@/components/listings/listings-browser";
 import { AttractionsSection } from "@/components/destinations/attractions-section";
 import { destinations } from "@/lib/data";
 import { cachedDestinationBySlug as getDestinationBySlug } from "@/lib/destinations-cached";
-import { getDestinations } from "@/lib/destinations";
-import {
-  getLocationSeo,
-  getNearbyLocations,
-  getPublicLocationBySlug,
-  getOpenServices,
-  locationPath, safeLocationCanonical } from "@/lib/location-seo";
+import { locationPath, safeLocationCanonical } from "@/lib/location-seo";
 import {
   BreadcrumbJsonLd,
   FaqJsonLd,
@@ -38,6 +32,13 @@ import { destinationDescription, destinationTitle, tidyName } from "@/lib/seo-co
 import { fallbackServices, servicePlaceTerm } from "@/lib/location-service-page";
 import { LandingPageView } from "@/components/landing/landing-page-view";
 import { NavButton } from "@/components/ui/nav-button";
+import { cachedDestinations } from "@/lib/destinations-cached";
+import {
+  cachedLocationSeo,
+  cachedNearbyLocations,
+  cachedOpenServices,
+  cachedPublicLocationBySlug,
+} from "@/lib/location-seo-cached";
 import { cachedLandingCards, cachedLandingPage } from "@/lib/landing-pages-cached";
 import {
   landingMetadata,
@@ -84,16 +85,22 @@ export async function generateMetadata({
   searchParams: Promise<{ [k: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  /* ?category= views: canonical to the base page (below) AND noindex, so
-     Google stops reporting them as separate pages (GSC 24 Nov). */
-  const filtered = Boolean((await searchParams).category);
 
   /* A keyword page (Admin → Keyword Pages) with this slug is the page for
-     this address. See the same check in the component below. */
+     this address. See the same check in the component below.
+
+     Checked BEFORE the query string is read, here and below, on purpose:
+     reading searchParams is what makes Next.js render a page on every
+     request. A keyword page ignores the query string, so by returning
+     before that read it can be cached like any other static page. */
   const landing = await cachedLandingPage("destination", slug);
   if (landing) {
     return landingMetadata(landing, await cachedAllListings().catch(() => null));
   }
+
+  /* ?category= views: canonical to the base page (below) AND noindex, so
+     Google stops reporting them as separate pages (GSC 24 Nov). */
+  const filtered = Boolean((await searchParams).category);
 
   const destination = await getDestinationBySlug(slug);
   if (!destination) return { title: "Destination not found" };
@@ -156,9 +163,9 @@ export async function generateMetadata({
  */
 async function getLocationSeoForSlug(slug: string) {
   try {
-    const loc = await getPublicLocationBySlug(slug);
+    const loc = await cachedPublicLocationBySlug(slug);
     if (!loc) return null;
-    return await getLocationSeo(loc.id, null);
+    return await cachedLocationSeo(loc.id, null);
   } catch {
     return null;
   }
@@ -172,16 +179,6 @@ export default async function DestinationPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const { slug } = await params;
-  const sp = await searchParams;
-  const activeCat = (Array.isArray(sp.category) ? sp.category[0] : sp.category) ?? "";
-
-  /* A chip is selected. Someone who taps "Hotels" has asked a narrower
-     question than the page was answering, and the material above the listings
-     — the attractions, the links to every other service — is now in the way of
-     the answer. It is all still one tap back on "All". */
-  const filtered = activeCat !== "";
-  const activeLabel =
-    QUICK_FILTERS.find((f) => f.slug === activeCat)?.label ?? "";
 
   /* ---- Keyword page ----
      A published row in `landing_pages` with this slug is rendered with the
@@ -195,12 +192,12 @@ export default async function DestinationPage({
     const [listings, landingCards, legacyAll, legacy, legacyLocation] = await Promise.all([
       cachedAllListings().catch(() => []),
       cachedLandingCards("destination").catch(() => []),
-      getDestinations().catch(() => []),
+      cachedDestinations().catch(() => []),
       getDestinationBySlug(slug).catch(() => null),
-      getPublicLocationBySlug(slug).catch(() => null),
+      cachedPublicLocationBySlug(slug).catch(() => null),
     ]);
     const services = legacyLocation
-      ? await getOpenServices(legacyLocation.id).catch(() => [])
+      ? await cachedOpenServices(legacyLocation.id).catch(() => [])
       : [];
     const place = landing.name.split(",")[0].trim();
     return (
@@ -221,6 +218,17 @@ export default async function DestinationPage({
     );
   }
 
+  const sp = await searchParams;
+  const activeCat = (Array.isArray(sp.category) ? sp.category[0] : sp.category) ?? "";
+
+  /* A chip is selected. Someone who taps "Hotels" has asked a narrower
+     question than the page was answering, and the material above the listings
+     — the attractions, the links to every other service — is now in the way of
+     the answer. It is all still one tap back on "All". */
+  const filtered = activeCat !== "";
+  const activeLabel =
+    QUICK_FILTERS.find((f) => f.slug === activeCat)?.label ?? "";
+
   const destination = await getDestinationBySlug(slug);
   if (!destination) notFound();
   const allListings = await cachedAllListings();
@@ -232,25 +240,32 @@ export default async function DestinationPage({
   /* Market data is optional. Every one of these returns empty rather than
      throwing when the tables do not exist, so this page renders exactly as
      it does today until the module is switched on. */
-  const location = await getPublicLocationBySlug(slug).catch(() => null);
-  const seo = location ? await getLocationSeo(location.id, null).catch(() => null) : null;
-  const nearby = location ? await getNearbyLocations(location.id).catch(() => []) : [];
+  const location = await cachedPublicLocationBySlug(slug).catch(() => null);
+  /* Asked for together, not one after another: each is a separate round
+     trip to the database, and in a row they were most of this page's
+     1.5 seconds (measured 21 Dec 2026). */
+  const [seo, nearby, areaServices, areaAnswers] = location
+    ? await Promise.all([
+        cachedLocationSeo(location.id, null).catch(() => null),
+        cachedNearbyLocations(location.id).catch(() => []),
+        cachedOpenServices(location.id).catch(() => []),
+        AEO_ENABLED
+          ? getAnswers({ locationId: location.id, limit: 20 }).catch(() => [])
+          : Promise.resolve([]),
+      ])
+    : [null, [], null, []];
   /* Links to "<service> in <place>" pages. With an area set up, the admin's
      open services; without one, the services that have real listings here —
      the same rule the service page uses to decide whether it exists, so
      none of these links can lead to a missing page. */
-  const openServices = location
-    ? await getOpenServices(location.id).catch(() => [])
-    : fallbackServices(allListings, servicePlaceTerm(destination, destination.name));
+  const openServices =
+    areaServices ?? fallbackServices(allListings, servicePlaceTerm(destination, destination.name));
 
   /* Published answers for this destination. Behind a flag while Phase 2 is
      rolled out one destination at a time — with it off, this page renders
      exactly as it did before. Returns [] on any failure, so an answer
      lookup can never take the page down. */
-  const answers =
-    AEO_ENABLED && location
-      ? await getAnswers({ locationId: location.id, limit: 20 }).catch(() => [])
-      : [];
+  const answers = areaAnswers;
 
   const featuredAnswers = answers.filter((a) => a.is_featured).slice(0, 3);
   const otherAnswers = answers.filter((a) => !a.is_featured);

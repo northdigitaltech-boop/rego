@@ -3,9 +3,15 @@
 Source: the Ahrefs Site Audit export `rego_20-dec-2026_all-issues`.
 Every issue file in it is listed below with its cause and its status.
 
-**Nothing here is confirmed on the live site yet.** The fixes are in the code;
-they take effect after the next deploy, and the audit tool will only show the
-change after it crawls again. Re-run the audit a few days after deploying.
+**Checked on the live site on 21 December, after the first deploy:** all 176
+sitemap addresses answer 200, none is noindex, each is its own canonical with
+a matching `og:url` and an `og:image`, each has exactly one H1 and no
+description is over 160 characters. The five "Listing not found" addresses
+return 404. Blog articles have no nofollow internal links. `/rentals` and the
+destination pages have no filter links left.
+
+The audit tool will only show the change after it crawls again. Re-run it a
+few days after deploying.
 
 ## Errors
 
@@ -21,7 +27,7 @@ change after it crawls again. Re-run the audit a few days after deploying.
 | Issue | Pages | Cause | Status |
 |---|---|---|---|
 | Noindex page | 400 | 280 were `/rentals` sort/driver/verified combinations; 49 were `?category=` filters on destinations; the rest are private or thin pages that are meant to be noindex | **Fixed for 329** — those controls are now buttons, so there is no address for a crawler to follow. The remainder is intentional (see below) |
-| Slow page | 105 | Two different causes. **37 pages** (blog posts, activities, events, co-working, expeditions, jobs, stories) were rendered from scratch on every request: 1.0–2.5 s to first byte. **68 destination pages** answered in 60 ms but took 1.5–1.8 s to finish, waiting for eleven listing queries each time | **Fixed in code, not yet measured.** Detail pages are now cached (ISR) — `revalidate` was set but had no effect without `generateStaticParams`. The listings feed is kept for five minutes and shared between requests, so destination pages no longer run the eleven queries per visit. List pages opened with a filter in the address (`/activities?…`, `/rentals?…`) are still built per request |
+| Slow page | 105 | Two different causes. **37 pages** (blog posts, activities, events, co-working, expeditions, jobs, stories) were rendered from scratch on every request: 1.0–2.5 s. **68 destination pages** made eight or more database round trips, one after another, on every request: 1.0–1.9 s | **Detail pages: fixed and measured** on the live site on 21 Dec — about 0.1 s, served from cache. **Destination pages: second fix made after that measurement** (they were still 1.0–1.9 s): their reads are now shared between requests for five minutes and asked for together, "service in place" pages are cached, and keyword pages no longer read the query string so they can be cached too. Not measured yet |
 | Slow server response for AI crawlers | 6 | Same blog posts | **Fixed** (same change) |
 | Open Graph URL not matching canonical | 14 | Pages that set only a canonical inherited the homepage's `og:url` | **Fixed** — events, connect, roadside (all), safarnama, co-working, map, activities, Rego AI and their detail pages now build complete Open Graph tags |
 | Open Graph tags incomplete | 13 | Category pages and `/flights` had no `og:image` | **Fixed** |

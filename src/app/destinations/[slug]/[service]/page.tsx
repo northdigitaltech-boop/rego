@@ -8,16 +8,15 @@ import { ChevronRight, MapPin } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { ListingsBrowser } from "@/components/listings/listings-browser";
-import { getDestinationBySlug } from "@/lib/destinations";
 import { cachedAllListings } from "@/lib/home-feed-cached";
 import { getCategory } from "@/lib/data";
+import { locationPath, safeLocationCanonical } from "@/lib/location-seo";
 import {
-  getLocationSeo,
-  getOpenServices,
-  getPublicLocationBySlug,
-  locationPath,
-  safeLocationCanonical,
-} from "@/lib/location-seo";
+  cachedLocationSeo,
+  cachedOpenServices,
+  cachedPublicLocationBySlug,
+} from "@/lib/location-seo-cached";
+import { cachedDestinationBySlug } from "@/lib/destinations-cached";
 import {
   decideServicePage,
   fallbackServices,
@@ -63,13 +62,23 @@ import { siteConfig, IS_INDEXABLE } from "@/lib/site";
 // page is designed to avoid.
 export const revalidate = 300;
 
+/* The comment above was half right: nothing is pre-built — but without this
+   function there is no cache either. `revalidate` on a dynamic route only
+   takes effect when generateStaticParams exists; without it every request
+   rendered the page from scratch (1.1 s to first byte, measured 21 Dec 2026).
+   An empty list means: build each page on its first visit, then serve it
+   from cache for the revalidate window. */
+export function generateStaticParams() {
+  return [];
+}
+
 type Params = Promise<{ slug: string; service: string }>;
 
 /** Everything both metadata and the page body need, fetched once per request. */
 const load = cache(async (slug: string, service: string) => {
   const [location, destination, allListings] = await Promise.all([
-    getPublicLocationBySlug(slug).catch(() => null),
-    getDestinationBySlug(slug).catch(() => null),
+    cachedPublicLocationBySlug(slug).catch(() => null),
+    cachedDestinationBySlug(slug).catch(() => null),
     cachedAllListings().catch(() => []),
   ]);
   if (!location && !destination) return null;
@@ -81,9 +90,16 @@ const load = cache(async (slug: string, service: string) => {
      • Area set up in Market & Area Management → the admin's open services.
      • Destination only (no public area yet) → the services that have real
        listings in this place. See fallbackServices(). */
-  const open = location
-    ? await getOpenServices(location.id).catch(() => [])
-    : fallbackServices(allListings, placeTerm);
+  /* The two area reads are started together; the SEO row is only used if
+     the service turns out to exist here, but waiting to ask for it would
+     add a second round trip to every request. */
+  const [areaServices, seo] = location
+    ? await Promise.all([
+        cachedOpenServices(location.id).catch(() => []),
+        cachedLocationSeo(location.id, service).catch(() => null),
+      ])
+    : [null, null];
+  const open = areaServices ?? fallbackServices(allListings, placeTerm);
   const svc = open.find((s) => s.slug === service);
   if (!svc) return null; // service not available here → the page does not exist
 
@@ -91,7 +107,6 @@ const load = cache(async (slug: string, service: string) => {
      related-services links at the foot of the page. */
   const siblings = open.filter((s) => s.slug !== service);
 
-  const seo = location ? await getLocationSeo(location.id, service).catch(() => null) : null;
 
   /* The listings THIS page shows: this service, in this place. The index
      decision used to count everything in the area, so twenty hotels made
