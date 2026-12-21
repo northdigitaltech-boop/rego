@@ -411,3 +411,27 @@ describe("article outline (the 'On this page' links)", () => {
     expect(outlineOf("# Title\n\n## Sub", 1).map((h) => h.text)).toEqual(["Title"]);
   });
 });
+
+describe("links written into article text", () => {
+  it("turns our own full addresses into paths", async () => {
+    const { internalPath } = await import("@/lib/markdown-outline");
+    expect(internalPath("https://rego.services/blog-news/hotels-in-skardu")).toBe("/blog-news/hotels-in-skardu");
+    expect(internalPath("https://www.rego.services/map?x=1#top")).toBe("/map?x=1#top");
+    expect(internalPath("https://rego.pk")).toBe("/");
+  });
+
+  it("points a moved page at its current address", async () => {
+    const { internalPath } = await import("@/lib/markdown-outline");
+    expect(internalPath("/destinations/hunza")).toBe("/destinations/hunza-valley");
+    expect(internalPath("https://rego.services/destinations/hunza/")).toBe("/destinations/hunza-valley");
+    expect(internalPath("/destinations/hunza?category=hotels")).toBe("/destinations/hunza-valley?category=hotels");
+    expect(internalPath("/destinations/hunza-valley")).toBe("/destinations/hunza-valley");
+  });
+
+  it("leaves other websites and look-alike domains alone", async () => {
+    const { internalPath } = await import("@/lib/markdown-outline");
+    for (const u of ["https://example.com/x", "https://rego.services.evil.com/x", "https://notrego.pk/", "mailto:a@b.c"]) {
+      expect(internalPath(u)).toBe(u);
+    }
+  });
+});

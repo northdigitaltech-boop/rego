@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { buildMetadata, fitDescription } from "@/lib/seo";
 import { Sparkles } from "lucide-react";
 
 import { Navbar } from "@/components/layout/navbar";
@@ -15,13 +16,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const sp = await searchParams;
   const asked = Object.keys(sp).length > 0;
-  return {
+  return buildMetadata({
     title: "Rego AI — Plan your Gilgit-Baltistan trip",
     description:
       "Tell Rego AI what you need — hotels, jeeps, tours, guides or a full day-by-day plan — and get recommendations across Gilgit-Baltistan.",
-    alternates: { canonical: "/rego-ai" },
-    robots: asked ? { index: false, follow: true } : undefined,
-  };
+    path: "/rego-ai",
+    noindex: asked,
+  });
 }
 
 export default function RegoAiPage() {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata, fitDescription } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -23,6 +24,16 @@ import {
    to appear. */
 export const revalidate = 600;
 
+/* ISR NEEDS THIS TO EXIST.
+   `revalidate` alone does nothing on a dynamic route: without
+   generateStaticParams, Next.js renders the page on every single request
+   (measured in the Dec 2026 audit: 1.0–2.5 s to first byte). Returning an
+   array — even an empty one — makes each page render once on its first
+   visit and then be served from cache until the revalidate window passes. */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -31,13 +42,13 @@ export async function generateMetadata({
   const { id } = await params;
   const provider = await getRoadsideProviderById(id);
   if (!provider) return { title: "Roadside provider" };
-  return {
+  return buildMetadata({
     title: provider.business_name,
     description: `${provider.business_name} — roadside assistance in ${
       provider.city || "Gilgit Baltistan"
     }. Send an emergency request, call or WhatsApp directly.`,
-    alternates: { canonical: `/roadside/provider/${id}` },
-  };
+    path: `/roadside/provider/${id}`,
+  });
 }
 
 export default async function RoadsideProviderPage({

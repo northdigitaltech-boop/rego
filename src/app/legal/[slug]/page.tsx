@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, fitDescription } from "@/lib/seo";
 import { getPolicyContent, getLegalPolicies, legalPolicies, LEGAL_EFFECTIVE } from "@/lib/legal";
 
 /* Edited by hand, a few times a year. A minute-long window bought
@@ -26,7 +26,13 @@ export async function generateMetadata({
   if (!policy) return { title: "Policy not found" };
   return buildMetadata({
     title: policy.title,
-    description: policy.summary,
+    /* The summaries are one short line each (62–81 characters). The second
+       sentence says what the document is and who it is for — true of every
+       policy — so the search snippet is not a stub. */
+    description: fitDescription(
+      policy.summary,
+      `Read Rego's full ${policy.title} for travellers and service providers in Gilgit-Baltistan.`
+    ),
     path: `/legal/${policy.slug}`,
   });
 }

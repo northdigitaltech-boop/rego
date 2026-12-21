@@ -14,7 +14,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildMetadata({
   title: "Legal & Policies",
   description:
-    "Rego's Terms, Privacy, Booking, Cancellation, Refund, Provider, Review, Safety and Cookie policies.",
+    "Rego's legal documents in one place: Terms, Privacy, Booking, Cancellation, Refund, Provider Agreement, Review, Safety and Cookie policies.",
   path: "/legal",
 });
 

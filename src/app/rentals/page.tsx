@@ -28,6 +28,7 @@ import {
   type RentalSort,
 } from "@/lib/rentals";
 import { cn } from "@/lib/utils";
+import { FilterChip } from "@/components/rentals/filter-chip";
 
 /* ============================================================
  * /rentals — one page for everything on Rego that can be hired.
@@ -99,7 +100,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   }
 
   return buildMetadata({
-    title: "Rentals in Gilgit-Baltistan | Cars, Jeeps, Cameras & Camping Gear | REGO",
+    title: "Rentals in Gilgit-Baltistan: Cars, Jeeps & Gear | REGO",
     description:
       "Rent cars, jeeps, bikes, cameras, camping equipment, houses and co-working spaces across Gilgit-Baltistan through REGO.",
     path: "/rentals",
@@ -265,9 +266,9 @@ export default async function RentalsPage({ searchParams }: { searchParams: Sear
         <section className="container-px pt-6">
           <div className="flex flex-wrap items-center gap-2">
             {SORTS.map((s) => (
-              <Chip key={s.id} href={href({ sort: s.id, page: undefined })} active={sort === s.id}>
+              <FilterChip key={s.id} href={href({ sort: s.id, page: undefined })} active={sort === s.id}>
                 {s.label}
-              </Chip>
+              </FilterChip>
             ))}
           </div>
 
@@ -275,22 +276,22 @@ export default async function RentalsPage({ searchParams }: { searchParams: Sear
             {/* Driver choice only means something for vehicles. */}
             {vehicleView && (
               <>
-                <Chip href={href({ driver: "without", page: undefined })} active={driver === "without"}>
+                <FilterChip href={href({ driver: "without", page: undefined })} active={driver === "without"}>
                   Self-drive
-                </Chip>
-                <Chip href={href({ driver: "with", page: undefined })} active={driver === "with"}>
+                </FilterChip>
+                <FilterChip href={href({ driver: "with", page: undefined })} active={driver === "with"}>
                   With driver
-                </Chip>
+                </FilterChip>
               </>
             )}
-            <Chip href={href({ verified: verifiedOnly ? "" : "1", page: undefined })} active={verifiedOnly}>
+            <FilterChip href={href({ verified: verifiedOnly ? "" : "1", page: undefined })} active={verifiedOnly}>
               <Star className="h-3.5 w-3.5" /> Verified provider
-            </Chip>
+            </FilterChip>
             {/* Rating filter only once something has been rated. */}
             {rentals.some((x) => Number((x as { reviews?: number }).reviews) > 0) && (
-              <Chip href={href({ rating: minRating === 4 ? "" : 4, page: undefined })} active={minRating === 4}>
+              <FilterChip href={href({ rating: minRating === 4 ? "" : 4, page: undefined })} active={minRating === 4}>
                 4★ and up
-              </Chip>
+              </FilterChip>
             )}
 
             {isFiltered && (
@@ -408,30 +409,6 @@ function CategoryTile({
           {count} listing{count === 1 ? "" : "s"}
         </span>
       )}
-    </Link>
-  );
-}
-
-function Chip({
-  href,
-  active,
-  children,
-}: {
-  href: string;
-  active: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all",
-        active
-          ? "bg-gradient-forest text-white shadow-soft"
-          : "border border-border bg-card text-forest hover:bg-muted"
-      )}
-    >
-      {children}
     </Link>
   );
 }

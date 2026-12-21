@@ -16,7 +16,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildMetadata({
   title: "About Rego — Digitally Connecting Gilgit-Baltistan",
   description:
-    "Rego is a complete digital tourism marketplace for Gilgit-Baltistan, founded and developed by Shabbir Hussain. Discover our mission, vision and the future Rego digital ecosystem.",
+    "Rego is a digital tourism marketplace for Gilgit-Baltistan, founded and developed by Shabbir Hussain. Read our mission, vision and what we are building.",
   path: "/about",
 });
 

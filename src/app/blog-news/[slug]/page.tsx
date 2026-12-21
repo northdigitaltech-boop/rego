@@ -20,6 +20,7 @@ import { buildMetadata } from "@/lib/seo";
 import {
   CATEGORY_LABEL,
   formatPostDate,
+  getAllPublishedPosts,
   getPostBySlug,
   getRelatedPosts,
   readingTime,
@@ -45,6 +46,18 @@ import { canonicalTargetSlug, resolveBlogCanonical } from "@/lib/blog-canonical"
  * ============================================================ */
 
 export const revalidate = 300;
+
+/* ISR NEEDS THIS TO EXIST.
+   `revalidate` alone does nothing on a dynamic route: without
+   generateStaticParams, Next.js renders the page on every single request
+   (measured in the Dec 2026 audit: 1.0–2.5 s to first byte). Returning an
+   array — even an empty one — makes each page render once and then be
+   served from cache until the revalidate window passes. Published articles
+   are built ahead of time; one published later is built on its first visit. */
+export async function generateStaticParams() {
+  const posts = await getAllPublishedPosts().catch(() => []);
+  return posts.filter((p) => p.slug).map((p) => ({ slug: p.slug }));
+}
 
 type Params = Promise<{ slug: string }>;
 
@@ -257,9 +270,16 @@ export default async function ArticlePage({ params }: { params: Params }) {
                   </p>
                 </aside>
               )}
+              {/* trusted: articles are written by REGO's own editors in the
+                  admin, so links between our pages are followed. Without it
+                  every internal link in every article carried rel="nofollow"
+                  (40 of them in the Dec 2026 audit) — telling search engines
+                  not to count our own links to our own pages. Traveller
+                  stories (Safarnama) are visitor-written and stay nofollow. */}
               <StoryMarkdown
                 text={post.content}
                 paragraphClassName="text-base leading-relaxed text-foreground"
+                trusted
               />
 
               {/* ---- Plan your trip ----

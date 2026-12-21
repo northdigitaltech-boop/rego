@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { absoluteUrl } from "@/lib/site";
-import { allCategories } from "@/lib/data";
+import { allCategories, roadsideCategories } from "@/lib/data";
 import { getPublishedJobs } from "@/lib/jobs";
 import { getAllPublishedPosts } from "@/lib/blog";
 import { getHotels } from "@/lib/hotels";
@@ -19,7 +19,7 @@ import { getApprovedCoworking } from "@/lib/coworking";
 import { getApprovedRoadsideProviders } from "@/lib/roadside";
 import { getApprovedStories } from "@/lib/safarnama";
 import { legalPolicies } from "@/lib/legal";
-import { getApprovedCompanies as getExpeditionCompanies, getApprovedPros as getExpeditionPros } from "@/lib/expeditions";
+import { getApprovedCompanies as getExpeditionCompanies, getApprovedPros as getExpeditionPros, getPublicTeamMembers } from "@/lib/expeditions";
 import { categoryHasOwnPage, categoryIsEmpty } from "@/lib/category-routing";
 import { cachedAllListings } from "@/lib/home-feed-cached";
 import { getDestinations } from "@/lib/destinations";
@@ -139,6 +139,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   add("/", { changeFrequency: "daily", priority: 1 });
   for (const p of ["/listings", "/destinations", "/safarnama", "/events", "/activities", "/roadside", "/coworking", "/connect", "/expeditions", "/rentals", "/about", "/how-it-works", "/contact", "/partner", "/careers", "/jobs", "/editorial-policy", "/blog-news"]) {
     add(p, { changeFrequency: "weekly", priority: 0.7 });
+  }
+  /* Indexable pages the Dec 2026 audit found missing from this file: the
+     flights search, the map, the road-status page and the five roadside
+     service pages. Each is a real page in the navigation. */
+  for (const p of ["/flights", "/map", "/roadside/updates"]) {
+    add(p, { changeFrequency: "weekly", priority: 0.7 });
+  }
+  for (const c of roadsideCategories) {
+    add(`/roadside/${c.slug}`, { changeFrequency: "weekly", priority: 0.6 });
   }
   /* No /rentals?type= URLs: they are filters of /rentals, canonical to it
      and noindex (GSC 24 Nov flagged all 8 as duplicates). */
@@ -343,6 +352,9 @@ async function addDatabaseUrls(urls: MetadataRoute.Sitemap, now: Date | undefine
     [stories as Row[], "safarnama", 0.7],
     [expeditionCos as Row[], "expeditions/company", 0.6],
     [expeditionPros as Row[], "expeditions/pro", 0.6],
+    /* Company staff with a public profile — indexable pages the Dec 2026
+       audit found linked from the guides list but missing here. */
+    [(await safe(getPublicTeamMembers)) as unknown as Row[], "expeditions/staff", 0.5],
   ];
   for (const [group, prefix, priority] of dedicated) {
     for (const r of group) {

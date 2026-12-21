@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   Wifi,
@@ -27,12 +28,15 @@ import { Rating } from "@/components/ui/rating";
    to appear. */
 export const revalidate = 600;
 
-export const metadata: Metadata = {
+/* buildMetadata, not a bare object: a page that sets only a canonical
+   inherits the root layout"s Open Graph block, whose og:url is the homepage
+   — so sharing this page showed the homepage"s address (site audit, Dec 2026). */
+export const metadata: Metadata = buildMetadata({
   title: "Co-working Spaces",
   description:
-    "Work remotely from Gilgit-Baltistan. Find co-working spaces, hot desks, private offices and day passes with fast WiFi — ideal for freelancers and remote workers.",
-  alternates: { canonical: "/coworking" },
-};
+    "Work remotely from Gilgit-Baltistan. Find co-working spaces, hot desks, private offices and day passes with fast WiFi for freelancers and remote teams.",
+  path: "/coworking",
+});
 
 export default async function CoworkingPage() {
   const spaces = await getApprovedCoworking();

@@ -61,3 +61,41 @@ export function outlineOf(text: string, headingOffset = 1): { id: string; text: 
   }
   return out;
 }
+
+/* ------------------------------------------------------------------ */
+/* Links written into article text                                     */
+/* ------------------------------------------------------------------ */
+
+/** REGO's own addresses, with or without www, on either domain. */
+const OWN_ORIGIN = /^https?:\/\/(?:www\.)?rego\.(?:services|pk)(?=[/?#]|$)/i;
+
+/**
+ * Pages that have moved. A link typed into an article months ago still
+ * says the old address; the visitor is redirected, but every such link is
+ * reported as "links to a redirect" and passes less weight than a direct
+ * one. Keep in step with `redirects()` in next.config.mjs.
+ */
+const MOVED: Record<string, string> = {
+  "/destinations/hunza": "/destinations/hunza-valley",
+};
+
+/**
+ * A link as it should be written into the page.
+ *
+ * A full address on our own domain becomes a path ("/destinations/skardu"),
+ * so article links keep working when the domain changes and do not open in
+ * a new tab like a link to another website. A moved page gets its current
+ * address. Anything else comes back unchanged.
+ */
+export function internalPath(url: string): string {
+  let out = url;
+  const own = OWN_ORIGIN.exec(out);
+  if (own) out = out.slice(own[0].length) || "/";
+  if (out.startsWith("/")) {
+    const m = /^([^?#]*)(.*)$/.exec(out);
+    const path = (m?.[1] ?? out).replace(/\/+$/, "") || "/";
+    const moved = MOVED[path];
+    if (moved) out = moved + (m?.[2] ?? "");
+  }
+  return out;
+}

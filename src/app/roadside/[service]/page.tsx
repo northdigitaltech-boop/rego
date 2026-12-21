@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata, fitDescription } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -37,11 +38,11 @@ export async function generateMetadata({
   const { service } = await params;
   if (!isRoadsideService(service)) return { title: "Roadside Assistance" };
   const name = serviceName(service);
-  return {
+  return buildMetadata({
     title: name,
-    description: `Verified ${name} providers across Gilgit Baltistan. Send an emergency request or call directly.`,
-    alternates: { canonical: `/roadside/${service}` },
-  };
+    description: `${name} providers across Gilgit-Baltistan, listed on Rego. Send an emergency request from your location or call a provider directly.`,
+    path: `/roadside/${service}`,
+  });
 }
 
 export default async function RoadsideServicePage({

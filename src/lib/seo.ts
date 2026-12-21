@@ -56,6 +56,52 @@ export function brandedTitle(title: string): string | { absolute: string } {
   return BRAND_RE.test(t) ? { absolute: t } : t;
 }
 
+/** Search results show roughly this many characters of a description. */
+export const DESCRIPTION_MAX = 160;
+/** Below this a description reads as a stub and is often replaced by Google. */
+export const DESCRIPTION_MIN = 110;
+
+/**
+ * A meta description of a sensible length.
+ *
+ * Too long → cut at the last whole word that fits, with an ellipsis. Cutting
+ * mid-word is what a search engine does anyway; doing it here keeps the
+ * sentence readable and stops an audit flagging every long one.
+ *
+ * Too short and a `tail` was given → the tail is added. The tail is context
+ * the page really has ("See details and book on Rego."), never filler; with
+ * no tail a short description is left exactly as written.
+ */
+export function fitDescription(text: string | null | undefined, tail?: string): string {
+  let d = (text ?? "").replace(/\s+/g, " ").trim();
+  if (tail && d.length < DESCRIPTION_MIN) {
+    const t = tail.trim();
+    if (t && !d.toLowerCase().includes(t.toLowerCase())) {
+      d = d ? `${d.replace(/[.!?…\s]+$/, "")}. ${t}` : t;
+    }
+  }
+  if (d.length <= DESCRIPTION_MAX) return d;
+  const cut = d.slice(0, DESCRIPTION_MAX - 1);
+  const at = cut.lastIndexOf(" ");
+  return `${cut.slice(0, at > 80 ? at : cut.length).replace(/[,;:—–\-\s]+$/, "")}…`;
+}
+
+/** Titles longer than this are cut off in search results. */
+export const TITLE_MAX = 60;
+
+/**
+ * A page title that fits, given the suffix that will be added to it.
+ * Cut at a word boundary with an ellipsis; a title that fits is untouched.
+ */
+export function fitTitle(title: string, suffixLength = 0): string {
+  const t = title.replace(/\s+/g, " ").trim();
+  const room = TITLE_MAX - suffixLength;
+  if (t.length <= room) return t;
+  const cut = t.slice(0, room - 1);
+  const at = cut.lastIndexOf(" ");
+  return `${cut.slice(0, at > 20 ? at : cut.length).replace(/[,;:|—–\-\s]+$/, "")}…`;
+}
+
 /**
  * One place that assembles a complete, consistent Metadata object: canonical,
  * Open Graph, Twitter card and robots — with environment-aware indexing so
@@ -65,7 +111,7 @@ export function buildMetadata(input: BuildMetadataInput = {}): Metadata {
   const {
     title,
     absoluteTitle,
-    description = siteConfig.description,
+    description: rawDescription = siteConfig.description,
     path = "/",
     image,
     imageAlt,
@@ -76,6 +122,10 @@ export function buildMetadata(input: BuildMetadataInput = {}): Metadata {
     publishedTime,
     modifiedTime,
   } = input;
+
+  /* Whatever a page or an admin wrote, the tag that goes out is at most 160
+     characters, cut at a word. */
+  const description = fitDescription(rawDescription);
 
   const canonical = absoluteUrl(path);
   const ogImage = absoluteUrl(image || siteConfig.ogImage);

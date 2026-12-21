@@ -23,7 +23,7 @@ export const revalidate = 300;
 export const metadata: Metadata = buildMetadata({
   title: "Gilgit-Baltistan Road Status & Alerts",
   description:
-    "Verified road conditions for Gilgit-Baltistan — Karakoram Highway, Gilgit–Skardu, Babusar Top, Chilas, Hunza, Astore, Deosai and Khunjerab Pass. Status, blockages, safety messages and alternative routes, with the source and time of every report.",
+    "Road conditions for Gilgit-Baltistan: Karakoram Highway, Gilgit–Skardu, Babusar Top, Deosai and Khunjerab. Status and blockages, with source and time.",
   path: "/roadside/updates",
 });
 

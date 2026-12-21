@@ -37,6 +37,16 @@ import { photo } from "@/lib/utils";
    to appear. */
 export const revalidate = 600;
 
+/* ISR NEEDS THIS TO EXIST.
+   `revalidate` alone does nothing on a dynamic route: without
+   generateStaticParams, Next.js renders the page on every single request
+   (measured in the Dec 2026 audit: 1.0–2.5 s to first byte). Returning an
+   array — even an empty one — makes each page render once on its first
+   visit and then be served from cache until the revalidate window passes. */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {

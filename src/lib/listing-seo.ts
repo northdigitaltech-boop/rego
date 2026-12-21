@@ -161,7 +161,10 @@ export function listingTitle(i: ListingSeoInput): string {
     name,
   ].filter(Boolean);
 
-  return candidates.find((c) => c.length <= TITLE_BUDGET) ?? name;
+  /* A name too long even by itself ("… located at Attabad Lake in Hunza,
+     Pakistan, and the", 72 characters) is cut at a word rather than sent
+     out whole and truncated mid-word by the search engine. */
+  return candidates.find((c) => c.length <= TITLE_BUDGET) ?? clip(name, TITLE_BUDGET);
 }
 
 /* ------------------------------------------------------------------ */
@@ -177,10 +180,18 @@ export function listingDescription(i: ListingSeoInput): string {
   if (text.length >= 70) return clip(text, SNIPPET_BUDGET);
 
   const name = clean(i.name);
-  const place = tidyName(clean(i.location));
+  /* tidyName calms a place typed in capitals; a place typed with none at
+     all ("skardu") is given them, since this is a sentence people read. */
+  const tidied = tidyName(clean(i.location));
+  const place = /[A-Z]/.test(tidied)
+    ? tidied
+    : tidied.replace(/(^|[\s-])([a-z])/g, (_m, pre: string, c: string) => pre + c.toUpperCase());
   const provider = clean(i.provider);
 
-  let lead =`${clean(i.kind) || "Listing"}${place ? ` in ${place}` : ""}, Gilgit-Baltistan`;
+  /* Starts with the listing's own name: "Photographer in Skardu,
+     Gilgit-Baltistan." was the whole snippet for every photographer in
+     Skardu — 71 characters and identical across listings. */
+  let lead = `${name ? `${name} — ` : ""}${clean(i.kind) || "Listing"}${place ? ` in ${place}` : ""}, Gilgit-Baltistan`;
   if (provider && provider.toLowerCase() !== name.toLowerCase()) {
     lead += ` — by ${provider}`;
   }
@@ -189,7 +200,7 @@ export function listingDescription(i: ListingSeoInput): string {
   const facts = realFacts(i.facts).slice(0, 3);
   if (facts.length) parts.push(`${facts.join(" · ")}.`);
   if (text) parts.push(text);
-  parts.push("See details and book on Rego.");
+  parts.push("See photos, details and contact, and send a booking request on Rego.");
 
   return clip(parts.join(" "), SNIPPET_BUDGET);
 }

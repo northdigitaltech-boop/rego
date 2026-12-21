@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { headingTagLevel, makeAnchorer } from "@/lib/markdown-outline";
+import { headingTagLevel, internalPath, makeAnchorer } from "@/lib/markdown-outline";
 
 /* ============================================================
  * Markdown renderer for traveller-written stories.
@@ -16,9 +16,9 @@ import { headingTagLevel, makeAnchorer } from "@/lib/markdown-outline";
 
 /** Only allow links/images we're happy to render. Blocks javascript: etc. */
 function safeUrl(raw: string): string | null {
-  const url = raw.trim();
+  const url = internalPath(raw.trim());
   if (/^https?:\/\//i.test(url)) return url;
-  if (/^\/(?!\/)/.test(url)) return url; // internal, e.g. /destinations/hunza
+  if (/^\/(?!\/)/.test(url)) return url; // internal, e.g. /destinations/skardu
   if (/^mailto:/i.test(url)) return url;
   return null;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   Plane,
@@ -15,19 +16,15 @@ import { FlightSearch } from "@/components/flights/flight-search";
 import { FlightSearchWidget } from "@/components/flights/flight-search-widget";
 import { flightFlags } from "@/lib/flights/registry";
 
-export const metadata: Metadata = {
+/* buildMetadata, not a bare object: a page that sets only a canonical
+   inherits the root layout"s Open Graph block, whose og:url is the homepage
+   — so sharing this page showed the homepage"s address (site audit, Dec 2026). */
+export const metadata: Metadata = buildMetadata({
   title: "Flights to Gilgit Baltistan",
   description:
     "Search and compare flights to Gilgit and Skardu on PIA, Airblue and Air Sial. Find the best fares to Gilgit Baltistan and book in a few taps with Rego.",
-  alternates: { canonical: "/flights" },
-  openGraph: {
-    title: "Flights to Gilgit Baltistan — Rego",
-    description:
-      "Compare PIA, Airblue and Air Sial fares to Gilgit (GIL) and Skardu (KDU).",
-    url: "/flights",
-    type: "website",
-  },
-};
+  path: "/flights",
+});
 
 const AIRLINES = [
   {

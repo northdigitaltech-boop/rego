@@ -22,7 +22,7 @@ export const revalidate = 600;
 export const metadata: Metadata = buildMetadata({
   title: "Tourism Jobs in Gilgit-Baltistan",
   description:
-    "Find tourism and hospitality jobs across Gilgit-Baltistan — hotel, restaurant, tour guide, driver, photographer and adventure roles from verified Rego businesses in Skardu, Gilgit, Hunza and beyond.",
+    "Tourism and hospitality jobs across Gilgit-Baltistan: hotel, restaurant, tour guide, driver and photographer roles in Skardu, Gilgit, Hunza and beyond.",
   path: "/jobs",
 });
 

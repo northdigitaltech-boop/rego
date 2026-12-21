@@ -30,7 +30,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = buildMetadata({
   title: "Contact Us",
   description:
-    "Get in touch with the Rego team for help planning your trip to Gilgit Baltistan.",
+    "Contact the Rego team by phone, WhatsApp or email for help planning a trip to Gilgit-Baltistan, a question about a booking, or listing your business.",
   path: "/contact",
 });
 

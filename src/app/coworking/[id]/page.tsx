@@ -1,5 +1,6 @@
 import { visibleRankingBadge } from "@/lib/ranking-badge";
 import type { Metadata } from "next";
+import { buildMetadata, fitDescription } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -38,6 +39,16 @@ import { Rating } from "@/components/ui/rating";
    to appear. */
 export const revalidate = 600;
 
+/* ISR NEEDS THIS TO EXIST.
+   `revalidate` alone does nothing on a dynamic route: without
+   generateStaticParams, Next.js renders the page on every single request
+   (measured in the Dec 2026 audit: 1.0–2.5 s to first byte). Returning an
+   array — even an empty one — makes each page render once on its first
+   visit and then be served from cache until the revalidate window passes. */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -46,11 +57,15 @@ export async function generateMetadata({
   const { id } = await params;
   const s = await getCoworkingById(id);
   if (!s) return { title: "Co-working space" };
-  return {
+  const where = s.city || "Gilgit-Baltistan";
+  return buildMetadata({
     title: s.name,
-    description: (s.description ?? `${s.name} — co-working space in ${s.city || "Gilgit-Baltistan"}`).slice(0, 160),
-    alternates: { canonical: `/coworking/${id}` },
-  };
+    description: fitDescription(
+      s.description?.trim() || `${s.name} — co-working space in ${where}`,
+      `A co-working space in ${where}, Gilgit-Baltistan. See desks, prices and contact details on Rego.`
+    ),
+    path: `/coworking/${id}`,
+  });
 }
 
 function waLink(num?: string | null) {

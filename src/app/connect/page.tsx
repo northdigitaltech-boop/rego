@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Compass, UserPlus, ShieldCheck, Users, Sparkles } from "lucide-react";
 
@@ -19,12 +20,15 @@ import { cn } from "@/lib/utils";
    to appear. */
 export const revalidate = 600;
 
-export const metadata: Metadata = {
+/* buildMetadata, not a bare object: a page that sets only a canonical
+   inherits the root layout"s Open Graph block, whose og:url is the homepage
+   — so sharing this page showed the homepage"s address (site audit, Dec 2026). */
+export const metadata: Metadata = buildMetadata({
   title: "Connect Solo Traveler",
   description:
     "Find verified travel companions for Gilgit-Baltistan. Share your trip, split transport and accommodation costs, and explore safely together.",
-  alternates: { canonical: "/connect" },
-};
+  path: "/connect",
+});
 
 export default async function ConnectPage({
   searchParams,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight, LifeBuoy, TriangleAlert } from "lucide-react";
 
@@ -19,12 +20,15 @@ import { getServiceCounts } from "@/lib/roadside";
    to appear. */
 export const revalidate = 600;
 
-export const metadata: Metadata = {
+/* buildMetadata, not a bare object: a page that sets only a canonical
+   inherits the root layout"s Open Graph block, whose og:url is the homepage
+   — so sharing this page showed the homepage"s address (site audit, Dec 2026). */
+export const metadata: Metadata = buildMetadata({
   title: "Roadside Assistance",
   description:
-    "Emergency roadside assistance across Gilgit Baltistan — bike & car puncture repair, battery jump-starts, fuel delivery and vehicle recovery from verified local providers.",
-  alternates: { canonical: "/roadside" },
-};
+    "Roadside assistance across Gilgit-Baltistan: bike and car puncture repair, battery jump-starts, fuel delivery and vehicle recovery from local providers.",
+  path: "/roadside",
+});
 
 export default async function RoadsidePage() {
   const counts = await getServiceCounts();

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = buildMetadata({
   title: "How It Works",
   description:
-    "Planning your trip to Gilgit Baltistan with Rego is simple: search, compare, book and travel.",
+    "How Rego works: search hotels, tours, guides and transport across Gilgit-Baltistan, compare local providers, send a booking request and travel.",
   path: "/how-it-works",
 });
 

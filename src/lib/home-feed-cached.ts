@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 
 import { feedAllListings } from "@/lib/home-feed";
 import type { Listing } from "@/lib/data";
@@ -37,6 +38,45 @@ import type { Listing } from "@/lib/data";
  * and a page that calls it once behaves exactly as before.
  * ============================================================ */
 
-export const cachedAllListings = cache(
-  async (): Promise<Listing[]> => feedAllListings()
+/* ---------------------------------------------------------------------------
+ * AND ACROSS REQUESTS, FOR FIVE MINUTES (added after the Dec 2026 audit)
+ *
+ * The audit measured the destination pages at ~60 ms to first byte and
+ * 1.5–1.8 s to finish: the page shell arrives at once and then waits for
+ * these eleven queries, on every request, for every visitor and crawler.
+ * Those pages cannot be static (they read ?category=), so the feed itself
+ * is what has to be kept.
+ *
+ * unstable_cache keeps the result in Next's data cache and shares it between
+ * requests. A listing approved in the admin can therefore take up to five
+ * minutes to appear on these pages — the static pages already wait ten.
+ *
+ * Two guards:
+ *   • An EMPTY feed is never stored. The getters return [] when the database
+ *     is unreachable, and caching that would show "no listings" everywhere —
+ *     and mark empty categories noindex — for five minutes after a blip that
+ *     lasted a second.
+ *   • If the data cache is unavailable for any reason, the feed is read
+ *     directly, exactly as before.
+ * ------------------------------------------------------------------------ */
+const FEED_TTL_SECONDS = 300;
+
+class EmptyFeed extends Error {}
+
+const sharedFeed = unstable_cache(
+  async (): Promise<Listing[]> => {
+    const all = await feedAllListings();
+    if (all.length === 0) throw new EmptyFeed();
+    return all;
+  },
+  ["all-listings-v1"],
+  { revalidate: FEED_TTL_SECONDS, tags: ["listings"] }
 );
+
+export const cachedAllListings = cache(async (): Promise<Listing[]> => {
+  try {
+    return await sharedFeed();
+  } catch {
+    return feedAllListings();
+  }
+});

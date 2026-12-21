@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata, fitDescription } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -29,6 +30,16 @@ import { photo, formatPrice } from "@/lib/utils";
    to appear. */
 export const revalidate = 600;
 
+/* ISR NEEDS THIS TO EXIST.
+   `revalidate` alone does nothing on a dynamic route: without
+   generateStaticParams, Next.js renders the page on every single request
+   (measured in the Dec 2026 audit: 1.0–2.5 s to first byte). Returning an
+   array — even an empty one — makes each page render once on its first
+   visit and then be served from cache until the revalidate window passes. */
+export function generateStaticParams() {
+  return [];
+}
+
 function fmtDate(d: string | null): string {
   if (!d) return "";
   const dt = new Date(d + "T00:00:00");
@@ -49,11 +60,15 @@ export async function generateMetadata({
   const { id } = await params;
   const e = await getEventById(id);
   if (!e) return { title: "Event" };
-  return {
+  const where = e.city || "Gilgit-Baltistan";
+  return buildMetadata({
     title: e.title,
-    description: (e.description ?? `${e.title} in ${e.city || "Gilgit-Baltistan"}`).slice(0, 160),
-    alternates: { canonical: `/events/${id}` },
-  };
+    description: fitDescription(
+      e.description?.trim() || `${e.title} in ${where}`,
+      `An event in ${where}, Gilgit-Baltistan. See the date, venue and details on Rego.`
+    ),
+    path: `/events/${id}`,
+  });
 }
 
 export default async function EventDetailPage({

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata, fitDescription } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -46,6 +47,16 @@ import { photo } from "@/lib/utils";
    to appear. */
 export const revalidate = 600;
 
+/* ISR NEEDS THIS TO EXIST.
+   `revalidate` alone does nothing on a dynamic route: without
+   generateStaticParams, Next.js renders the page on every single request
+   (measured in the Dec 2026 audit: 1.0–2.5 s to first byte). Returning an
+   array — even an empty one — makes each page render once on its first
+   visit and then be served from cache until the revalidate window passes. */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -54,11 +65,15 @@ export async function generateMetadata({
   const { id } = await params;
   const s = await getStoryById(id);
   if (!s) return { title: "Safarnama story" };
-  return {
+  return buildMetadata({
     title: `${s.title} — Safarnama`,
-    description: (s.preview || s.story || s.title).slice(0, 160),
-    alternates: { canonical: `/safarnama/${id}` },
-  };
+    description: fitDescription(
+      s.preview || s.story || s.title,
+      "A traveller's story from Gilgit-Baltistan, shared on Rego's Safarnama."
+    ),
+    path: `/safarnama/${id}`,
+    type: "article",
+  });
 }
 
 function fmtDate(d: string | null): string {

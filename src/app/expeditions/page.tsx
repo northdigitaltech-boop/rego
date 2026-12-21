@@ -22,7 +22,7 @@ export const revalidate = 600;
 export const metadata: Metadata = buildMetadata({
   title: "Mountaineering & Expedition Services in Gilgit-Baltistan",
   description:
-    "Find verified expedition companies, certified mountain guides, high-altitude porters, cooks, camp staff and rescue support for K2, Nanga Parbat, Baltoro and other Gilgit-Baltistan expeditions on Rego.",
+    "Find expedition companies, mountain guides, high-altitude porters, cooks and camp staff for K2, Nanga Parbat, Baltoro and other Gilgit-Baltistan expeditions.",
   path: "/expeditions",
 });
 

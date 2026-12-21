@@ -37,6 +37,7 @@ import { photo, cn } from "@/lib/utils";
 import { destinationDescription, destinationTitle, tidyName } from "@/lib/seo-copy";
 import { fallbackServices, servicePlaceTerm } from "@/lib/location-service-page";
 import { LandingPageView } from "@/components/landing/landing-page-view";
+import { NavButton } from "@/components/ui/nav-button";
 import { cachedLandingCards, cachedLandingPage } from "@/lib/landing-pages-cached";
 import {
   landingMetadata,
@@ -333,11 +334,15 @@ export default async function DestinationPage({
                 const href = f.slug
                   ? `/destinations/${slug}?category=${f.slug}`
                   : `/destinations/${slug}`;
+                /* Buttons, not links: "?category=" is this same page with
+                   a filter on, noindex and canonical to it. As links the
+                   seven chips on each destination were 49 extra addresses
+                   for a crawler to fetch and discard (Dec 2026 audit). */
                 return (
-                  <Link
+                  <NavButton
                     key={f.label}
                     href={href}
-                    scroll={false}
+                    active={active}
                     className={cn(
                       "rounded-full border px-4 py-1.5 text-sm font-semibold backdrop-blur transition-colors",
                       active
@@ -346,7 +351,7 @@ export default async function DestinationPage({
                     )}
                   >
                     {f.label}
-                  </Link>
+                  </NavButton>
                 );
               })}
             </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { PenLine, BookOpenText, TrendingUp, ChevronRight } from "lucide-react";
 
@@ -19,12 +20,15 @@ import { getApprovedStories, type StoryRow } from "@/lib/safarnama";
    to appear. */
 export const revalidate = 600;
 
-export const metadata: Metadata = {
+/* buildMetadata, not a bare object: a page that sets only a canonical
+   inherits the root layout"s Open Graph block, whose og:url is the homepage
+   — so sharing this page showed the homepage"s address (site audit, Dec 2026). */
+export const metadata: Metadata = buildMetadata({
   title: "Safarnama — Traveler Stories",
   description:
-    "Real travel stories from Gilgit-Baltistan. Read honest experiences, road trips, budgets, tips and hidden gems shared by fellow travellers — and share your own Safarnama.",
-  alternates: { canonical: "/safarnama" },
-};
+    "Real travel stories from Gilgit-Baltistan: honest experiences, road trips, budgets, tips and hidden places shared by travellers. Share your own Safarnama.",
+  path: "/safarnama",
+});
 
 export default async function SafarnamaPage() {
   const stories = await getApprovedStories();

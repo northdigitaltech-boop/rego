@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Mountain, MapPin, Star, BadgeCheck, Clock, Users, Building2 } from "lucide-react";
 
@@ -27,12 +28,15 @@ import { Rating } from "@/components/ui/rating";
    to appear. */
 export const revalidate = 600;
 
-export const metadata: Metadata = {
+/* buildMetadata, not a bare object: a page that sets only a canonical
+   inherits the root layout"s Open Graph block, whose og:url is the homepage
+   — so sharing this page showed the homepage"s address (site audit, Dec 2026). */
+export const metadata: Metadata = buildMetadata({
   title: "Activities & Adventures",
   description:
-    "Book activities across Gilgit-Baltistan — camping, trekking, hiking, jeep safari, horse riding, fishing, boating and cultural tours from trusted local operators.",
-  alternates: { canonical: "/activities" },
-};
+    "Book activities across Gilgit-Baltistan: camping, trekking, hiking, jeep safaris, horse riding, fishing, boating and cultural tours from local operators.",
+  path: "/activities",
+});
 
 export default async function ActivitiesPage({
   searchParams,

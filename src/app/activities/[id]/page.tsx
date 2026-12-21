@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata, fitDescription } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -38,15 +39,32 @@ import { Rating } from "@/components/ui/rating";
    to appear. */
 export const revalidate = 600;
 
+/* ISR NEEDS THIS TO EXIST.
+   `revalidate` alone does nothing on a dynamic route: without
+   generateStaticParams, Next.js renders the page on every single request
+   (measured in the Dec 2026 audit: 1.0–2.5 s to first byte). Returning an
+   array — even an empty one — makes each page render once on its first
+   visit and then be served from cache until the revalidate window passes. */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const a = await getActivityById(id);
   if (!a) return { title: "Activity" };
-  return {
+  const where = a.location || "Gilgit-Baltistan";
+  return buildMetadata({
     title: a.title,
-    description: (a.description ?? `${a.title} in ${a.location || "Gilgit-Baltistan"}`).slice(0, 160),
-    alternates: { canonical: `/activities/${id}` },
-  };
+    /* A provider's own description when there is one. A missing or very
+       short one ("X in Skardu", 32 characters) is completed with what the
+       page offers, so the search snippet is a sentence rather than a label. */
+    description: fitDescription(
+      a.description?.trim() || `${a.title} in ${where}`,
+      `An activity in ${where}, Gilgit-Baltistan, offered by a local operator. See details and send a booking request on Rego.`
+    ),
+    path: `/activities/${id}`,
+  });
 }
 
 function waLink(n?: string | null) {

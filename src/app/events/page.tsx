@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CalendarDays, MapPin, Ticket, Sparkles } from "lucide-react";
 
@@ -25,12 +26,15 @@ import { photo, formatPrice, cn } from "@/lib/utils";
    to appear. */
 export const revalidate = 600;
 
-export const metadata: Metadata = {
+/* buildMetadata, not a bare object: a page that sets only a canonical
+   inherits the root layout's Open Graph block, whose og:url is the homepage
+   — so sharing this page showed the homepage's address (site audit, Dec 2026). */
+export const metadata: Metadata = buildMetadata({
   title: "Events & Expo",
   description:
     "Festivals, tourism events, local expos and cultural nights across Gilgit-Baltistan. Discover what's on and plan your trip around it.",
-  alternates: { canonical: "/events" },
-};
+  path: "/events",
+});
 
 function fmtDate(d: string | null): string {
   if (!d) return "";
