@@ -81,7 +81,7 @@ export default async function SafarnamaPage() {
             the stories and the search box — the curated strips are a way to
             browse further once they are here, not the thing they came for. */}
         <section className="container-px py-10 sm:py-12">
-          <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+          <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">
             All stories
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -148,7 +148,7 @@ function Section({
     <section className="container-px py-10 sm:py-12">
       <div className="mb-6 flex items-end justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+          <h2 className="flex items-center gap-2 font-display text-xl font-bold text-forest sm:text-2xl">
             {icon && <TrendingUp className="h-5 w-5 text-gold" />} {title}
           </h2>
           {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}

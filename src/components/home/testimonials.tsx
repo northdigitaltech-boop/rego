@@ -29,11 +29,11 @@ export function Testimonials() {
   if (!reviews || reviews.length === 0) return null;
 
   return (
-    <section className="bg-background py-12 sm:py-16">
+    <section className="bg-background py-10 sm:py-12">
       <div className="container-px">
         <div className="mb-6 flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="font-display text-lg font-bold uppercase leading-tight text-forest sm:text-2xl lg:text-3xl">
-            What Travelers Say
+          <h2 className="font-display text-xl font-semibold leading-tight text-forest-800 sm:text-2xl lg:text-[1.75rem]">
+            What travellers say
           </h2>
           <Link
             href="/listings"
@@ -50,7 +50,7 @@ export function Testimonials() {
             return (
               <figure
                 key={r.id}
-                className="flex flex-col rounded-3xl border border-border/70 bg-card p-6 shadow-premium transition-shadow hover:shadow-premium-lg"
+                className="flex flex-col rounded-2xl border border-border/80 bg-card p-6"
               >
                 <div className="flex items-center gap-1">
                   {Array.from({ length: stars }).map((_, j) => (
@@ -71,7 +71,7 @@ export function Testimonials() {
                       className="h-10 w-10 rounded-full object-cover"
                     />
                   ) : (
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-forest font-display text-sm font-bold text-gold">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-forest-50 font-display text-sm font-semibold text-forest-700">
                       {name.charAt(0).toUpperCase()}
                     </span>
                   )}

@@ -12,8 +12,8 @@ import dynamic from "next/dynamic";
  * hydrated on arrival regardless.
  *
  * WHAT IS IN HERE AND WHAT IS NOT
- *   Only sections that carry no SEO weight — platform statistics
- *   and a newsletter form. ssr:false keeps them out of the HTML
+ *   Only sections that carry no SEO weight — platform
+ *   statistics. ssr:false keeps them out of the HTML
  *   entirely, which is exactly wrong for the listing sections
  *   above (hotels, tours, guides) where the whole point is that
  *   Google reads them. Those stay server-rendered.
@@ -27,10 +27,10 @@ const PlatformStats = dynamic(
   { ssr: false }
 );
 
-const NewsletterSection = dynamic(
-  () => import("@/components/home/newsletter-section").then((m) => m.NewsletterSection),
-  { ssr: false }
-);
+/* The newsletter form is not shown. Nothing was ever connected to it: it told
+   people "You're on the list" and threw the address away. The component is
+   still in newsletter-section.tsx — render it here again with an `onSubscribe`
+   that saves the address, once there is somewhere to save it. */
 
 export function DeferredTail() {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -56,11 +56,10 @@ export function DeferredTail() {
      and then back down as these load — a layout shift Lighthouse charges for
      and a reader notices. */
   return (
-    <div ref={ref} style={show ? undefined : { minHeight: 600 }}>
+    <div ref={ref} style={show ? undefined : { minHeight: 180 }}>
       {show && (
         <>
           <PlatformStats />
-          <NewsletterSection />
         </>
       )}
     </div>

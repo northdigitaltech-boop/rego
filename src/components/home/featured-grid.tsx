@@ -8,9 +8,6 @@
    Reveal, ServiceCard, HotelCarousel — are still client components and still
    hydrate. The wrapper around them no longer needs to. */
 
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-
 import { HotelCarousel } from "@/components/home/hotel-carousel";
 import { ServiceCard } from "@/components/home/service-cards";
 /* From the neutral module, not service-cards — that one is "use client", and
@@ -19,7 +16,7 @@ import {
   gridForVariant,
   type ServiceCardVariant,
 } from "@/components/home/service-card-variants";
-import { Reveal } from "@/components/ui/reveal";
+import { SectionHead } from "@/components/home/section-head";
 import { type Listing } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +26,7 @@ export function FeaturedGrid({
   subtitle,
   items,
   viewAllHref,
-  viewAllLabel,
+  viewAllNoun,
   hidePrice = false,
   carousel = false,
   alt = false,
@@ -39,7 +36,8 @@ export function FeaturedGrid({
   subtitle?: string;
   items: Listing[];
   viewAllHref: string;
-  viewAllLabel: string;
+  /** What "View all" shows: "hotels", "guides". */
+  viewAllNoun: string;
   hidePrice?: boolean;
   /** Opt-in horizontal carousel (used for the Featured Hotels section). */
   carousel?: boolean;
@@ -53,27 +51,15 @@ export function FeaturedGrid({
   const shown = carousel ? items.slice(0, 12) : items.slice(0, 4);
 
   return (
-    <section className={cn("py-12 sm:py-16", alt ? "bg-muted/30" : "bg-background")}>
+    <section className={cn("py-10 sm:py-12", alt ? "bg-forest-50/40" : "bg-background")}>
       <div className="container-px">
-        <Reveal className="mb-6 flex flex-col items-start gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold uppercase leading-tight text-forest sm:text-2xl lg:text-3xl">{title}</h2>
-            {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-          </div>
-          <Link
-            href={viewAllHref}
-            className="group inline-flex shrink-0 items-center gap-1 rounded-lg py-1 text-sm font-semibold text-forest-600 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-          >
-            {viewAllLabel}
-            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
-        </Reveal>
+        <SectionHead title={title} sub={subtitle} href={viewAllHref} noun={viewAllNoun} />
         {carousel ? (
           <HotelCarousel items={shown} hidePrice={hidePrice} label={title} />
         ) : (
           <div className={gridForVariant(variant, shown.length)}>
             {shown.map((l, i) => (
-              <ServiceCard key={l.id} listing={l} index={i} hidePrice={hidePrice} variant={variant} />
+              <ServiceCard key={l.id} listing={l} index={i} hidePrice={hidePrice} variant={variant} hideFeatured />
             ))}
           </div>
         )}

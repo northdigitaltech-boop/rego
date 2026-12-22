@@ -8,6 +8,7 @@ import { RegoAiChat } from "@/components/home/rego-ai-chat";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { useViewportMetrics } from "@/lib/use-viewport-height";
 import { useHideOnScrollDown } from "@/lib/use-hide-on-scroll";
+import { useKeepClear } from "@/lib/use-keep-clear";
 import { cn } from "@/lib/utils";
 
 /** Floating "Ask Rego AI" button — sits above the Help Line button and opens a
@@ -20,7 +21,9 @@ export function RegoAiWidget() {
   // Visible area (shrinks AND shifts when the mobile keyboard opens).
   const vp = useViewportMetrics(open);
   // Get out of the way while the page scrolls down.
-  const hidden = useHideOnScrollDown(open);
+  const scrolledAway = useHideOnScrollDown(open);
+  const inTheWay = useKeepClear();
+  const hidden = scrolledAway || inTheWay;
 
   React.useEffect(() => {
     if (!open) return;
@@ -50,9 +53,7 @@ export function RegoAiWidget() {
           <span className="mr-2 hidden max-w-0 overflow-hidden whitespace-nowrap rounded-full bg-card/90 py-2 text-sm font-semibold text-forest shadow-premium backdrop-blur-md transition-all duration-300 group-hover:max-w-[160px] group-hover:px-4 lg:inline-block">
             Ask Rego AI
           </span>
-          <span className="relative grid h-12 w-12 place-items-center rounded-full bg-gradient-forest text-gold shadow-lg ring-2 ring-white/40 sm:h-14 sm:w-14">
-            {/* animate-ping: same pulse, no library. */}
-            <span aria-hidden className="absolute inset-0 rounded-full bg-gold/40 motion-safe:animate-ping" />
+          <span className="relative grid h-12 w-12 place-items-center rounded-full bg-forest-700 text-gold shadow-lg ring-2 ring-white/70 sm:h-14 sm:w-14">
             <Sparkles className="relative h-6 w-6 sm:h-7 sm:w-7" />
           </span>
         </button>

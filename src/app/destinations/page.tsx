@@ -8,6 +8,7 @@ import { buildMetadata } from "@/lib/seo";
 import { getDestinations } from "@/lib/destinations";
 import { withLiveCounts } from "@/lib/destination-counts";
 import { cachedAllListings } from "@/lib/home-feed-cached";
+import { tidyName, tidyPlace } from "@/lib/display-text";
 import { photo } from "@/lib/utils";
 import { getLandingPageCards } from "@/lib/landing-pages-data";
 import { exactListingCount } from "@/lib/landing-pages";
@@ -84,7 +85,7 @@ export default async function DestinationsPage() {
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-gold">
               <Compass className="h-3.5 w-3.5" /> Explore
             </span>
-            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold uppercase leading-tight sm:text-4xl">
+            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold leading-tight sm:text-4xl">
               Destinations in Gilgit-Baltistan
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
@@ -108,7 +109,7 @@ export default async function DestinationsPage() {
             </div>
           ) : (
             <>
-              <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+              <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">
                 {destinations.length} destination{destinations.length === 1 ? "" : "s"}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -126,7 +127,7 @@ export default async function DestinationsPage() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photo(d.image, 700)}
-                        alt={d.name}
+                        alt={tidyPlace(d.name)}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -135,10 +136,10 @@ export default async function DestinationsPage() {
 
                       <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                         <p className="flex items-center gap-1 text-xs font-semibold text-white/80">
-                          <MapPin className="h-3.5 w-3.5 text-gold" /> {d.location}
+                          <MapPin className="h-3.5 w-3.5 text-gold" /> {tidyPlace(d.location)}
                         </p>
-                        <h3 className="mt-0.5 font-display text-xl font-bold">{d.name}</h3>
-                        <p className="mt-0.5 line-clamp-1 text-sm text-white/85">{d.tagline}</p>
+                        <h3 className="mt-0.5 font-display text-xl font-semibold">{tidyPlace(d.name)}</h3>
+                        <p className="mt-0.5 line-clamp-1 text-sm text-white/85">{tidyName(d.tagline)}</p>
                         <div className="mt-3 flex items-center justify-between">
                           {d.stays ? (
                             <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold backdrop-blur">

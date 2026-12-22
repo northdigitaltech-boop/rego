@@ -75,7 +75,7 @@ export default async function EventsPage({
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <Sparkles className="h-4 w-4" /> Events &amp; Expo
             </span>
-            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold uppercase sm:text-4xl">
+            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold sm:text-4xl">
               What&apos;s on in Gilgit-Baltistan
             </h1>
             <p className="mt-3 max-w-2xl text-white/85">
@@ -106,7 +106,7 @@ export default async function EventsPage({
 
         {/* Grid */}
         <section className="container-px pb-16 pt-6">
-          <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+          <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">
             {category ? eventCategoryName(category) : "All events"}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

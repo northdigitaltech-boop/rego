@@ -43,7 +43,7 @@ export default async function RoadsidePage() {
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <LifeBuoy className="h-4 w-4" /> Emergency Roadside Assistance
             </span>
-            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold uppercase sm:text-4xl">
+            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold sm:text-4xl">
               Stuck on the road? Help is close by
             </h1>
             <p className="mt-3 max-w-2xl text-white/85">
@@ -62,7 +62,7 @@ export default async function RoadsidePage() {
 
         {/* Service cards */}
         <section className="container-px py-12">
-          <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+          <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">
             Choose a service
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -115,7 +115,7 @@ export default async function RoadsidePage() {
                 <TriangleAlert className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+                <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">
                   Live Road Updates &amp; Alerts
                 </h2>
                 <p className="text-sm text-muted-foreground">

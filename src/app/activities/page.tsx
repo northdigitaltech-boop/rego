@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { Mountain, MapPin, Star, BadgeCheck, Clock, Users, Building2 } from "lucide-react";
+import { Mountain, MapPin, BadgeCheck, Clock, Users, Building2 } from "lucide-react";
 
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
@@ -71,7 +71,7 @@ export default async function ActivitiesPage({
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <Mountain className="h-4 w-4" /> Activities &amp; Adventures
             </span>
-            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold uppercase sm:text-4xl">
+            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold sm:text-4xl">
               Adventures across Gilgit-Baltistan
             </h1>
             <p className="mt-3 max-w-2xl text-white/85">
@@ -110,7 +110,7 @@ export default async function ActivitiesPage({
         </section>
 
         <section className="container-px pb-16 pt-6">
-          <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+          <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">
             {category
               ? activityCategoryName(category)
               : kind === "indoor"

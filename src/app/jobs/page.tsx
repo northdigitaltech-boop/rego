@@ -47,7 +47,7 @@ export default async function JobsPage() {
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-gold">
               <Briefcase className="h-3.5 w-3.5" /> Rego Jobs
             </span>
-            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold uppercase leading-tight sm:text-4xl">
+            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold leading-tight sm:text-4xl">
               Tourism Jobs in Gilgit-Baltistan
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">

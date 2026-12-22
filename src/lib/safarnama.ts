@@ -19,7 +19,10 @@ export const TRAVEL_TYPES = [
 ] as const;
 
 export function travelTypeLabel(slug: string): string {
-  return TRAVEL_TYPES.find((t) => t.slug === slug)?.label ?? slug;
+  /* Older rows were saved with an underscore ("road_trip"), which matched
+     nothing and printed the raw value on the card. */
+  const key = slug.trim().toLowerCase().replace(/_/g, "-");
+  return TRAVEL_TYPES.find((t) => t.slug === key)?.label ?? slug;
 }
 
 export const STORY_CITIES = [

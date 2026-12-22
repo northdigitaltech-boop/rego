@@ -61,10 +61,10 @@ export function CookieBanner() {
       role="dialog"
       aria-live="polite"
       aria-label="Cookie choices"
-      className="fixed inset-x-0 bottom-0 z-[60] p-3 sm:p-4"
+      className="fixed inset-x-0 bottom-0 z-[92] p-3 sm:p-4"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-border bg-card/95 p-4 shadow-premium-lg backdrop-blur sm:flex-row sm:items-center sm:gap-4">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-forest text-gold">
+        <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-forest-50 text-forest-600 sm:grid">
           <Cookie className="h-5 w-5" />
         </span>
 
@@ -92,7 +92,7 @@ export function CookieBanner() {
           <button
             type="button"
             onClick={() => setConsent("granted")}
-            className="flex-1 rounded-lg bg-gradient-gold px-4 py-2 text-sm font-bold text-forest-900 shadow-soft hover:-translate-y-0.5 sm:flex-none"
+            className="flex-1 rounded-lg bg-forest-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-forest-700 sm:flex-none"
           >
             Allow
           </button>

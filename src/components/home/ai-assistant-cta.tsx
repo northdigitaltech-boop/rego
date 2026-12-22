@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { Reveal } from "@/components/ui/reveal";
 
@@ -12,41 +12,39 @@ const EXAMPLES = [
 
 export function AIAssistantCTA() {
   return (
-    <section className="bg-background py-12 sm:py-16">
+    <section className="bg-background py-10 sm:py-12">
       <Reveal className="container-px">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-forest px-6 py-12 text-center shadow-premium-lg sm:px-12">
-          {/* glow accents */}
-          <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-gold/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
-
-          <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-gold backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5" /> Rego AI
-          </span>
-          <h2 className="relative mt-4 font-display text-3xl font-bold uppercase text-white sm:text-4xl">
-            Need help planning your trip?
-          </h2>
-          <p className="relative mx-auto mt-2 max-w-xl text-sm text-white/80 sm:text-base">
-            Tell us what you&apos;re looking for and we&apos;ll point you to the right stays, tours, rentals and guides across Gilgit-Baltistan.
-          </p>
-
-          <div className="relative mt-6 flex flex-wrap justify-center gap-2">
-            {EXAMPLES.map((ex) => (
-              <Link
-                key={ex}
-                href={`/rego-ai?q=${encodeURIComponent(ex)}`}
-                className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-              >
-                {ex}
-              </Link>
-            ))}
+        <div className="grid gap-8 rounded-2xl bg-forest-800 p-6 sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-16 lg:p-12">
+          <div>
+            <p className="text-sm font-semibold text-gold">Rego AI</p>
+            <h2 className="mt-2 text-balance font-display text-2xl font-semibold leading-tight text-white sm:text-3xl">
+              Describe the trip and get stays, transport and guides to match
+            </h2>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
+              Ask in your own words and it points you to the right stays, tours, rentals and guides across Gilgit-Baltistan.
+            </p>
+            <Link
+              href="/rego-ai"
+              className="group mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-gold px-6 text-sm font-semibold text-forest-900 transition-colors hover:bg-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800"
+            >
+              Ask Rego AI
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
           </div>
 
-          <Link
-            href="/rego-ai"
-            className="relative mt-7 inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3 font-display text-base font-bold text-forest-900 shadow-soft transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-forest-700"
-          >
-            Ask Rego AI <ArrowRight className="h-5 w-5" />
-          </Link>
+          <ul className="divide-y divide-white/10 border-y border-white/10">
+            {EXAMPLES.map((ex) => (
+              <li key={ex}>
+                <Link
+                  href={`/rego-ai?q=${encodeURIComponent(ex)}`}
+                  className="group flex items-center justify-between gap-4 py-4 text-sm font-medium text-white/90 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:text-base"
+                >
+                  {ex}
+                  <ArrowRight className="h-4 w-4 shrink-0 text-white/50 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-gold" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </Reveal>
     </section>

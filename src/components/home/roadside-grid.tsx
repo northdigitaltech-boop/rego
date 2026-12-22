@@ -6,8 +6,6 @@
 
 import Link from "next/link";
 import {
-  ChevronRight,
-  Star,
   MapPin,
   BadgeCheck,
   ShieldCheck,
@@ -17,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { type RoadsideCard } from "@/lib/home-feed";
+import { SectionHead } from "@/components/home/section-head";
 import { Reveal } from "@/components/ui/reveal";
 import { formatPrice } from "@/lib/utils";
 import { Rating } from "@/components/ui/rating";
@@ -28,32 +27,20 @@ export function RoadsideProviderGrid({ items }: { items: RoadsideCard[] }) {
   const cols = "lg:grid-cols-4";
 
   return (
-    <section className="bg-forest-50/40 py-12 sm:py-16">
+    <section className="bg-forest-50/40 py-10 sm:py-12">
       <div className="container-px">
-        <Reveal className="mb-6 flex flex-col items-start gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold uppercase leading-tight text-forest sm:text-2xl lg:text-3xl">
-              Roadside Assistance
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Verified help on the road, when you need it.
-            </p>
-          </div>
-          <Link
-            prefetch={false}
-            href="/roadside"
-            className="group inline-flex shrink-0 items-center gap-1 rounded-lg py-1 text-sm font-semibold text-forest-600 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-          >
-            View All Providers
-            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
-        </Reveal>
+        <SectionHead
+          title="Roadside assistance"
+          sub="Verified help on the road, when you need it"
+          href="/roadside"
+          noun="providers"
+        />
 
         <div className={`grid grid-cols-2 gap-3 sm:gap-5 ${cols}`}>
           {shown.map((p, i) => (
             <Reveal key={p.id} index={i}>
               <article
-              className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-2 group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium transition-shadow hover:shadow-premium-lg"
+              className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 group relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-soft transition-shadow hover:shadow-premium"
               >
               <Link
               prefetch={false}
@@ -130,7 +117,7 @@ export function RoadsideProviderGrid({ items }: { items: RoadsideCard[] }) {
               )}
               </div>
 
-              <span className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-gradient-forest px-3 py-2 text-sm font-semibold text-white shadow-soft transition-opacity group-hover:opacity-95">
+              <span className="mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-forest-600 px-3 py-2 text-sm font-semibold text-white transition-colors group-hover:bg-forest-700">
               <LifeBuoy className="h-4 w-4" /> Get Help
               </span>
               </div>

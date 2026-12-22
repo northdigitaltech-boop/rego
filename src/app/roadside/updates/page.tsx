@@ -53,7 +53,7 @@ export default async function RoadUpdatesPage() {
             <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <TriangleAlert className="h-4 w-4 text-gold" /> Live Road Updates
             </span>
-            <h1 className="mt-3 max-w-3xl font-display text-3xl font-bold uppercase sm:text-4xl">
+            <h1 className="mt-3 max-w-3xl font-display text-3xl font-bold sm:text-4xl">
               Road Updates &amp; Alerts
             </h1>
             <p className="mt-3 max-w-2xl text-white/85">

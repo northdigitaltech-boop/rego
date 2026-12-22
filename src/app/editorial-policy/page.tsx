@@ -74,7 +74,7 @@ export default function EditorialPolicyPage() {
             {/* Attribution block — the concrete "who", not a claim about
                 expertise. A name, a place and a checkable registration. */}
             <aside className="rounded-2xl border border-border bg-muted/30 p-5">
-              <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              <h2 className="font-display text-sm font-semibold text-muted-foreground">
                 Responsible for this site
               </h2>
               <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">

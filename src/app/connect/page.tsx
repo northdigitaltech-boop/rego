@@ -124,7 +124,7 @@ export default async function ConnectPage({
         <section className="container-px py-10 sm:py-12">
           <div className="mb-6 flex items-end justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+              <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">
                 {active ? `Travellers heading to ${active}` : "Solo travellers"}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">

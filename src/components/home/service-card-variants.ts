@@ -35,9 +35,9 @@ export function gridForVariant(v: ServiceCardVariant, count = 4): string {
   if (v === "spec" || v === "journey") {
     return count <= 1
       ? "grid grid-cols-1 gap-3"
-      : "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5";
+      : "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4";
   }
   if (count === 1) return "grid grid-cols-1 gap-3 sm:max-w-sm";
-  if (count === 2) return "grid grid-cols-2 gap-3 sm:gap-5 lg:max-w-3xl";
-  return "grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4";
+  if (count === 2) return "grid grid-cols-2 gap-3 sm:gap-4 lg:max-w-3xl";
+  return "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4";
 }

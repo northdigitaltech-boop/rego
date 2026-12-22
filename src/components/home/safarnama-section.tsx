@@ -1,60 +1,37 @@
-import Link from "next/link";
-import { ChevronRight, BookOpenText, PenLine } from "lucide-react";
-
+import { SectionHead } from "@/components/home/section-head";
+import { RowCta } from "@/components/home/row-cta";
 import { StoryCard } from "@/components/safarnama/story-card";
-import { Reveal } from "@/components/ui/reveal";
 import { type StoryRow } from "@/lib/safarnama";
 
-/** Homepage Safarnama strip — real approved traveller stories (CTA fallback). */
-export function SafarnamaSection({ items }: { items: StoryRow[] }) {
-  return (
-    <section className="bg-forest-50/40 py-12 sm:py-16">
-      <div className="container-px">
-        <Reveal className="mb-6 flex flex-col items-start gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-forest-700">
-              <BookOpenText className="h-3.5 w-3.5" /> Community
-            </span>
-            <h2 className="mt-2 font-display text-lg font-bold uppercase leading-tight text-forest sm:text-2xl lg:text-3xl">
-              Safarnama — Traveler Stories
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Real journeys, budgets and tips shared by travellers who&apos;ve explored Gilgit-Baltistan.
-            </p>
-          </div>
-          <Link
-            prefetch={false}
-            href="/safarnama"
-            className="group inline-flex shrink-0 items-center gap-1 rounded-lg py-1 text-sm font-semibold text-forest-600 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-          >
-            Read stories
-            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
-        </Reveal>
+/* Whole class names, so Tailwind finds them. */
+const LEFT_OVER = ["sm:col-span-2 lg:col-span-3", "lg:col-span-2", "sm:col-span-2 lg:col-span-1"];
 
-        {items.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {items.slice(0, 3).map((s) => (
-              <StoryCard key={s.id} story={s} />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-border/70 bg-gradient-to-br from-forest-50/60 to-gold/5 p-8 text-center shadow-premium sm:flex-row sm:text-left">
-            <div>
-              <h3 className="font-display text-lg font-bold text-forest">Been to Gilgit-Baltistan?</h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Share your journey and help fellow travellers plan a better trip.
-              </p>
-            </div>
-            <Link
-              prefetch={false}
+/** Homepage Safarnama strip — real approved traveller stories. */
+export function SafarnamaSection({ items }: { items: StoryRow[] }) {
+  const shown = items.slice(0, 3);
+  return (
+    <section className="bg-forest-50/40 py-10 sm:py-12">
+      <div className="container-px">
+        <SectionHead
+          title="Safarnama: traveller stories"
+          sub="Journeys, budgets and tips from people who made the trip"
+          href="/safarnama"
+          noun="stories"
+        />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {shown.map((s) => (
+            <StoryCard key={s.id} story={s} />
+          ))}
+          {shown.length < 3 && (
+            <RowCta
+              className={`${LEFT_OVER[shown.length]} bg-forest-100/70`}
+              title="Been to Gilgit-Baltistan? Write your safarnama"
+              text="Your route, what it cost and what you would do differently helps the next traveller plan a better trip."
+              action="Write your story"
               href="/safarnama/create"
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-forest px-5 py-3 text-sm font-semibold text-white shadow-soft transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
-            >
-              <PenLine className="h-4 w-4" /> Write your story
-            </Link>
-          </div>
-        )}
+            />
+          )}
+        </div>
       </div>
     </section>
   );

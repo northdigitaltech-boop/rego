@@ -18,11 +18,13 @@
    ------------------------------------------------------------------ */
 
 import Link from "next/link";
-import { Star, MapPin, Users2, CarFront, UtensilsCrossed, Route } from "lucide-react";
+import { Star, MapPin } from "lucide-react";
 
 import { type Listing } from "@/lib/data";
 import { VerifiedBadge } from "@/components/ui/verified-badge";
+import { VerifiedName } from "@/components/ui/verified-name";
 import { ListingCard } from "@/components/home/listing-card";
+import { cardLabel, tidyName, tidyPlace } from "@/lib/display-text";
 import { cn, formatPrice, photo } from "@/lib/utils";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -42,10 +44,10 @@ import { type ServiceCardVariant } from "@/components/home/service-card-variants
    same index and staggers with a CSS transition-delay instead. */
 function Wrap({ index, children, className }: { index: number; children: React.ReactNode; className?: string }) {
   return (
-    <Reveal index={index}>
+    <Reveal index={index} className="h-full">
       <article
         className={cn(
-          "motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-2",
+          "motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1",
           "group relative h-full",
           className
         )}
@@ -77,21 +79,22 @@ function Rating({ rating, reviews, light = false }: { rating: number; reviews?: 
 /* ---------- Tour guides — person card ---------- */
 function PersonCard({ listing: l, index }: { listing: Listing; index: number }) {
   return (
-    <Wrap index={index} className="flex flex-col items-center rounded-3xl border border-border/70 bg-card p-5 text-center shadow-premium transition-shadow hover:shadow-premium-lg">
-      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={l.title} />
-      <span className="grid h-24 w-24 place-items-center overflow-hidden rounded-full ring-4 ring-gold/30">
+    <Wrap index={index} className="flex flex-col items-center p-4 text-center sm:p-5 rounded-2xl border border-border/80 bg-card transition-shadow duration-200 hover:shadow-premium">
+      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={tidyName(l.title)} />
+      <span className="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-forest-50">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(l.image, 300)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
+        <img src={photo(l.image, 300)} alt={tidyName(l.title)} loading="lazy" decoding="async" className="h-full w-full object-cover " />
       </span>
       <h3 className="mt-3 font-display text-base font-semibold leading-snug text-forest">
-        {l.title} <VerifiedBadge className="h-4 w-4" />
+        <VerifiedName name={tidyName(l.title)} />
       </h3>
-      <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3 text-forest-600" /> {l.location}</p>
+      <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" /> {tidyPlace(l.location)}</p>
       <div className="mt-1.5"><Rating rating={l.rating} reviews={l.reviews} /></div>
-      <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1 text-xs font-bold text-forest-700">
-        <Users2 className="h-3.5 w-3.5 text-forest-600" />
-        {l.price > 0 ? `${formatPrice(l.price)} / ${l.unit}` : "Local Guide"}
-      </span>
+      {l.price > 0 && (
+        <p className="mt-auto pt-3 font-display text-base font-semibold tabular-nums text-forest-800">
+          {formatPrice(l.price)} <span className="whitespace-nowrap text-xs font-normal text-muted-foreground">/ {l.unit}</span>
+        </p>
+      )}
     </Wrap>
   );
 }
@@ -99,52 +102,50 @@ function PersonCard({ listing: l, index }: { listing: Listing; index: number }) 
 /* ---------- Travel companies — brand card ---------- */
 function BrandCard({ listing: l, index }: { listing: Listing; index: number }) {
   return (
-    <Wrap index={index} className="flex flex-col items-center rounded-3xl border border-border/70 bg-card p-5 text-center shadow-premium transition-shadow hover:shadow-premium-lg">
-      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={l.title} />
+    <Wrap index={index} className="flex flex-col items-center p-4 text-center sm:p-5 rounded-2xl border border-border/80 bg-card transition-shadow duration-200 hover:shadow-premium">
+      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={tidyName(l.title)} />
       <span className="grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border border-border bg-white p-1.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(l.image, 300)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full rounded-xl object-cover transition-transform duration-500 group-hover:scale-105" />
+        <img src={photo(l.image, 300)} alt={tidyName(l.title)} loading="lazy" decoding="async" className="h-full w-full rounded-xl object-cover " />
       </span>
-      <span className="mt-3 rounded-full bg-gold/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold-700">{l.categoryLabel}</span>
-      <h3 className="mt-1.5 font-display text-base font-semibold leading-snug text-forest">
-        {l.title} <VerifiedBadge className="h-4 w-4" />
+      <h3 className="mt-3 font-display text-base font-semibold leading-snug text-forest">
+        <VerifiedName name={tidyName(l.title)} />
       </h3>
-      <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3 w-3 text-forest-600" /> {l.location}</p>
+      <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" /> {tidyPlace(l.location)}</p>
       <div className="mt-1.5"><Rating rating={l.rating} reviews={l.reviews} /></div>
-      <span className="mt-3 rounded-lg bg-forest-800 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors group-hover:bg-forest-700">View profile</span>
+      <span className="mt-auto pt-3"><span className="inline-block rounded-lg bg-forest-50 px-3.5 py-1.5 text-xs font-semibold text-forest-700 transition-colors group-hover:bg-forest-600 group-hover:text-white">View profile</span></span>
     </Wrap>
   );
 }
 
 /* ---------- Transport — compact spec row ---------- */
 function SpecCard({ listing: l, index, hidePrice }: { listing: Listing; index: number; hidePrice?: boolean }) {
+  const label = cardLabel(l.categoryLabel);
   return (
-    <Wrap index={index} className="flex items-stretch gap-4 rounded-3xl border border-border/70 bg-card p-3 shadow-premium transition-shadow hover:shadow-premium-lg sm:gap-5 sm:p-4">
-      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={l.title} />
+    <Wrap index={index} className="flex items-stretch gap-4 p-3 sm:gap-5 rounded-2xl border border-border/80 bg-card transition-shadow duration-200 hover:shadow-premium">
+      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={tidyName(l.title)} />
       {/* Image is a flexible share of the card (never a fixed width), so the
           text column always has room and can't spill outside the card. */}
-      <span className="h-32 w-[38%] max-w-[224px] shrink-0 overflow-hidden rounded-2xl sm:h-40">
+      <span className="h-32 w-[38%] max-w-[224px] shrink-0 overflow-hidden rounded-xl sm:h-40">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(l.image, 500)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06]" />
+        <img src={photo(l.image, 500)} alt={tidyName(l.title)} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col py-1">
-        <span className="inline-flex w-fit max-w-full items-center gap-1 truncate rounded-full bg-forest-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-forest-600">
-          <CarFront className="h-3 w-3 shrink-0" /> {l.categoryLabel}
-        </span>
-        <h3 className="mt-1.5 line-clamp-2 font-display text-base font-semibold text-forest sm:text-lg">
-          {l.title} <VerifiedBadge className="h-4 w-4" />
+        {label && <p className="mb-1 truncate text-xs font-medium text-muted-foreground">{label}</p>}
+        <h3 className="line-clamp-2 font-display text-base font-semibold text-forest sm:text-lg">
+          <VerifiedName name={tidyName(l.title)} />
         </h3>
-        <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-forest-600" /> {l.location}
+        <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+          <MapPin className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{tidyPlace(l.location)}</span>
         </p>
         <div className="mt-1.5"><Rating rating={l.rating} reviews={l.reviews} /></div>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-2 pt-3">
-          <span className="rounded-lg bg-forest-800 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors group-hover:bg-forest-700">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-3">
+          <span className="rounded-lg bg-forest-50 px-3.5 py-1.5 text-xs font-semibold text-forest-700 transition-colors group-hover:bg-forest-600 group-hover:text-white">
             View details
           </span>
           {!hidePrice && l.price > 0 && (
-            <span className="whitespace-nowrap font-display text-base font-bold text-forest sm:text-lg">
-              {formatPrice(l.price)} <span className="text-xs font-medium text-muted-foreground">/ {l.unit}</span>
+            <span className="whitespace-nowrap font-display text-base font-semibold tabular-nums text-forest-800 sm:text-lg">
+              {formatPrice(l.price)} <span className="text-xs font-normal text-muted-foreground">/ {l.unit}</span>
             </span>
           )}
         </div>
@@ -155,16 +156,19 @@ function SpecCard({ listing: l, index, hidePrice }: { listing: Listing; index: n
 
 /* ---------- Tour packages — wide journey card ---------- */
 function JourneyCard({ listing: l, index, hidePrice }: { listing: Listing; index: number; hidePrice?: boolean }) {
+  const label = cardLabel(l.categoryLabel);
   return (
-    <Wrap index={index} className="overflow-hidden rounded-3xl shadow-premium transition-shadow hover:shadow-premium-lg">
-      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={l.title} />
+    <Wrap index={index} className="overflow-hidden rounded-2xl bg-forest-900 transition-shadow duration-200 hover:shadow-premium-lg">
+      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={tidyName(l.title)} />
       <div className="relative h-56 sm:h-64">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(l.image, 800)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-900/85 via-forest-900/25 to-transparent" />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-gradient-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-forest-900 shadow-gold-glow">
-          <Route className="h-3 w-3" /> {l.categoryLabel}
-        </span>
+        <img src={photo(l.image, 800)} alt={tidyName(l.title)} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-900/85 via-forest-900/30 to-transparent" />
+        {label && (
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-forest-700">
+            {label}
+          </span>
+        )}
         {/* ------------------------------------------------------------
             This block is anchored to the BOTTOM of a fixed-height card,
             so anything it cannot fit grows upwards — out of the card,
@@ -177,28 +181,31 @@ function JourneyCard({ listing: l, index, hidePrice }: { listing: Listing; index
             rather than inside it, or a long title would clip the
             verified mark away with the overflow.
             ------------------------------------------------------------ */}
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
-          <div className="min-w-0">
-            <h3 className="flex items-start gap-1 font-display text-lg font-semibold leading-snug text-white">
-              <span className="line-clamp-2">{l.title}</span>
-              <VerifiedBadge className="mt-0.5 h-4 w-4" />
+        {/* Title on its own full-width line, place and price under it. Side by
+            side, the price pill left a phone about 100px for the title and
+            every tour read "5 Days Skardu…". */}
+        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+            <h3 className="flex items-start gap-1.5 font-display text-lg font-semibold leading-snug text-white">
+              <span className="line-clamp-2">{tidyName(l.title)}</span>
+              <VerifiedBadge className="mt-1 h-4 w-4" />
             </h3>
+          <div className="mt-1.5 flex items-center justify-between gap-3">
             {/* Wraps rather than squeezing the rating out of view when the
                 place name is long — "SWAT VALLEY — KALAM & MALAM JABBA"
                 is one line on a laptop and two on a phone. */}
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/85">
+            <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-white/85">
               <span className="flex min-w-0 items-center gap-1">
-                <MapPin className="h-3 w-3 shrink-0 text-gold" />
-                <span className="truncate">{l.location}</span>
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{tidyPlace(l.location)}</span>
               </span>
               <Rating rating={l.rating} reviews={l.reviews} light />
             </p>
+            {!hidePrice && l.price > 0 && (
+              <span className="shrink-0 font-display text-base font-semibold tabular-nums text-white">
+                {formatPrice(l.price)} <span className="text-xs font-normal text-white/80">/ {l.unit}</span>
+              </span>
+            )}
           </div>
-          {!hidePrice && l.price > 0 && (
-            <span className="shrink-0 rounded-full bg-white/95 px-3 py-1.5 text-sm font-bold text-forest shadow-soft">
-              {formatPrice(l.price)} <span className="text-[10px] font-medium text-muted-foreground">/ {l.unit}</span>
-            </span>
-          )}
         </div>
       </div>
     </Wrap>
@@ -208,27 +215,27 @@ function JourneyCard({ listing: l, index, hidePrice }: { listing: Listing; index
 /* ---------- Restaurants — image-forward food tile ---------- */
 function FoodCard({ listing: l, index, hidePrice }: { listing: Listing; index: number; hidePrice?: boolean }) {
   return (
-    <Wrap index={index} className="overflow-hidden rounded-3xl shadow-premium transition-shadow hover:shadow-premium-lg">
-      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={l.title} />
+    <Wrap index={index} className="overflow-hidden rounded-2xl bg-forest-900 transition-shadow duration-200 hover:shadow-premium-lg">
+      <Link prefetch={false} href={`/listings/${l.id}`} className="absolute inset-0 z-10" aria-label={tidyName(l.title)} />
       <div className="relative h-52 sm:h-60">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo(l.image, 500)} alt={l.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]" />
+        <img src={photo(l.image, 500)} alt={tidyName(l.title)} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         <div className="absolute inset-0 bg-gradient-to-t from-forest-900/80 via-transparent to-transparent" />
         {!hidePrice && l.price > 0 && (
-          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-forest shadow-soft">
-            <UtensilsCrossed className="h-3 w-3 text-gold-700" /> {formatPrice(l.price)}/{l.unit}
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold tabular-nums text-forest-800">
+            {formatPrice(l.price)} / {l.unit}
           </span>
         )}
         {/* Same bottom-anchored overlay, same clamp — see JourneyCard above. */}
         <div className="absolute inset-x-0 bottom-0 p-4">
           <h3 className="flex items-start gap-1 font-display text-base font-semibold leading-snug text-white">
-            <span className="line-clamp-2">{l.title}</span>
+            <span className="line-clamp-2">{tidyName(l.title)}</span>
             <VerifiedBadge className="mt-0.5 h-4 w-4" />
           </h3>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/85">
             <span className="flex min-w-0 items-center gap-1">
-              <MapPin className="h-3 w-3 shrink-0 text-gold" />
-              <span className="truncate">{l.location}</span>
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{tidyPlace(l.location)}</span>
             </span>
             <Rating rating={l.rating} reviews={l.reviews} light />
           </p>
@@ -256,11 +263,14 @@ export function ServiceCard({
   index = 0,
   hidePrice = false,
   variant,
+  hideFeatured = false,
 }: {
   listing: Listing;
   index?: number;
   hidePrice?: boolean;
   variant?: ServiceCardVariant;
+  /** For rows where every card is featured — see ListingCard. */
+  hideFeatured?: boolean;
 }) {
   const v = variant ?? variantForCategory(listing.category);
   if (v === "person") return <PersonCard listing={listing} index={index} />;
@@ -268,7 +278,7 @@ export function ServiceCard({
   if (v === "spec") return <SpecCard listing={listing} index={index} hidePrice={hidePrice} />;
   if (v === "journey") return <JourneyCard listing={listing} index={index} hidePrice={hidePrice} />;
   if (v === "food") return <FoodCard listing={listing} index={index} hidePrice={hidePrice} />;
-  return <ListingCard listing={listing} hidePrice={hidePrice} />;
+  return <ListingCard listing={listing} hidePrice={hidePrice} hideFeatured={hideFeatured} className="h-full" />;
 }
 
 /* gridForVariant and ServiceCardVariant moved to ./service-card-variants,

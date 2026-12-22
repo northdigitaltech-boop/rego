@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * so it supports touch swipe + trackpad scrolling for free, with React-driven
  * arrows and keyboard navigation on top.
  *
- * Visible cards per breakpoint: 1.1 (mobile) · 2 (tablet) · 3 (laptop) · 4 (xl).
+ * Visible cards per breakpoint: 1.2 (mobile) · 2 (tablet) · 3 (laptop) · 4 (xl).
  */
 export function HotelCarousel({
   items,
@@ -79,7 +79,7 @@ export function HotelCarousel({
         aria-label="Previous hotels"
         tabIndex={atStart ? -1 : 0}
         className={cn(
-          "absolute -left-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-border bg-card p-2.5 text-forest shadow-premium transition-all hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 sm:grid",
+          "absolute -left-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-border bg-card p-2.5 text-forest shadow-premium transition-[background-color,opacity] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 sm:grid",
           atStart && "pointer-events-none opacity-0"
         )}
       >
@@ -93,7 +93,7 @@ export function HotelCarousel({
         aria-label="Next hotels"
         tabIndex={atEnd ? -1 : 0}
         className={cn(
-          "absolute -right-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-border bg-card p-2.5 text-forest shadow-premium transition-all hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 sm:grid",
+          "absolute -right-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-border bg-card p-2.5 text-forest shadow-premium transition-[background-color,opacity] hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 sm:grid",
           atEnd && "pointer-events-none opacity-0"
         )}
       >
@@ -114,9 +114,9 @@ export function HotelCarousel({
           <div
             key={l.id}
             data-slide
-            className="flex w-full flex-none snap-start sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)] xl:w-[calc(25%-0.75rem)]"
+            className="flex w-[82%] flex-none snap-start sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)] xl:w-[calc(25%-0.75rem)]"
           >
-            <ListingCard listing={l} hidePrice={hidePrice} className="h-full w-full" />
+            <ListingCard listing={l} hidePrice={hidePrice} hideFeatured className="h-full w-full" />
           </div>
         ))}
       </div>

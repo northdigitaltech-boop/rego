@@ -310,7 +310,7 @@ export default async function StoryDetailPage({
         {/* Related */}
         {related.length > 0 && (
           <section className="container-px mt-14">
-            <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">Related stories</h2>
+            <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">Related stories</h2>
             <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((r) => (
                 <StoryCard key={r.id} story={r} />

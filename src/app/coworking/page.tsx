@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   Wifi,
   MapPin,
-  Star,
   BadgeCheck,
   Briefcase,
   Users,
@@ -50,7 +49,7 @@ export default async function CoworkingPage() {
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <Briefcase className="h-4 w-4" /> Work &amp; Stay
             </span>
-            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold uppercase sm:text-4xl">
+            <h1 className="mt-4 max-w-3xl font-display text-3xl font-bold sm:text-4xl">
               Co-working spaces in the mountains
             </h1>
             <p className="mt-3 max-w-2xl text-white/85">
@@ -61,7 +60,7 @@ export default async function CoworkingPage() {
         </section>
 
         <section className="container-px py-12">
-          <h2 className="font-display text-xl font-bold uppercase text-forest sm:text-2xl">
+          <h2 className="font-display text-xl font-bold text-forest sm:text-2xl">
             Available spaces
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">

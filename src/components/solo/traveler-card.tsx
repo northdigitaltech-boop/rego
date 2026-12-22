@@ -11,7 +11,9 @@ import {
 
 import { SoloConnectButton } from "@/components/solo/profile-actions";
 import { computeTrustScore, type SoloTravelerRow } from "@/lib/solo";
+import { tidyName, tidyPlace } from "@/lib/display-text";
 import { photo } from "@/lib/utils";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { hasRating } from "@/components/ui/rating";
 
 function fmtDate(d: string | null): string {
@@ -25,36 +27,41 @@ function fmtDate(d: string | null): string {
 export function TravelerCard({ t }: { t: SoloTravelerRow }) {
   const trust = computeTrustScore(t);
   const dest = (t.destinations ?? []).slice(0, 2);
-  const cover =
-    t.cover_image ||
-    "https://images.unsplash.com/photo-1626621341517-bbf3d33990ef?w=900&q=80";
-  const avatar = t.profile_photo || "https://i.pravatar.cc/200?u=" + t.id;
+  const name = tidyName(t.full_name);
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium-lg">
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-card transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-premium">
       {/* Whole-card navigation (stretched link). Sits beneath the interactive
           Connect button so tapping the button never triggers navigation and the
           button is not illegally nested inside an <a>. */}
       <Link
         href={`/connect/${t.id}`}
         aria-label={`View ${t.full_name}'s profile`}
-        className="absolute inset-0 z-0 rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
+        className="absolute inset-0 z-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
       />
 
       {/* Cover */}
       <div className="pointer-events-none relative h-28 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={photo(cover, 500)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-900/60 to-transparent" />
+        {/* A plain brand panel when there is no cover — never a stock photo
+            standing in for a real person's trip. */}
+        {t.cover_image ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo(t.cover_image, 500)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest-900/60 to-transparent" />
+          </>
+        ) : (
+          <div className="h-full w-full bg-forest-800" />
+        )}
         {t.solo_badge && (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-forest-600 backdrop-blur">
-            <Compass className="h-3 w-3 text-gold" /> Solo
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-forest-700">
+            <Compass className="h-3 w-3" /> Solo
           </span>
         )}
         {t.online && (
@@ -68,14 +75,18 @@ export function TravelerCard({ t }: { t: SoloTravelerRow }) {
       <div className="pointer-events-none relative z-[1] flex flex-1 flex-col px-4 pb-4">
         <div className="-mt-8 flex items-end gap-3">
           <span className="relative z-10 block h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-4 border-card bg-forest-100 shadow-premium">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={photo(avatar, 160)}
-              alt={t.full_name}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
+            {t.profile_photo ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={photo(t.profile_photo, 160)}
+                alt={name}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover object-center"
+              />
+            ) : (
+              <UserAvatar email={t.id} name={name} size={56} className="rounded-xl" />
+            )}
           </span>
           {hasRating(t.rating) && (
             <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-card/90 px-2 py-0.5 text-xs font-bold text-forest shadow-sm">
@@ -86,14 +97,14 @@ export function TravelerCard({ t }: { t: SoloTravelerRow }) {
         </div>
 
         <div className="mt-2 flex items-center gap-1.5">
-          <h3 className="line-clamp-1 font-display text-base font-bold text-forest">
-            {t.full_name}
+          <h3 className="line-clamp-1 font-display text-base font-semibold text-forest-800">
+            {name}
             {t.age ? <span className="font-normal text-muted-foreground">, {t.age}</span> : null}
           </h3>
           {t.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-gold" />}
         </div>
         <p className="text-xs text-muted-foreground">
-          {[t.nationality, t.current_city].filter(Boolean).join(" · ") || "Traveller"}
+          {[t.nationality, tidyPlace(t.current_city)].filter(Boolean).join(" · ") || "Traveller"}
         </p>
 
         {/* Destinations */}
@@ -138,8 +149,8 @@ export function TravelerCard({ t }: { t: SoloTravelerRow }) {
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest">
             <ShieldCheck className="h-3.5 w-3.5 text-green-600" /> {trust}% trust
           </span>
-          <span className="text-sm font-semibold text-forest-600 group-hover:text-gold">
-            View →
+          <span className="text-sm font-semibold text-forest-600 group-hover:text-forest-800">
+            View profile
           </span>
         </div>
 

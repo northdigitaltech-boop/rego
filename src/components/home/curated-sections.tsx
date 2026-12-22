@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { SectionHead } from "@/components/home/section-head";
 import { Reveal } from "@/components/ui/reveal";
 import { getPlatformStats } from "@/lib/platform-stats";
 import { getRentalCounts, rentalTypeSlug, type RentalType } from "@/lib/rentals";
 import {
-  ChevronRight,
   Building2,
   Mountain,
   Tent,
@@ -34,34 +34,21 @@ function CuratedRow({
   subtitle,
   items,
   viewAllHref,
-  viewAllLabel,
+  viewAllNoun,
   tinted,
 }: {
   title: string;
   subtitle?: string;
   items: Item[];
   viewAllHref: string;
-  viewAllLabel: string;
+  viewAllNoun: string;
   tinted?: boolean;
 }) {
   return (
-    <section className={tinted ? "bg-forest-50/40 py-12 sm:py-16" : "bg-background py-12 sm:py-16"}>
+    <section className={tinted ? "bg-forest-50/40 py-10 sm:py-12" : "bg-background py-10 sm:py-12"}>
       <div className="container-px">
-        <Reveal className="mb-6 flex flex-col items-start gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold uppercase leading-tight text-forest sm:text-2xl lg:text-3xl">{title}</h2>
-            {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-          </div>
-          <Link
-            prefetch={false}
-            href={viewAllHref}
-            className="group inline-flex shrink-0 items-center gap-1 rounded-lg py-1 text-sm font-semibold text-forest-600 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-          >
-            {viewAllLabel}
-            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
-        </Reveal>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <SectionHead title={title} sub={subtitle} href={viewAllHref} noun={viewAllNoun} />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {items.map((it) => {
             const Icon = it.icon;
             return (
@@ -69,13 +56,15 @@ function CuratedRow({
                 prefetch={false}
                 key={it.title}
                 href={it.href}
-                className="group flex flex-col rounded-3xl border border-border/70 bg-card p-5 shadow-premium transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
+                className="group flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 transition-colors duration-200 hover:border-forest-300 hover:bg-forest-50/50 sm:flex-row sm:items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
               >
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-forest text-gold transition-transform duration-300 group-hover:scale-[1.06]">
-                  <Icon className="h-6 w-6" />
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-forest-50 text-forest-600 sm:h-11 sm:w-11">
+                  <Icon className="h-5 w-5" strokeWidth={1.75} />
                 </span>
-                <h3 className="mt-3 font-display text-base font-bold text-forest">{it.title}</h3>
-                <p className="mt-0.5 text-xs text-muted-foreground">{it.desc}</p>
+                <div className="min-w-0">
+                  <h3 className="font-display text-sm font-semibold leading-snug text-forest-800 sm:text-[15px]">{it.title}</h3>
+                  <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{it.desc}</span>
+                </div>
               </Link>
             );
           })}
@@ -89,9 +78,9 @@ export function ActivitiesSection() {
   return (
     <CuratedRow
       title="Activities"
-      subtitle="Adventures across Gilgit-Baltistan."
+      subtitle="Adventures across Gilgit-Baltistan"
       viewAllHref="/activities"
-      viewAllLabel="View All Activities"
+      viewAllNoun="activities"
       items={[
         { title: "Trekking", desc: "Multi-day Karakoram treks", href: "/activities?category=trekking", icon: Mountain },
         { title: "Camping", desc: "Overnight camps under the stars", href: "/activities?category=camping", icon: Tent },
@@ -154,9 +143,9 @@ export async function RentalsSection() {
   return (
     <CuratedRow
       title="Rentals"
-      subtitle="Rent what you need for the trip."
+      subtitle="Rent what you need for the trip"
       viewAllHref="/rentals"
-      viewAllLabel="View All Rentals"
+      viewAllNoun="rentals"
       tinted
       items={items}
     />
@@ -166,15 +155,15 @@ export async function RentalsSection() {
 export function RoadsideSection() {
   return (
     <CuratedRow
-      title="Roadside Assistance"
-      subtitle="Help on the road, when you need it."
+      title="Roadside assistance"
+      subtitle="Help on the road, when you need it"
       viewAllHref="/roadside"
-      viewAllLabel="View All Services"
+      viewAllNoun="services"
       items={[
-        { title: "Bike Puncture", desc: "On-spot bike tyre repair", href: "/roadside/bike-puncture", icon: Bike },
-        { title: "Car Puncture", desc: "Tyre repair & replacement", href: "/roadside/car-puncture", icon: Car },
-        { title: "Fuel Delivery", desc: "Petrol/diesel to your location", href: "/roadside/fuel-delivery", icon: Fuel },
-        { title: "Vehicle Recovery", desc: "Towing & breakdown recovery", href: "/roadside/vehicle-recovery", icon: Truck },
+        { title: "Bike puncture", desc: "Bike tyres fixed on the spot", href: "/roadside/bike-puncture", icon: Bike },
+        { title: "Car puncture", desc: "Tyre repair and replacement", href: "/roadside/car-puncture", icon: Car },
+        { title: "Fuel delivery", desc: "Petrol or diesel brought to you", href: "/roadside/fuel-delivery", icon: Fuel },
+        { title: "Vehicle recovery", desc: "Towing after a breakdown", href: "/roadside/vehicle-recovery", icon: Truck },
       ]}
     />
   );
@@ -186,7 +175,7 @@ export function EventsSection() {
       title="Events & Festivals"
       subtitle="Experience GB's culture and celebrations."
       viewAllHref="/destinations"
-      viewAllLabel="View All Events"
+      viewAllNoun="events"
       tinted
       items={[
         { title: "Shandur Polo Festival", desc: "The world's highest polo ground", href: "/destinations", icon: Flag },
@@ -209,12 +198,12 @@ export async function PlatformStats() {
     stats.length >= 4 ? "lg:grid-cols-4" : stats.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
 
   return (
-    <section className="bg-gradient-forest py-12 text-white sm:py-16">
+    <section className="bg-forest-800 py-10 text-white sm:py-12">
       <div className="container-px">
         <Reveal className={`grid grid-cols-2 gap-6 ${cols}`}>
           {stats.map((s) => (
             <div key={s.label} className="text-center">
-              <p className="font-display text-3xl font-bold text-gold sm:text-4xl">
+              <p className="font-display text-3xl font-semibold tabular-nums text-gold sm:text-4xl">
                 {s.value.toLocaleString("en-GB")}
               </p>
               <p className="mt-1 text-sm font-medium text-white/80">{s.label}</p>

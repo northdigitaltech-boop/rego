@@ -161,11 +161,11 @@ export default async function Home() {
 
         {/* Featured Hotels & Accommodation */}
         <FeaturedGrid
-          title="Featured Hotels & Accommodation"
-          subtitle="Verified stays across Gilgit-Baltistan."
+          title="Hotels and accommodation"
+          subtitle="Verified stays across Gilgit-Baltistan"
           items={hotels}
           viewAllHref="/categories/hotels"
-          viewAllLabel="View All Hotels"
+          viewAllNoun="hotels"
           carousel
         />
 
@@ -174,22 +174,22 @@ export default async function Home() {
             (a Swat Valley tour appears in it), so the label now says only
             what is true. */}
         <FeaturedGrid
-          title="Tour Packages"
-          subtitle="Trips from local operators listed on Rego."
+          title="Tour packages"
+          subtitle="Trips from local operators listed on Rego"
           items={packages}
           viewAllHref="/categories/tours"
-          viewAllLabel="View All Packages"
+          viewAllNoun="packages"
           alt
           variant="journey"
         />
 
-        {/* Reliable Transportation Services */}
+        {/* Transport */}
         <FeaturedGrid
-          title="Reliable Transportation Services"
-          subtitle="Jeeps, cars and drivers you can trust."
+          title="Transport and drivers"
+          subtitle="Jeeps and cars with a driver, listed by local providers"
           items={transport}
           viewAllHref="/categories/transport"
-          viewAllLabel="View All Transport"
+          viewAllNoun="transport"
           variant="spec"
         />
 
@@ -200,23 +200,23 @@ export default async function Home() {
 
         {/* Best Travel Companies */}
         <FeaturedGrid
-          title="Travel Companies"
-          subtitle="Full-service tour operators & DMCs."
+          title="Travel companies"
+          subtitle="Tour operators who plan the whole trip"
           items={companies}
           viewAllHref="/categories/travel-companies"
-          viewAllLabel="View All Companies"
+          viewAllNoun="companies"
           hidePrice
           alt
           variant="brand"
         />
 
-        {/* Capture Every Adventure */}
+        {/* Photographers */}
         <FeaturedGrid
-          title="Capture Every Adventure"
-          subtitle="Photographers & videographers for your trip."
+          title="Photographers and videographers"
+          subtitle="Book someone to shoot your trip"
           items={photographers}
           viewAllHref="/categories/photographers"
-          viewAllLabel="View All Creators"
+          viewAllNoun="creators"
         />
 
         {/* Rentals */}
@@ -224,22 +224,22 @@ export default async function Home() {
 
         {/* Featured Tour Guides */}
         <FeaturedGrid
-          title="Featured Tour Guides"
-          subtitle="Expert local storytellers."
+          title="Tour guides"
+          subtitle="Local guides, with the rate each one sets"
           items={guides}
           viewAllHref="/categories/guides"
-          viewAllLabel="View All Guides"
+          viewAllNoun="guides"
           alt
           variant="person"
         />
 
         {/* Restaurants & Local Food */}
         <FeaturedGrid
-          title="Restaurants & Local Food"
-          subtitle="Taste authentic GB cuisine."
+          title="Restaurants and local food"
+          subtitle="Places to eat across Gilgit-Baltistan"
           items={restaurants.length >= MIN_LIVE_ITEMS ? restaurants : []}
           viewAllHref="/categories/restaurants"
-          viewAllLabel="View All Restaurants"
+          viewAllNoun="restaurants"
           variant="food"
         />
 

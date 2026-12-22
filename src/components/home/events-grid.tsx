@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ChevronRight, CalendarDays, MapPin, Ticket } from "lucide-react";
+import { CalendarDays, MapPin, Ticket } from "lucide-react";
 
 import { eventCategoryName, type EventRow } from "@/lib/events";
-import { Reveal } from "@/components/ui/reveal";
+import { SectionHead } from "@/components/home/section-head";
 import { photo, formatPrice } from "@/lib/utils";
 
 function fmtDate(d: string | null): string {
@@ -19,26 +19,14 @@ export function EventsGrid({ items }: { items: EventRow[] }) {
   const cols = "lg:grid-cols-4";
 
   return (
-    <section className="bg-forest-50/40 py-12 sm:py-16">
+    <section className="bg-forest-50/40 py-10 sm:py-12">
       <div className="container-px">
-        <Reveal className="mb-6 flex flex-col items-start gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold uppercase leading-tight text-forest sm:text-2xl lg:text-3xl">
-              Events &amp; Expo
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Festivals, expos and cultural nights across Gilgit-Baltistan.
-            </p>
-          </div>
-          <Link
-            prefetch={false}
-            href="/events"
-            className="group inline-flex shrink-0 items-center gap-1 rounded-lg py-1 text-sm font-semibold text-forest-600 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-          >
-            View All Events
-            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
-        </Reveal>
+        <SectionHead
+          title="Events and expo"
+          sub="Festivals, expos and cultural nights across Gilgit-Baltistan"
+          href="/events"
+          noun="events"
+        />
 
         <div className={`grid grid-cols-2 gap-3 sm:gap-5 ${cols}`}>
           {shown.map((e) => (
@@ -46,7 +34,7 @@ export function EventsGrid({ items }: { items: EventRow[] }) {
               prefetch={false}
               key={e.id}
               href={`/events/${e.id}`}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-premium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
             >
               <div className="relative h-40 overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -57,7 +45,7 @@ export function EventsGrid({ items }: { items: EventRow[] }) {
                   decoding="async"
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                 />
-                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-forest-600 backdrop-blur">
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-forest-700">
                   {eventCategoryName(e.category)}
                 </span>
               </div>

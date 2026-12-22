@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { buildMetadata, fitDescription } from "@/lib/seo";
+import { buildMetadata } from "@/lib/seo";
 import { Sparkles } from "lucide-react";
 
 import { Navbar } from "@/components/layout/navbar";
@@ -35,7 +35,7 @@ export default function RegoAiPage() {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-gold backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" /> Rego AI
             </span>
-            <h1 className="mt-3 font-display text-2xl font-bold uppercase sm:text-3xl">
+            <h1 className="mt-3 font-display text-2xl font-bold sm:text-3xl">
               Your Gilgit-Baltistan trip planner
             </h1>
             <p className="mx-auto mt-2 max-w-xl text-sm text-white/85">

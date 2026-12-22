@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowRight, Check } from "lucide-react";
 
 import { type AdSlideRow } from "@/lib/ad-slides";
+import { tidyName } from "@/lib/display-text";
 import { cn, photo } from "@/lib/utils";
 
 /** Slide transition length — the smooth 0.5s cross-fade + slide. */
@@ -59,7 +60,7 @@ export function PromoCarousel({ slides }: { slides: AdSlideRow[] }) {
     <section className="bg-background py-8 sm:py-10" aria-label="Sponsored promotions">
       <div className="container-px">
         <div
-          className="group relative overflow-hidden rounded-3xl border border-border/70 shadow-premium"
+          className="group relative overflow-hidden rounded-2xl"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onTouchStart={onTouchStart}
@@ -98,7 +99,7 @@ export function PromoCarousel({ slides }: { slides: AdSlideRow[] }) {
                   aria-label={`Go to slide ${i + 1}`}
                   aria-current={i === index}
                   className={cn(
-                    "h-2 rounded-full transition-all duration-300",
+                    "h-2 rounded-full transition-colors duration-300",
                     i === index ? "w-7 bg-white" : "w-2 bg-white/50 hover:bg-white/80"
                   )}
                 />
@@ -131,28 +132,28 @@ function Slide({ slide: s, active }: { slide: AdSlideRow; active: boolean }) {
       {/* Copy — gently rises in when the slide becomes active. */}
       <div
         className={cn(
-          "relative flex h-full max-w-xl flex-col justify-center gap-3 p-6 text-white transition-all duration-700 sm:p-10",
+          "relative flex max-w-xl flex-col justify-center gap-3 p-6 pb-10 text-white transition-[opacity,transform] duration-500 sm:p-10",
           active ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
         )}
       >
         {s.eyebrow && (
-          <span className="w-fit rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-gold backdrop-blur">
+          <span className="w-fit text-sm font-semibold text-gold">
             {s.eyebrow}
           </span>
         )}
 
-        <h3 className="font-display text-2xl font-bold leading-tight sm:text-4xl">{s.title}</h3>
+        <h3 className="text-balance font-display text-2xl font-semibold leading-tight sm:text-3xl lg:text-4xl">{tidyName(s.title)}</h3>
 
         {s.subtitle && (
           <p className="max-w-md text-sm leading-relaxed text-white/85 sm:text-base">{s.subtitle}</p>
         )}
 
         {badges.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5">
             {badges.map((b) => (
               <span
                 key={b}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 px-2.5 py-1 text-xs font-semibold backdrop-blur"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/90"
               >
                 <Check className="h-3.5 w-3.5 text-gold" /> {b}
               </span>
@@ -161,7 +162,7 @@ function Slide({ slide: s, active }: { slide: AdSlideRow; active: boolean }) {
         )}
 
         {hasCta && (
-          <span className="mt-1 inline-flex w-fit items-center gap-2 rounded-xl bg-gradient-gold px-5 py-2.5 text-sm font-bold text-forest-900 shadow-gold-glow transition-transform group-hover:-translate-y-0.5">
+          <span className="mt-1 inline-flex w-fit items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-semibold text-forest-900">
             {s.cta_label} <ArrowRight className="h-4 w-4" />
           </span>
         )}
@@ -174,7 +175,9 @@ function Slide({ slide: s, active }: { slide: AdSlideRow; active: boolean }) {
   );
 
   const className =
-    "relative h-[260px] w-full shrink-0 overflow-hidden sm:h-[340px] lg:h-[380px]";
+    /* A minimum, not a fixed height: on a phone a title, a sentence and four
+       badges are taller than 260px and were cut off top and bottom. */
+    "relative flex min-h-[260px] w-full shrink-0 overflow-hidden sm:min-h-[320px] lg:min-h-[360px]";
 
   // External advertiser links open in a new tab and are marked sponsored.
   if (hasCta && s.cta_external) {
@@ -207,7 +210,7 @@ function Arrow({ side, onClick }: { side: "left" | "right"; onClick: () => void 
       onClick={onClick}
       aria-label={side === "left" ? "Previous slide" : "Next slide"}
       className={cn(
-        "absolute top-1/2 z-10 hidden -translate-y-1/2 place-items-center rounded-full bg-white/20 p-2 text-white backdrop-blur transition-all hover:bg-white/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:grid",
+        "absolute top-1/2 z-10 hidden -translate-y-1/2 place-items-center rounded-full bg-white/20 p-2 text-white transition-[background-color,opacity] hover:bg-white/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:grid",
         "opacity-0 group-hover:opacity-100",
         side === "left" ? "left-4" : "right-4"
       )}

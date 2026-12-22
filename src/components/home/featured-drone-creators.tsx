@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Star, MapPin, Award, Layers, ChevronRight, Plane } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { Star, MapPin, Award, Layers } from "lucide-react";
 
 import {
   getApprovedMediaProviders,
@@ -10,7 +11,7 @@ import {
   type MediaProviderRow,
   type MediaPortfolioRow,
 } from "@/lib/media";
-import { Reveal } from "@/components/ui/reveal";
+import { SectionHead } from "@/components/home/section-head";
 import { photo } from "@/lib/utils";
 import { hasRating } from "@/components/ui/rating";
 
@@ -50,29 +51,14 @@ export function FeaturedDroneCreators() {
   if (creators.length === 0) return null;
 
   return (
-    <section className="bg-gradient-to-b from-forest-50/40 to-background py-12 sm:py-16">
+    <section className="bg-background py-10 sm:py-12">
       <div className="container-px">
-        <Reveal className="mb-6 flex flex-col items-start gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-forest-700">
-              <Plane className="h-3.5 w-3.5" /> Drone &amp; Media
-            </span>
-            <h2 className="mt-2 font-display text-lg font-bold uppercase leading-tight text-forest sm:text-2xl lg:text-3xl">
-              Featured Drone Creators
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Top-rated photographers, videographers &amp; drone pilots across Gilgit-Baltistan.
-            </p>
-          </div>
-          <Link
-            prefetch={false}
-            href="/categories/photographers"
-            className="group inline-flex shrink-0 items-center gap-1 rounded-lg py-1 text-sm font-semibold text-forest-600 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-          >
-            View All
-            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
-        </Reveal>
+        <SectionHead
+          title="Drone and media creators"
+          sub="Photographers, videographers and drone pilots across Gilgit-Baltistan"
+          href="/categories/photographers"
+          noun="creators"
+        />
 
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {creators.map((c) => (
@@ -93,7 +79,7 @@ function CreatorCard({ creator }: { creator: Creator; }) {
     <Link
       prefetch={false}
       href={`/listings/${p.id}`}
-      className="group flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium transition-all duration-300 hover:-translate-y-1.5 hover:shadow-premium-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-premium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
     >
       {/* portfolio preview */}
       <div className="relative grid h-32 grid-cols-3 gap-0.5 bg-forest-50">

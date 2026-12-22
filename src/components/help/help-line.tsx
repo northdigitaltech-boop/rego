@@ -18,6 +18,7 @@ import {
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { siteConfig } from "@/lib/site";
 import { useHideOnScrollDown } from "@/lib/use-hide-on-scroll";
+import { useKeepClear } from "@/lib/use-keep-clear";
 import { cn } from "@/lib/utils";
 
 /* Rego's own numbers live in src/lib/site.ts — change them there.
@@ -35,7 +36,9 @@ const EMERGENCY = [
 export function HelpLine() {
   const [open, setOpen] = React.useState(false);
   // Tucks away while scrolling down so it never covers card actions.
-  const hidden = useHideOnScrollDown(open);
+  const scrolledAway = useHideOnScrollDown(open);
+  const inTheWay = useKeepClear();
+  const hidden = scrolledAway || inTheWay;
 
   // Esc to close + lock body scroll while open.
   React.useEffect(() => {
@@ -86,16 +89,9 @@ export function HelpLine() {
           <span className="mr-2 hidden max-w-0 overflow-hidden whitespace-nowrap rounded-full bg-card/90 py-2 text-sm font-semibold text-forest shadow-premium backdrop-blur-md transition-all duration-300 group-hover:max-w-[220px] group-hover:px-4 lg:inline-block">
             24/7 Tourist Help Line
           </span>
-          {/* red emergency circle with pulsing ring */}
-          <span className="relative grid h-12 w-12 place-items-center rounded-full bg-gradient-to-br from-red-500 to-red-600 text-white shadow-lg ring-2 ring-white/40 sm:h-14 sm:w-14">
-            {/* The attention pulse. Tailwind's animate-ping is the same
-                effect — scale out, fade to nothing, repeat — and costs
-                nothing, where the framer-motion version was part of a
-                111 KB import loaded on every page. */}
-            <span
-              aria-hidden
-              className="absolute inset-0 rounded-full bg-red-500/60 motion-safe:animate-ping"
-            />
+          {/* Still, not pulsing: a red ring that never stopped pulled the eye
+              from whatever the visitor was reading, on every page. */}
+          <span className="relative grid h-12 w-12 place-items-center rounded-full bg-red-600 text-white shadow-lg ring-2 ring-white/70 sm:h-14 sm:w-14">
             <Headset className="relative h-6 w-6 sm:h-7 sm:w-7" />
           </span>
         </button>

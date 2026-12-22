@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { buildMetadata, fitDescription } from "@/lib/seo";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -77,7 +77,7 @@ export default async function RoadsideServicePage({
               </span>
             )}
             <div>
-              <h1 className="font-display text-2xl font-bold uppercase text-forest sm:text-3xl">
+              <h1 className="font-display text-2xl font-bold text-forest sm:text-3xl">
                 {serviceName(service)}
               </h1>
               <p className="text-sm text-muted-foreground">

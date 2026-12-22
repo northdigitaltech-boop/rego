@@ -69,24 +69,19 @@ export function HeroWeather() {
     return () => ctrl.abort();
   }, []);
 
-  if (data.length === 0) return null;
-
+  /* One quiet line, not a row of glass boxes. The height is reserved while the
+     request is out, so nothing below it moves when the numbers arrive. */
   return (
-    <div className="no-scrollbar mt-7 flex flex-nowrap gap-2 overflow-x-auto pb-1">
+    <div className="no-scrollbar flex h-6 items-center gap-x-4 overflow-x-auto whitespace-nowrap text-[13px] text-white/80 [mask-image:linear-gradient(to_right,#000_92%,transparent)] sm:[mask-image:none]">
+      {data.length > 0 && <span className="shrink-0 text-white/65">Right now</span>}
       {data.map((c) => {
-        const { Icon } = wmo(c.code);
+        const { Icon, label } = wmo(c.code);
         return (
-          <div
-            key={c.name}
-            title={wmo(c.code).label}
-            className="flex shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur-md"
-          >
-            <Icon className="h-5 w-5 shrink-0 text-gold" />
-            <div className="leading-tight">
-              <p className="text-[11px] font-medium text-white/80">{c.name}</p>
-              <p className="text-sm font-bold text-white">{c.temp}°C</p>
-            </div>
-          </div>
+          <span key={c.name} title={label} className="flex shrink-0 items-center gap-1.5">
+            <Icon className="h-4 w-4" strokeWidth={1.75} aria-label={label} />
+            {c.name}
+            <span className="font-semibold tabular-nums text-white">{c.temp}°</span>
+          </span>
         );
       })}
     </div>

@@ -152,7 +152,7 @@ export function KeyFacts({
 
   return (
     <div className="rounded-2xl border border-border bg-muted/30 p-4 sm:p-5">
-      <h2 className="font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <h2 className="font-display text-sm font-semibold text-muted-foreground">
         {title}
       </h2>
       <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">

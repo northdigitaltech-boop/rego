@@ -485,8 +485,11 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
             "Destinations" in the bar the full-size row needs 1,414px and the
             pill was 1,360px, so the account avatar sat 43px outside it — and
             168px outside on a 1280px laptop. Two sizes fix it:
-              • 1280–1535px: 12px type, tighter padding, no "Home";
-              • 1536px and up: the original size in a 1,480px pill.
+              • 1280–1535px: 13px type, tighter padding, no "Home";
+              • 1536px and up: 14px in a 1,480px pill.
+            Re-measured 22 Dec when the labels went from capitals to sentence
+            case (narrower, so the type could grow): 43px spare each side of
+            the links at 1280px, 58px at 1536px.
             The search button (40px) was added after that and paid for with
             smaller gaps below 1536px — re-measured the same way.
             Adding a ninth link, or a longer label, needs this re-measured. */}
@@ -497,7 +500,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                 <Link
                   href={link.href}
                   className={cn(
-                    "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-2 text-[12px] font-semibold uppercase tracking-normal text-white/90 2xl:px-3 2xl:text-[13px] 2xl:tracking-wide transition-colors hover:bg-white/10 hover:text-gold",
+                    "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-medium text-white/90 2xl:px-3 2xl:text-[14px] transition-colors hover:bg-white/10 hover:text-gold",
                     isActive(link) && "bg-white/10 text-gold"
                   )}
                 >
@@ -530,7 +533,7 @@ export function Navbar(_props: { fluid?: boolean } = {}) {
                 key={link.label}
                 href={link.href}
                 className={cn(
-                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-2 text-[12px] font-semibold uppercase tracking-normal text-white/90 2xl:px-3 2xl:text-[13px] 2xl:tracking-wide transition-colors hover:bg-white/10 hover:text-gold",
+                  "flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-medium text-white/90 2xl:px-3 2xl:text-[14px] transition-colors hover:bg-white/10 hover:text-gold",
                   isActive(link) && "bg-white/10 text-gold",
                   /* Below 1536px the bar has no room for "Home" — the logo
                      beside it already goes there. */

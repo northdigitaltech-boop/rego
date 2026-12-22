@@ -8,10 +8,11 @@ import {
   MapPin,
   Calendar,
   UserRound,
-  CheckCircle2,
+  Check,
   MoreHorizontal,
   RotateCcw,
-  PlaneTakeoff, Star, ArrowRight } from "lucide-react";
+  PlaneTakeoff,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { SiteSearch } from "@/components/ui/site-search";
@@ -32,9 +33,9 @@ import { gaEvent } from "@/lib/ga-events";
 const trustBadges = [
   /* Only claims the site can back: there is no price-match policy and no
      staffed 24/7 desk, so "Best Price Guarantee" and "24/7 Support" went. */
-  "Verified Local Partners",
-  "SECP-Registered Company",
-  "Local Helpline",
+  "Verified local partners",
+  "SECP-registered company",
+  "Local helpline",
 ];
 
 // Maps each hero search tab to the category it should filter by.
@@ -145,6 +146,10 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
   >(null);
   const cfg = tabConfig[activeTab] ?? GENERIC_CFG;
 
+  /** Half-width fields on a phone (dates and people) for the chosen service. */
+  const halfCells =
+    (cfg.dates === "range" ? 2 : cfg.dates === "single" ? 1 : 0) + (cfg.peopleLabel ? 1 : 0);
+
   const today = React.useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   /* Bring back what they searched last time — but only if it's still
@@ -250,7 +255,12 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
   };
 
   return (
-    <section className="relative isolate overflow-hidden">
+    /* Pulled up under the sticky navbar so the photo runs behind it, instead
+       of starting below a white strip. 5.25rem is a little more than the
+       navbar's tallest state; the padding below gives the space back.
+       No overflow-hidden here: the search suggestions open below the card and
+       must be allowed past the edge of the section. The photo clips itself. */
+    <section className="relative isolate z-10 -mt-[5.25rem]">
       {/* Background — static & light on mobile; slow Ken Burns motion on
           desktop via cheap CSS (no JS animation on the critical path). */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
@@ -299,89 +309,38 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
         </div>
         {/* Soft wash on the left only — keeps the headline readable while the
             photo stays clean and bright. */}
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-900/55 via-forest-900/15 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-forest-900/80 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-forest-900/80 via-forest-900/45 to-forest-900/5" />
       </div>
 
-      <div className="container-px relative pb-12 pt-16 lg:pb-36 lg:pt-20">
-        <div className="rise max-w-2xl">
-          <p className="flex items-center gap-2 font-script text-3xl text-gold sm:text-4xl">
-            Your complete
-            {/* A gold star icon rather than the ⭐ emoji: emoji render
-                differently on every platform and go blurry at this size,
-                while this matches the gold stars used for ratings. */}
-            <Star className="h-6 w-6 shrink-0 fill-gold text-gold sm:h-7 sm:w-7" />
-          </p>
-          {/* Sized down from 5xl/7xl — the previous headline was two words,
-              this one is four, and at the old size it swallowed the hero.
-              leading and tracking are loosened rather than tight: a long
-              all-caps line set tight reads as a solid block, and the words
-              stop being separable at a glance. */}
-          <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.12] tracking-[0.01em] sm:text-6xl sm:leading-[1.08]">
-            <span className="text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
-              GILGIT BALTISTAN TOURISM MARKETPLACE
-            </span>
+      <div className="container-px relative pb-6 pt-[7.75rem] sm:pb-8 sm:pt-[9rem] lg:pb-10 lg:pt-[10.5rem]">
+        <div className="rise max-w-3xl">
+          <h1 className="text-balance font-display text-[2rem] font-bold leading-[1.12] tracking-[-0.01em] text-white sm:text-5xl lg:text-6xl lg:leading-[1.06] lg:tracking-[-0.02em]">
+            Gilgit Baltistan tourism marketplace
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 sm:text-lg">
-            Hotels, tours, transport, guides and homestays across Gilgit-Baltistan
-            — booked in one place.
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
+            Hotels, tours, transport, guides and homestays across{" "}
+            <span className="whitespace-nowrap">Gilgit-Baltistan</span>, booked in one place
           </p>
-
-          <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 sm:mt-5">
             {trustBadges.map((badge) => (
-              <span
-                key={badge}
-                className="flex items-center gap-2 text-sm font-medium text-white"
-              >
-                <CheckCircle2 className="h-5 w-5 text-gold" />
+              <li key={badge} className="flex items-center gap-1.5 text-[13px] font-medium text-white/85 sm:text-sm">
+                <Check className="h-4 w-4 text-gold" strokeWidth={2.25} />
                 {badge}
-              </span>
+              </li>
             ))}
-          </div>
-
-          {/* ----------------------------------------------------------------
-              The supply-side way in.
-
-              Until now the only route for a provider was a "Become a Partner"
-              link in the FOOTER — so a hotel owner in Skardu who heard about
-              Rego landed here with no visible way to join.
-
-              Deliberately quiet, and deliberately not gold. Gold is the
-              Search button below, and this hero has one job: get a traveller
-              into that box. Two gold buttons compete, and travellers
-              outnumber providers by orders of magnitude — so this reads as
-              an aside to the few people it is for, not a second headline.
-
-              The question above it is what makes it work. "List your
-              business" alone is a phrase a traveller skims past; naming the
-              actual businesses is what makes a jeep owner stop.
-              ---------------------------------------------------------------- */}
-          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-sm text-white/75">
-              Own a hotel, jeep, guesthouse or tour company?
-            </span>
-            <Link
-              /* Straight into partner signup, not the /partner brochure.
-                 Someone who clicks this has already decided; ?role=partner
-                 opens the form on the category picker rather than the
-                 traveller fields. */
-              href="/signup?role=partner"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/40 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition-colors hover:border-white hover:bg-white hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-            >
-              List your business
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          {/* Live weather for key GB destinations */}
-          <HeroWeather />
+          </ul>
         </div>
       </div>
 
-      {/* Search card — overlaps the hero on large screens, sits below it on mobile */}
-      <div className="container-px relative mt-2 pb-12 lg:-mt-24 lg:pb-16">
-        <div className="rise rise-delay rounded-3xl border border-white/60 bg-white/95 p-4 shadow-premium-lg backdrop-blur-xl sm:p-5">
+      <div className="container-px relative z-10 pb-5 sm:pb-6">
+        <div data-keep-clear className="rise rise-delay rounded-2xl bg-white p-3 shadow-premium-lg sm:p-4">
           {/* Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 pb-3">
+          {/* One row at every width. The services scroll sideways when they do
+              not fit; "More" stays outside the scroller so it is always in
+              reach — and so its menu is not clipped by the scroll box. */}
+          <div className="flex items-center gap-1 pb-3">
+            <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]">
             {/* Stays leads — it's what most people come for. Flights sits
                 after the fourth service because it leaves Rego for its own
                 search page, so it shouldn't be the first thing on offer. */}
@@ -394,10 +353,10 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                     onClick={() => setActiveTab(tab.name)}
                     aria-pressed={active}
                     className={cn(
-                      "flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600",
+                      "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600",
                       active
-                        ? "bg-gradient-forest text-white shadow-soft"
-                        : "text-forest/70 hover:bg-forest/5"
+                        ? "bg-forest-50 text-forest-700"
+                        : "text-forest-800/70 hover:bg-forest-50/60 hover:text-forest-800"
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -407,7 +366,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                   {i === FLIGHTS_AFTER - 1 && (
                     <button
                       onClick={() => router.push("/flights")}
-                      className="flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-forest/70 transition-colors hover:bg-forest/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
+                      className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-forest-800/70 transition-colors hover:bg-forest-50/60 hover:text-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
                     >
                       <PlaneTakeoff className="h-4 w-4" />
                       Flights
@@ -416,6 +375,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                 </React.Fragment>
               );
             })}
+            </div>
             {/* More — opens a dropdown overlay (doesn't push the layout) */}
             <div className="relative shrink-0">
               <button
@@ -423,10 +383,10 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                 aria-haspopup="menu"
                 aria-expanded={moreOpen}
                 className={cn(
-                  "flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600",
+                  "flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600",
                   moreServices.some((m) => m.name === activeTab)
-                    ? "bg-gradient-forest text-white shadow-soft"
-                    : "text-forest/70 hover:bg-forest/5"
+                    ? "bg-forest-50 text-forest-700"
+                    : "text-forest-800/70 hover:bg-forest-50/60 hover:text-forest-800"
                 )}
               >
                 <MoreHorizontal className="h-4 w-4" />
@@ -467,12 +427,12 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
           </div>
 
           {/* Fields — adapt to the selected service */}
-          <div className="flex flex-col gap-2 rounded-[1.75rem] border border-border bg-muted/30 p-2 lg:flex-row lg:items-stretch lg:rounded-full">
+          <div className="grid grid-cols-2 gap-2 lg:flex lg:items-stretch lg:gap-0 lg:rounded-xl lg:border lg:border-border lg:p-1.5">
             {/* Destination */}
-            <label className="group flex min-w-0 flex-[2] items-center gap-3 rounded-full px-5 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
-              <MapPin className="h-5 w-5 shrink-0 text-forest-600" />
-              <span className="flex w-full flex-col">
-                <span className="text-xs font-semibold text-forest">{cfg.destLabel}</span>
+            <label className="group col-span-2 flex min-w-0 items-center gap-3 lg:flex-[2] rounded-xl border border-border px-3 py-2.5 transition-colors focus-within:border-forest-600 focus-within:ring-1 focus-within:ring-forest-600 hover:border-forest-300 lg:rounded-lg lg:border-transparent lg:px-4 lg:hover:border-transparent lg:hover:bg-muted/60">
+              <MapPin className="h-5 w-5 shrink-0 text-forest-600" strokeWidth={1.75} />
+              <span className="flex w-full min-w-0 flex-col">
+                <span className="text-xs font-semibold text-forest-800">{cfg.destLabel}</span>
                 <SiteSearch
                   service={activeTab}
                   value={destination}
@@ -487,10 +447,10 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
 
             {/* Date(s) */}
             {cfg.dates !== "none" && (
-              <label className="flex flex-1 items-center gap-3 rounded-full px-5 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
-                <Calendar className="h-5 w-5 shrink-0 text-forest-600" />
-                <span className="flex w-full flex-col">
-                  <span className="text-xs font-semibold text-forest">{cfg.dateLabel}</span>
+              <label className="flex min-w-0 items-center gap-3 lg:flex-1 rounded-xl border border-border px-3 py-2.5 transition-colors focus-within:border-forest-600 focus-within:ring-1 focus-within:ring-forest-600 hover:border-forest-300 lg:rounded-lg lg:border-transparent lg:px-4 lg:hover:border-transparent lg:hover:bg-muted/60">
+                <Calendar className="hidden h-5 w-5 shrink-0 text-forest-600 sm:block" strokeWidth={1.75} />
+                <span className="flex w-full min-w-0 flex-col">
+                  <span className="text-xs font-semibold text-forest-800">{cfg.dateLabel}</span>
                   <input
                     type="date"
                     value={checkIn}
@@ -503,7 +463,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                         setCheckOut("");
                       }
                     }}
-                    className="w-full bg-transparent text-sm text-foreground focus:outline-none"
+                    className={cn("w-full min-w-0 bg-transparent text-sm focus:outline-none", checkIn ? "text-foreground" : "text-muted-foreground")}
                   />
                 </span>
               </label>
@@ -511,13 +471,13 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
             {cfg.dates === "range" && (
               <label
                 className={cn(
-                  "flex flex-1 items-center gap-3 rounded-full px-5 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40",
+                  "flex min-w-0 items-center gap-3 lg:flex-1 rounded-xl border border-border px-3 py-2.5 transition-colors focus-within:border-forest-600 focus-within:ring-1 focus-within:ring-forest-600 hover:border-forest-300 lg:rounded-lg lg:border-transparent lg:px-4 lg:hover:border-transparent lg:hover:bg-muted/60",
                   fieldError?.field === "dates" && "ring-2 ring-red-400"
                 )}
               >
-                <Calendar className="h-5 w-5 shrink-0 text-forest-600" />
-                <span className="flex w-full flex-col">
-                  <span className="text-xs font-semibold text-forest">Check-out</span>
+                <Calendar className="hidden h-5 w-5 shrink-0 text-forest-600 sm:block" strokeWidth={1.75} />
+                <span className="flex w-full min-w-0 flex-col">
+                  <span className="text-xs font-semibold text-forest-800">Check-out</span>
                   <input
                     type="date"
                     value={checkOut}
@@ -527,7 +487,7 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
                       setFieldError(null);
                     }}
                     aria-invalid={fieldError?.field === "dates"}
-                    className="w-full bg-transparent text-sm text-foreground focus:outline-none"
+                    className={cn("w-full min-w-0 bg-transparent text-sm focus:outline-none", checkOut ? "text-foreground" : "text-muted-foreground")}
                   />
                   {/* Validation sits beside the field it belongs to. */}
                   {fieldError?.field === "dates" && (
@@ -541,10 +501,10 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
 
             {/* People */}
             {cfg.peopleLabel && (
-              <label className="flex flex-1 items-center gap-3 rounded-full px-5 py-3 transition-colors hover:bg-muted focus-within:bg-muted focus-within:ring-2 focus-within:ring-forest-600/40">
-                <UserRound className="h-5 w-5 shrink-0 text-forest-600" />
-                <span className="flex w-full flex-col">
-                  <span className="text-xs font-semibold text-forest">{cfg.peopleLabel}</span>
+              <label className="flex min-w-0 items-center gap-3 lg:flex-1 rounded-xl border border-border px-3 py-2.5 transition-colors focus-within:border-forest-600 focus-within:ring-1 focus-within:ring-forest-600 hover:border-forest-300 lg:rounded-lg lg:border-transparent lg:px-4 lg:hover:border-transparent lg:hover:bg-muted/60">
+                <UserRound className="hidden h-5 w-5 shrink-0 text-forest-600 sm:block" strokeWidth={1.75} />
+                <span className="flex w-full min-w-0 flex-col">
+                  <span className="text-xs font-semibold text-forest-800">{cfg.peopleLabel}</span>
                   <input
                     type="number"
                     min={1}
@@ -565,9 +525,13 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
 
             <Button
               onClick={handleSearch}
-              variant="gold"
               size="lg"
-              className="h-auto min-h-[56px] shrink-0 gap-2 rounded-full bg-gradient-forest px-8 text-white"
+              className={cn(
+                "h-auto min-h-[56px] shrink-0 gap-2 rounded-xl bg-forest-600 px-8 text-white shadow-none hover:bg-forest-700 lg:rounded-lg",
+                /* Takes the free half of the last row, or the whole row when
+                   the fields above already filled theirs. */
+                halfCells % 2 === 0 && "col-span-2"
+              )}
             >
               <Search className="h-5 w-5" />
               Search
@@ -587,6 +551,25 @@ export function Hero({ image }: { image?: HeroImage } = {}) {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Under the search, on the photo: the weather in seven valleys, and the
+          way in for providers. The provider link is quiet on purpose — this
+          screen has one job, getting a traveller into the search box — but it
+          names the actual businesses, because that is what makes a jeep owner
+          stop. It goes straight to partner signup: someone who clicks it has
+          already decided. */}
+      <div className="container-px relative flex flex-col gap-3 pb-8 lg:pb-12 min-[1400px]:flex-row min-[1400px]:items-center min-[1400px]:justify-between">
+        <HeroWeather />
+        <p className="shrink-0 text-[13px] text-white/80">
+          Own a hotel, jeep or tour company?{" "}
+          <Link
+            href="/signup?role=partner"
+            className="whitespace-nowrap rounded font-semibold text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            List your business
+          </Link>
+        </p>
       </div>
     </section>
   );

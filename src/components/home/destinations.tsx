@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 
 import type { Destination } from "@/lib/data";
-import { photo } from "@/lib/utils";
+import { tidyPlace } from "@/lib/display-text";
+import { cn, photo } from "@/lib/utils";
+import { SectionHead } from "@/components/home/section-head";
 import { Reveal } from "@/components/ui/reveal";
-
 
 /* The list now arrives from the server (app/page.tsx calls getDestinations()).
    It used to start from the built-in list and swap in the real one after
@@ -15,57 +15,57 @@ export function Destinations({ initial }: { initial: Destination[] }) {
   const destinations = initial;
   if (destinations.length === 0) return null;
 
-  return (
-    <section id="destinations" className="bg-background py-12 sm:py-16">
-      <div className="container-px">
-        <Reveal className="mb-6 flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="font-display text-lg font-bold uppercase leading-tight text-forest sm:text-2xl lg:text-3xl">
-            Popular Destinations
-          </h2>
-          <Link
-            prefetch={false}
-            href="/destinations"
-            className="group inline-flex items-center gap-1 rounded-lg py-1 text-sm font-semibold text-forest-600 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
-          >
-            View All Destinations
-            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </Link>
-        </Reveal>
+  /* Five tiles: the first leads at double size, so the row has a shape
+     instead of four equal boxes. With fewer than five the lead tile would
+     leave a hole, so it falls back to an even row. */
+  const lead = destinations.length >= 5;
+  const shown = destinations.slice(0, lead ? 5 : 4);
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {destinations.slice(0, 4).map((d, i) => (
-            <Reveal key={d.slug} index={i}>
-              <Link
-              prefetch={false}
-              href={`/destinations/${d.slug}`}
-              className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1 group relative block h-44 overflow-hidden rounded-3xl shadow-premium ring-1 ring-black/5 transition-shadow hover:shadow-premium-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2 sm:h-48"
+  return (
+    <section id="destinations" className="bg-background py-10 sm:py-12">
+      <div className="container-px">
+        <SectionHead title="Popular destinations" href="/destinations" noun="destinations" />
+
+        <div className="grid auto-rows-[9.5rem] grid-cols-2 gap-3 sm:auto-rows-[11rem] sm:gap-4 lg:grid-cols-4">
+          {shown.map((d, i) => {
+            const big = lead && i === 0;
+            return (
+              <Reveal
+                key={d.slug}
+                index={i}
+                className={cn(big && "col-span-2 row-span-1 sm:row-span-2")}
               >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-              src={photo(d.image, 500)}
-              alt={`${d.name}, Gilgit-Baltistan`}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest-900/90 via-forest-900/25 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-4">
-              {/* Same bottom-anchored overlay as the service cards: without a
-                  clamp a long name grows upward out of the tile. Destination
-                  names are admin-entered and short today, so this is a guard
-                  rather than a fix for something visibly broken. */}
-              <h3 className="line-clamp-2 font-display text-lg font-bold text-white">
-              {d.name}
-              </h3>
-              {d.stays && (
-              <p className="mt-0.5 inline-flex rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
-              {d.stays}
-              </p>
-              )}
-              </div>
-              </Link>
-            </Reveal>
-          ))}
+                <Link
+                  prefetch={false}
+                  href={`/destinations/${d.slug}`}
+                  className="group relative block h-full overflow-hidden rounded-2xl bg-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photo(d.image, big ? 1000 : 500)}
+                    alt={`${tidyPlace(d.name)}, Gilgit-Baltistan`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-forest-900/85 via-forest-900/15 to-transparent" />
+                  <div className={cn("absolute inset-x-0 bottom-0 p-4", big && "sm:p-6")}>
+                    {/* Clamped: the text is anchored to the bottom, so a long
+                        name would otherwise grow upward out of the tile. */}
+                    <h3
+                      className={cn(
+                        "line-clamp-2 font-display text-base font-semibold leading-snug text-white sm:text-lg",
+                        big && "text-xl sm:text-3xl"
+                      )}
+                    >
+                      {tidyPlace(d.name)}
+                    </h3>
+                    {d.stays && <p className="mt-0.5 text-xs font-medium text-white/80 sm:text-[13px]">{d.stays}</p>}
+                  </div>
+                </Link>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>

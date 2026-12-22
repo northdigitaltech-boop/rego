@@ -22,7 +22,7 @@ export function AttractionsSection({
           <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-3 py-1 text-xs font-semibold text-forest-700">
             <Camera className="h-3.5 w-3.5 text-gold" /> Must see
           </span>
-          <h2 className="mt-2 font-display text-2xl font-bold uppercase text-forest sm:text-3xl">
+          <h2 className="mt-2 font-display text-2xl font-bold text-forest sm:text-3xl">
             Top attractions in {destinationName}
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">

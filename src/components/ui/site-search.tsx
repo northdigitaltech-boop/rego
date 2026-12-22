@@ -230,7 +230,10 @@ export function SiteSearch({
         <ul
           id="site-search-list"
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-3 max-h-[26rem] w-[26rem] max-w-[calc(100vw-3rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-white py-1 text-left shadow-premium-lg"
+          /* On a phone this starts at the text, 45px in from the edge of the
+             field; pulled back so it lines up with the search card instead of
+             running off the right of the screen. */
+          className="absolute -left-[2.8125rem] top-full z-50 mt-3 max-h-[26rem] w-[calc(100vw-4rem)] sm:left-0 sm:w-[26rem] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-white py-1 text-left shadow-premium-lg"
         >
           {/* ---------- Typed: ranked, grouped results ---------- */}
           {results && (
