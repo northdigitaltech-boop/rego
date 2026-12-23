@@ -212,7 +212,7 @@ export function AdminAuthSecurity() {
   if (missing) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-        <p className="flex items-center gap-2 font-bold">
+        <p className="flex items-center gap-2 font-semibold">
           <TriangleAlert className="h-4 w-4" /> Not set up yet
         </p>
         <p className="mt-2">
@@ -238,7 +238,7 @@ export function AdminAuthSecurity() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold text-forest">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-forest-800">
             <ShieldCheck className="h-5 w-5 text-forest-600" /> Authentication &amp; Security
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -249,7 +249,7 @@ export function AdminAuthSecurity() {
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+          className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
         >
           <RefreshCw className="h-4 w-4" /> Refresh
         </button>
@@ -286,7 +286,7 @@ export function AdminAuthSecurity() {
             }}
             className={cn(
               "shrink-0 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors",
-              view === t.id ? "border-forest-600 bg-forest-600 text-white" : "border-border bg-white text-forest hover:bg-muted"
+              view === t.id ? "border-forest-600 bg-forest-600 text-white" : "border-border bg-white text-forest-800 hover:bg-muted"
             )}
           >
             {t.label}
@@ -299,7 +299,7 @@ export function AdminAuthSecurity() {
       {view === "domains" && (
         <div className="space-y-5">
           <form onSubmit={addDomain} className="rounded-2xl border border-border bg-white p-4">
-            <p className="text-sm font-bold text-forest">Add a domain</p>
+            <p className="text-sm font-semibold text-forest-800">Add a domain</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto_1fr_auto]">
               <input
                 value={newDomain}
@@ -308,13 +308,13 @@ export function AdminAuthSecurity() {
                 autoCapitalize="none"
                 spellCheck={false}
                 aria-label="Domain"
-                className="rounded-lg border border-border px-3 py-2.5 text-sm text-forest focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/25"
+                className="rounded-lg border border-border px-3 py-2.5 text-sm text-forest-800 focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/25"
               />
               <select
                 value={newList}
                 onChange={(e) => setNewList(e.target.value as "trusted" | "blocked")}
                 aria-label="List"
-                className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-forest"
+                className="rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-forest-800"
               >
                 <option value="trusted">Trusted (may register)</option>
                 <option value="blocked">Blocked (disposable)</option>
@@ -325,7 +325,7 @@ export function AdminAuthSecurity() {
                 placeholder="Note (optional) — e.g. partner hotel group"
                 maxLength={200}
                 aria-label="Note"
-                className="rounded-lg border border-border px-3 py-2.5 text-sm text-forest focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/25"
+                className="rounded-lg border border-border px-3 py-2.5 text-sm text-forest-800 focus:border-forest-600 focus:outline-none focus:ring-2 focus:ring-forest-600/25"
               />
               <button
                 type="submit"
@@ -346,7 +346,7 @@ export function AdminAuthSecurity() {
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Search domains…"
             aria-label="Search domains"
-            className="w-full rounded-lg border border-border px-3 py-2.5 text-sm text-forest sm:max-w-xs"
+            className="w-full rounded-lg border border-border px-3 py-2.5 text-sm text-forest-800 sm:max-w-xs"
           />
 
           <div className="grid gap-5 lg:grid-cols-2">
@@ -355,7 +355,7 @@ export function AdminAuthSecurity() {
               ["Blocked / disposable domains", blocked, "blocked"],
             ] as const).map(([title, rows, kind]) => (
               <div key={kind} className="rounded-2xl border border-border bg-white">
-                <p className="border-b border-border px-4 py-3 text-sm font-bold text-forest">
+                <p className="border-b border-border px-4 py-3 text-sm font-semibold text-forest-800">
                   {title} <span className="font-normal text-muted-foreground">({rows.length})</span>
                 </p>
                 <ul className="max-h-[26rem] divide-y divide-border overflow-y-auto">
@@ -365,7 +365,7 @@ export function AdminAuthSecurity() {
                   {shown(rows).map((r) => (
                     <li key={r.domain} className="flex items-center justify-between gap-3 px-4 py-2.5">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-forest">{r.domain}</p>
+                        <p className="truncate text-sm font-semibold text-forest-800">{r.domain}</p>
                         {r.note && <p className="truncate text-xs text-muted-foreground">{r.note}</p>}
                       </div>
                       <button
@@ -414,7 +414,7 @@ export function AdminAuthSecurity() {
             }
           />
           <div className="rounded-2xl border border-border bg-white p-4">
-            <p className="text-sm font-bold text-forest">Social sign-in buttons</p>
+            <p className="text-sm font-semibold text-forest-800">Social sign-in buttons</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Controls which buttons the sign-in page shows. Each provider also needs its client ID and secret
               in Supabase → Authentication → Providers. A new account created through any of them still has to
@@ -428,7 +428,7 @@ export function AdminAuthSecurity() {
                     key={p.id}
                     className={cn(
                       "flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-3 text-sm font-semibold",
-                      on ? "border-forest-600 bg-forest-50 text-forest" : "border-border bg-white text-forest"
+                      on ? "border-forest-600 bg-forest-50 text-forest-800" : "border-border bg-white text-forest-800"
                     )}
                   >
                     <input
@@ -457,10 +457,10 @@ export function AdminAuthSecurity() {
           </p>
           {topRejected.length > 0 && (
             <div className="rounded-2xl border border-border bg-white p-4">
-              <p className="text-sm font-bold text-forest">Most refused domains</p>
+              <p className="text-sm font-semibold text-forest-800">Most refused domains</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {topRejected.map(([d, n]) => (
-                  <li key={d} className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-forest">
+                  <li key={d} className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-forest-800">
                     {d} <span className="text-muted-foreground">× {n}</span>
                   </li>
                 ))}
@@ -495,7 +495,7 @@ export function AdminAuthSecurity() {
                 type="button"
                 onClick={loadAccounts}
                 disabled={busy}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold text-forest hover:bg-muted disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted disabled:opacity-60"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Run report
               </button>
@@ -530,8 +530,8 @@ export function AdminAuthSecurity() {
 
       {/* ---------------- Checklist ---------------- */}
       {view === "checklist" && (
-        <div className="rounded-2xl border border-border bg-white p-5 text-sm text-forest">
-          <p className="font-bold">Set these once in the Supabase dashboard</p>
+        <div className="rounded-2xl border border-border bg-white p-5 text-sm text-forest-800">
+          <p className="font-semibold">Set these once in the Supabase dashboard</p>
           <p className="mt-1 text-xs text-muted-foreground">
             They cannot be changed from this page, and this page cannot read whether they are set.
           </p>
@@ -583,7 +583,7 @@ function Toggle({
   return (
     <div className="flex items-start justify-between gap-4 rounded-2xl border border-border bg-white p-4">
       <div>
-        <p className="text-sm font-bold text-forest">{label}</p>
+        <p className="text-sm font-semibold text-forest-800">{label}</p>
         <p className="mt-1 text-xs text-muted-foreground">{help}</p>
       </div>
       <button
@@ -616,7 +616,7 @@ function Table({ head, rows, empty }: { head: string[]; rows: string[][]; empty:
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-white">
       <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="border-b border-border bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+        <thead className="border-b border-border bg-muted/50 text-xs text-muted-foreground">
           <tr>
             {head.map((h) => (
               <th key={h} className="px-4 py-2.5 font-semibold">{h}</th>
@@ -627,7 +627,7 @@ function Table({ head, rows, empty }: { head: string[]; rows: string[][]; empty:
           {rows.map((r, i) => (
             <tr key={i}>
               {r.map((c, j) => (
-                <td key={j} className="max-w-[22rem] break-words px-4 py-2.5 text-forest">{c}</td>
+                <td key={j} className="max-w-[22rem] break-words px-4 py-2.5 text-forest-800">{c}</td>
               ))}
             </tr>
           ))}

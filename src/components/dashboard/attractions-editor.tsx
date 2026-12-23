@@ -172,7 +172,7 @@ export function AttractionsEditor({ row }: { row: DestinationRow }) {
         <span className="inline-flex items-center gap-1.5">
           <Camera className="h-3.5 w-3.5 text-gold" />
           Attractions
-          <span className="rounded-full bg-forest-50 px-1.5 py-0.5 text-[11px] font-bold text-forest-700">
+          <span className="rounded-full bg-forest-50 px-1.5 py-0.5 text-[11px] font-semibold text-forest-700">
             {items.length}
           </span>
         </span>
@@ -196,7 +196,7 @@ export function AttractionsEditor({ row }: { row: DestinationRow }) {
 
           {spots.length > 0 && (
             <div className="space-y-1.5 rounded-xl border border-forest-200 bg-forest-50/50 p-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-forest-700">
+              <p className="text-[11px] font-semibold text-forest-700">
                 From Area Management
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -213,7 +213,7 @@ export function AttractionsEditor({ row }: { row: DestinationRow }) {
                         "rounded-full px-2.5 py-1 text-xs font-semibold transition-colors",
                         already
                           ? "cursor-not-allowed border border-border bg-muted text-muted-foreground"
-                          : "border border-forest-200 bg-card text-forest hover:bg-forest-600 hover:text-white"
+                          : "border border-forest-200 bg-card text-forest-800 hover:bg-forest-600 hover:text-white"
                       )}
                     >
                       {already ? "✓ " : "+ "}
@@ -235,7 +235,7 @@ export function AttractionsEditor({ row }: { row: DestinationRow }) {
               <button
                 type="button"
                 onClick={loadPresets}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/10 px-3 py-1.5 text-xs font-semibold text-forest hover:bg-gold/20"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/10 px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-gold/20"
               >
                 <Sparkles className="h-3.5 w-3.5 text-gold" />
                 Load {presets.length} suggested spots for {row.name}
@@ -263,7 +263,7 @@ export function AttractionsEditor({ row }: { row: DestinationRow }) {
           {items.map((a, i) => (
             <div key={i} className="space-y-2 rounded-xl border border-border bg-card p-3">
               <div className="flex items-start gap-2">
-                <span className="mt-2 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-forest-50 text-[11px] font-bold text-forest-700">
+                <span className="mt-2 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-forest-50 text-[11px] font-semibold text-forest-700">
                   {i + 1}
                 </span>
                 <input
@@ -333,7 +333,7 @@ export function AttractionsEditor({ row }: { row: DestinationRow }) {
             <button
               type="button"
               onClick={() => setItems((p) => [...p, { ...BLANK }])}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-forest hover:bg-muted"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-muted"
             >
               <Plus className="h-3.5 w-3.5" /> Add attraction
             </button>

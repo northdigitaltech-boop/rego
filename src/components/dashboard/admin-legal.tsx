@@ -15,7 +15,7 @@ import {
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <input value={value} onChange={(e) => onChange(e.target.value)} className="auth-input" />
     </label>
   );
@@ -23,7 +23,7 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
 function Area({ label, value, onChange, rows = 2 }: { label: string; value: string; onChange: (v: string) => void; rows?: number }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <textarea value={value} rows={rows} onChange={(e) => onChange(e.target.value)} className="auth-input resize-y" />
     </label>
   );
@@ -32,7 +32,7 @@ function ParaList({ label, items, onChange }: { label: string; items: string[]; 
   const set = (i: number, v: string) => onChange(items.map((x, j) => (j === i ? v : x)));
   return (
     <div>
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <div className="space-y-2">
         {items.map((it, i) => (
           <div key={i} className="flex gap-2">
@@ -108,7 +108,7 @@ export function AdminLegal() {
       {/* Header + actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">Legal &amp; Policies</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">Legal &amp; Policies</h2>
           <p className="text-sm text-muted-foreground">
             Edit the public policy pages. Changes go live within a minute.
           </p>
@@ -142,7 +142,7 @@ export function AdminLegal() {
               "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors " +
               (p.slug === activeSlug
                 ? "border-forest-600 bg-forest-600 text-white"
-                : "border-border bg-card text-forest hover:border-forest-600")
+                : "border-border bg-card text-forest-800 hover:border-forest-600")
             }
           >
             {p.title}
@@ -151,9 +151,9 @@ export function AdminLegal() {
       </div>
 
       {/* Active policy editor */}
-      <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-soft">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-sm font-bold uppercase tracking-wide text-forest">
+          <h3 className="font-display text-sm font-semibold text-forest-800">
             {active.title}
           </h3>
           <Button variant="outline" onClick={restoreActive}>
@@ -168,7 +168,7 @@ export function AdminLegal() {
         </div>
 
         <div className="mt-6 space-y-4">
-          <h4 className="text-xs font-bold uppercase tracking-wide text-forest">Sections</h4>
+          <h4 className="text-xs font-semibold text-forest-800">Sections</h4>
           {active.sections.map((section, si) => (
             <div key={si} className="rounded-xl border border-border/60 bg-muted/40 p-3">
               <div className="flex items-start gap-2">

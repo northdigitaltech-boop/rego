@@ -1,37 +1,25 @@
 "use client";
 
 import * as React from "react";
-import { useDashboardDrill, DashboardBack } from "@/components/dashboard/dashboard-drill";
+import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminOverview } from "@/components/admin/admin-overview";
+import { SectionBoundary } from "@/components/admin/section-boundary";
+import { tabFromHash, type AdminTab } from "@/components/admin/admin-nav";
 import Link from "next/link";
 import { AdminAuthSecurity } from "@/components/dashboard/admin-auth-security";
 import { AdminDeletionRequests } from "@/components/dashboard/admin-deletion-requests";
 import { AdminLandingPages } from "@/components/dashboard/admin-landing-pages";
 import { useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  Globe,
-  Plane,
-  Newspaper,
-  ImagePlus,
-  Info,
-  BarChart3,
-  KeyRound,
   Building2,
   Users,
-  UsersRound,
-  CalendarCheck,
-  Wallet,
-  ShieldCheck,
   CheckCircle2,
   XCircle,
   Search,
-  LogOut,
   Star,
-  PlusCircle,
   Trash2,
   MapPin,
   BadgeCheck,
-  Ban,
   FileText,
   Eye,
   EyeOff,
@@ -41,17 +29,8 @@ import {
   Clock,
   ArrowRight,
   ChevronLeft,
-  LayoutGrid,
-  Phone,
   MessageSquare,
-  LifeBuoy,
-  CalendarDays,
-  Briefcase,
-  Mountain,
   Compass,
-  TriangleAlert,
-  BookOpen,
-  Megaphone,
   Home,
   BedDouble,
   Car,
@@ -98,7 +77,6 @@ import {
   setHostelVerified,
 } from "@/lib/hostels";
 import { setRankingBadge, setFeaturedOrder, setFeaturedFlag, RANKING_OPTIONS } from "@/lib/ranking";
-import { getAdminOverviewStats, type AdminOverviewStats } from "@/lib/platform-stats";
 import { MarketAreas } from "@/components/dashboard/market-areas";
 import { TeamManagement } from "@/components/dashboard/team-management";
 import { AdminBlog } from "@/components/dashboard/admin-blog";
@@ -521,47 +499,6 @@ function restaurantToProp(r: RestaurantRow): PropertyRow {
   };
 }
 
-type Tab =
-  | "auth-security"
-  | "deletion-requests"
-  | "overview"
-  | "analytics"
-  | "clients"
-  | "listings"
-  | "add"
-  | "approvals"
-  | "edits"
-  | "verification"
-  | "service-requests"
-  | "jobs-portal"
-  | "manage"
-  | "roadside"
-  | "road-updates"
-  | "events"
-  | "coworking"
-  | "activities"
-  | "solo"
-  | "safarnama"
-  | "blog"
-  | "regomap"
-  | "messages"
-  | "destinations"
-  | "keyword-pages"
-  | "hero"
-  | "about"
-  | "contact"
-  | "ads"
-  | "legal"
-  | "careers"
-  | "applications"
-  | "cancellations"
-  | "notify"
-  | "subscription"
-  | "expeditions"
-  | "markets"
-  | "team"
-  | "users";
-
 /* Market & Area Management used to be hidden behind NEXT_PUBLIC_MARKET_ADMIN.
    The reason was sound: the tab read and wrote real settings that nothing
    consumed, so an admin could disable an area and reasonably expect bookings
@@ -577,51 +514,31 @@ type Tab =
    A switch that lies is worth hiding. A switch that says what it does is
    worth showing, so this is no longer gated. */
 
-const nav: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
-  { id: "clients", label: "Password Update Clients", icon: KeyRound },
-  { id: "listings", label: "Listings", icon: Building2 },
-  { id: "add", label: "Add Listing", icon: PlusCircle },
-  { id: "approvals", label: "Approvals", icon: ShieldCheck },
-  { id: "edits", label: "Edit Requests", icon: Pencil },
-  { id: "verification", label: "Verification", icon: BadgeCheck },
-  { id: "service-requests", label: "Service Requests", icon: LayoutGrid },
-  { id: "jobs-portal", label: "Jobs Portal", icon: Briefcase },
-  { id: "manage", label: "Manage & Delete", icon: Trash2 },
-  { id: "roadside", label: "Roadside Assistance", icon: LifeBuoy },
-  { id: "road-updates", label: "Road Updates & Alerts", icon: TriangleAlert },
-  { id: "events", label: "Events & Expo", icon: CalendarDays },
-  { id: "coworking", label: "Co-working Spaces", icon: Briefcase },
-  { id: "activities", label: "Activities", icon: Mountain },
-  { id: "solo", label: "Connect Solo Traveler", icon: Compass },
-  { id: "safarnama", label: "Safarnama Stories", icon: BookOpen },
-  { id: "blog", label: "Blog & News", icon: Newspaper },
-  { id: "regomap", label: "Rego Map", icon: MapPin },
-  { id: "messages", label: "Messages", icon: MessageSquare },
-  { id: "destinations", label: "Destinations", icon: MapPin },
-  { id: "keyword-pages", label: "Keyword Pages (SEO)", icon: FileText },
-  { id: "hero", label: "Homepage Hero", icon: ImagePlus },
-  { id: "about", label: "About Page", icon: Info },
-  { id: "contact", label: "Contact Page", icon: Phone },
-  { id: "ads", label: "Promotions & Ads", icon: Megaphone },
-  { id: "legal", label: "Legal & Policies", icon: FileText },
-  { id: "careers", label: "Careers & Jobs", icon: Briefcase },
-  { id: "applications", label: "Job Applications", icon: FileText },
-  { id: "cancellations", label: "Cancellations", icon: Ban },
-  { id: "notify", label: "Send Notification", icon: Megaphone },
-  { id: "subscription", label: "Subscription & Monetization", icon: BadgeCheck },
-  { id: "expeditions", label: "Mountaineering & Expeditions", icon: Mountain },
-  { id: "markets", label: "Market & Area Management", icon: Globe },
-  { id: "team", label: "Team Management", icon: UsersRound },
-  { id: "users", label: "Users", icon: Users },
-  { id: "auth-security", label: "Authentication & Security", icon: ShieldCheck },
-  { id: "deletion-requests", label: "Deletion Requests", icon: Trash2 },
-];
+/* The menu itself, its groups and labels live in components/admin/admin-nav.ts. */
 
 export function AdminDashboard() {
-  const [tab, setTab] = React.useState<Tab>("overview");
-  const drill = useDashboardDrill();
+  const [tab, setTabState] = React.useState<AdminTab>("overview");
+  /* The open section is in the address (/admin#approvals), so a reload stays
+     where it was, Back returns to the last section, and a section can be
+     bookmarked. Read after mount: the server never sees the hash. */
+  React.useEffect(() => {
+    const read = () => setTabState(tabFromHash(window.location.hash) ?? "overview");
+    read();
+    window.addEventListener("popstate", read);
+    window.addEventListener("hashchange", read);
+    return () => {
+      window.removeEventListener("popstate", read);
+      window.removeEventListener("hashchange", read);
+    };
+  }, []);
+  const setTab = React.useCallback((next: AdminTab) => {
+    setTabState(next);
+    if (window.location.hash !== `#${next}`) window.history.pushState(null, "", `#${next}`);
+    window.scrollTo(0, 0);
+  }, []);
+  /** False until the first full load, so the overview never says "nothing
+      waiting" while the lists are still on their way. */
+  const [loaded, setLoaded] = React.useState(false);
   const [pendingHotels, setPendingHotels] = React.useState<HotelRow[]>([]);
   const [added, setAdded] = React.useState<PartnerListing[]>([]);
   const [destRows, setDestRows] = React.useState<DestinationRow[]>([]);
@@ -661,53 +578,59 @@ export function AdminDashboard() {
   const { user, ready, logout } = useAuth();
   const router = useRouter();
 
+  /* All lists at once. They used to be fetched one after another — twenty-six
+     round trips in a row, several seconds before the last badge was right —
+     and one that failed stopped every list after it. Each now lands on its
+     own; a failed one keeps what was on screen. */
   const refresh = React.useCallback(async () => {
     setAdded(listAll());
-    setPendingHotels(await getPendingHotels());
-    setDestRows(await getDestinationRows());
-    const aHotels = await getAllHotels();
-    setAllHotels(aHotels);
-    setPendingHomestays((await getPendingHomestays()) as PropertyRow[]);
-    const aHomestays = (await getAllHomestays()) as PropertyRow[];
-    setAllHomestays(aHomestays);
-    setPendingHostels((await getPendingHostels()) as PropertyRow[]);
-    const aHostels = (await getAllHostels()) as PropertyRow[];
-    setAllHostels(aHostels);
-    setPendingCompanies(await getPendingCompanies());
-    const aCompanies = await getAllCompanies();
-    setAllCompanies(aCompanies);
-    setPendingPackages(await getPendingPackages());
-    setPendingTransports(await getPendingTransports());
-    setPendingGuides(await getPendingGuides());
-    const aGuides = await getAllGuides();
-    setAllGuides(aGuides);
-    setAllPackages(await getAllPackages());
-    setAllTransports(await getAllTransports());
-    setPendingProviders(await getPendingProviders());
-    const aProviders = await getAllProviders();
-    setAllProviders(aProviders);
-    setPendingServices(await getPendingServices());
-    setPendingRentals(await getPendingRentals());
-    setPendingMedia(await getPendingMediaProviders());
-    const aMedia = await getAllMediaProviders();
-    setAllMedia(aMedia);
-    setPendingRestaurants(await getPendingRestaurants());
-    const aRestaurants = await getAllRestaurants();
-    setAllRestaurants(aRestaurants);
-    setPendingEdits(await getPendingEdits());
-    setOtherPending(
-      await loadPendingApprovals({ exclude: ADMIN_NATIVE_APPROVAL_TABLES })
-    );
+    const get = async <T,>(load: () => Promise<T>, put: (rows: T) => void): Promise<T | null> => {
+      try {
+        const rows = await load();
+        put(rows);
+        return rows;
+      } catch {
+        return null;
+      }
+    };
+    const [aHotels, aHomestays, aCompanies, aGuides, aProviders, aMedia] = await Promise.all([
+      get(getAllHotels, setAllHotels),
+      get(async () => (await getAllHomestays()) as PropertyRow[], setAllHomestays),
+      get(getAllCompanies, setAllCompanies),
+      get(getAllGuides, setAllGuides),
+      get(getAllProviders, setAllProviders),
+      get(getAllMediaProviders, setAllMedia),
+      get(getPendingHotels, setPendingHotels),
+      get(getDestinationRows, setDestRows),
+      get(async () => (await getPendingHomestays()) as PropertyRow[], setPendingHomestays),
+      get(async () => (await getPendingHostels()) as PropertyRow[], setPendingHostels),
+      get(async () => (await getAllHostels()) as PropertyRow[], setAllHostels),
+      get(getPendingCompanies, setPendingCompanies),
+      get(getPendingPackages, setPendingPackages),
+      get(getPendingTransports, setPendingTransports),
+      get(getPendingGuides, setPendingGuides),
+      get(getAllPackages, setAllPackages),
+      get(getAllTransports, setAllTransports),
+      get(getPendingProviders, setPendingProviders),
+      get(getPendingServices, setPendingServices),
+      get(getPendingRentals, setPendingRentals),
+      get(getPendingMediaProviders, setPendingMedia),
+      get(getPendingRestaurants, setPendingRestaurants),
+      get(getAllRestaurants, setAllRestaurants),
+      get(getPendingEdits, setPendingEdits),
+      get(() => loadPendingApprovals({ exclude: ADMIN_NATIVE_APPROVAL_TABLES }), setOtherPending),
+    ]);
+    setLoaded(true);
     // Owner emails across every module → resolve admin↔owner threads.
     const ownerEmails = Array.from(
       new Set(
         [
-          ...aHotels,
-          ...aHomestays,
-          ...aCompanies,
-          ...aGuides,
-          ...aProviders,
-          ...aMedia,
+          ...(aHotels ?? []),
+          ...(aHomestays ?? []),
+          ...(aCompanies ?? []),
+          ...(aGuides ?? []),
+          ...(aProviders ?? []),
+          ...(aMedia ?? []),
         ]
           .map((x) => (x as { owner_email?: string | null }).owner_email ?? "")
           .filter(Boolean)
@@ -857,7 +780,7 @@ export function AdminDashboard() {
   if (accountUnknown) {
     return (
       <div className="container-px py-24 text-center">
-        <p className="font-semibold text-forest">We could not load your account.</p>
+        <p className="font-semibold text-forest-800">We could not load your account.</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Check your internet connection and this computer&apos;s date and time, then try again.
         </p>
@@ -984,94 +907,29 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className="container-px py-10">
-      <div className="flex items-center gap-2">
-        <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-forest text-gold shadow-premium">
-          <ShieldCheck className="h-5 w-5" />
-        </span>
-        <h1 className="font-display text-3xl font-bold text-forest">
-          Admin Dashboard
-        </h1>
-      </div>
-      <p className="mt-1 text-muted-foreground">
-        Platform overview, listings, approvals and users.
-      </p>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr] rego-dash" {...drill.gridProps}>
-        <DashboardBack onClick={drill.back} />
-        {/* Sidebar */}
-        <aside>
-          <div className="sticky top-24 rounded-3xl border border-border/70 bg-card p-3 shadow-premium">
-            <nav className="space-y-1">
-              {nav.map((n) => {
-                const Icon = n.icon;
-                return (
-                  <button
-                    key={n.id}
-                    onClick={() => setTab(n.id)}
-                    className={cn(
-                      "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
-                      tab === n.id
-                        ? "bg-gradient-forest text-white shadow-premium"
-                        : "text-forest hover:bg-muted"
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {n.label}
-                    {n.id === "approvals" && approvalsWaiting > 0 && (
-                      <span className="ml-auto rounded-full bg-gold px-2 text-[10px] font-bold text-forest-900">
-                        {approvalsWaiting}
-                      </span>
-                    )}
-                    {n.id === "edits" && pendingEdits.length > 0 && (
-                      <span className="ml-auto rounded-full bg-gold px-2 text-[10px] font-bold text-forest-900">
-                        {pendingEdits.length}
-                      </span>
-                    )}
-                    {n.id === "messages" && msgUnread.size > 0 && (
-                      <span className="ml-auto rounded-full bg-red-500 px-2 text-[10px] font-bold text-white">
-                        {msgUnread.size}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-              {/* A LINK, not a tab.
-                  Flights lives on its own route rather than inside this file,
-                  which is already ~2,700 lines in one client component. An
-                  anchor here costs nothing and does not touch the Tab union
-                  or the tab logic — but without it the flights admin is
-                  reachable only by typing the URL, which is the same as not
-                  existing. */}
-              <Link
-                href="/admin/flights"
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-forest hover:bg-muted"
-              >
-                <Plane className="h-4 w-4" />
-                Flights
-              </Link>
-
-              <div className="my-2 border-t border-border" />
-
-              <button
-                onClick={handleSignOut}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-forest hover:bg-muted"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign out
-              </button>
-            </nav>
-          </div>
-        </aside>
-
-        {/* Content */}
-        <div>
+    <AdminShell
+      active={tab}
+      onSelect={setTab}
+      user={user}
+      onSignOut={handleSignOut}
+      badges={{ approvals: approvalsWaiting, edits: pendingEdits.length, messages: msgUnread.size }}
+    >
+        <SectionBoundary key={tab}>
           {tab === "analytics" && <AdminAnalytics />}
 
           {tab === "clients" && <AdminClientPasswords />}
 
           {tab === "overview" && (
-            <Overview pending={approvalsWaiting} added={added.length} />
+            <AdminOverview
+              approvals={approvalsWaiting}
+              approvalsLoaded={loaded}
+              waiting={pendingProperties}
+              edits={pendingEdits.length}
+              unread={msgUnread.size}
+              unverified={allProperties.filter((x) => VERIFY_GROUPS.some((g) => g.key === x.group) && !x.verified).length}
+              added={added.length}
+              onGo={setTab}
+            />
           )}
           {tab === "listings" && (
             <ListingsTable
@@ -1125,8 +983,8 @@ export function AdminDashboard() {
               {/* Team conversations first: they are the ones somebody is
                   waiting on a reply for. Provider chat is below. */}
               <AdminTeamMessages />
-              <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-premium">
-                <h2 className="font-display text-xl font-bold text-forest">
+              <div className="rounded-2xl border border-border bg-card p-5">
+                <h2 className="font-display text-lg font-semibold text-forest-800">
                   Message a provider
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -1183,8 +1041,7 @@ export function AdminDashboard() {
           {tab === "users" && <UsersTable />}
           {tab === "auth-security" && <AdminAuthSecurity />}
           {tab === "deletion-requests" && <AdminDeletionRequests />}
-        </div>
-      </div>
+        </SectionBoundary>
 
       {chatThread && (
         <ChatModal
@@ -1196,67 +1053,7 @@ export function AdminDashboard() {
           onClose={() => setChatThread(null)}
         />
       )}
-    </div>
-  );
-}
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof Wallet;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-premium transition-all hover:-translate-y-0.5 hover:shadow-premium-lg">
-      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-forest text-gold shadow-premium">
-        <Icon className="h-5 w-5" />
-      </span>
-      <p className="mt-4 font-display text-3xl font-bold text-forest">{value}</p>
-      <p className="text-sm text-muted-foreground">{label}</p>
-    </div>
-  );
-}
-
-function Overview({ pending, added }: { pending: number; added: number }) {
-  // Real counts from the database — no placeholder figures.
-  const [stats, setStats] = React.useState<AdminOverviewStats | null>(null);
-  React.useEffect(() => {
-    let active = true;
-    getAdminOverviewStats().then((s) => {
-      if (active) setStats(s);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-  const show = (n: number | undefined) => (stats ? String(n ?? 0) : "…");
-
-  return (
-    <div className="space-y-6">
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          icon={Building2}
-          label="Total listings"
-          value={stats ? String(stats.listings + added) : "…"}
-        />
-        <StatCard icon={Users} label="Registered users" value={show(stats?.users)} />
-        <StatCard icon={CalendarCheck} label="Bookings" value={show(stats?.bookings)} />
-        <StatCard icon={ShieldCheck} label="Pending approvals" value={String(pending)} />
-      </div>
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-premium">
-        <h2 className="font-display text-lg font-bold text-forest">
-          Pending approvals
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {pending > 0
-            ? `${pending} partner listings are waiting for review.`
-            : "All caught up — no listings pending."}
-        </p>
-      </div>
-    </div>
+    </AdminShell>
   );
 }
 
@@ -1356,7 +1153,7 @@ function ListingsTable({
     return (
       <div className="space-y-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">Listings by Service</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">Listings by Service</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {loading
               ? "Loading listings…"
@@ -1376,9 +1173,9 @@ function ListingsTable({
                 onClick={() => setOpenCat(c.slug)}
                 disabled={count === 0}
                 className={cn(
-                  "group flex flex-col items-start rounded-2xl border border-border/70 bg-card p-4 text-left shadow-premium transition-all",
+                  "group flex flex-col items-start rounded-2xl border border-border bg-card p-4 text-left transition-all",
                   count > 0
-                    ? "hover:-translate-y-0.5 hover:border-forest-200 hover:shadow-premium-lg"
+                    ? "hover:border-forest-300"
                     : "opacity-60"
                 )}
               >
@@ -1386,20 +1183,20 @@ function ListingsTable({
                   className={cn(
                     "grid h-11 w-11 place-items-center rounded-2xl transition-colors",
                     count > 0
-                      ? "bg-gradient-forest text-gold"
+                      ? "bg-forest-50 text-forest-600"
                       : "bg-muted text-muted-foreground"
                   )}
                 >
                   <Icon className="h-5 w-5" />
                 </span>
-                <p className="mt-3 font-display text-sm font-bold leading-snug text-forest">
+                <p className="mt-3 font-display text-sm font-semibold leading-snug text-forest-800">
                   {c.name}
                 </p>
                 <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{c.tagline}</p>
                 <span className="mt-3 flex w-full items-center justify-between">
                   <span
                     className={cn(
-                      "rounded-full px-2.5 py-0.5 text-xs font-bold",
+                      "rounded-full px-2.5 py-0.5 text-xs font-semibold",
                       count > 0 ? "bg-forest-50 text-forest-700" : "bg-muted text-muted-foreground"
                     )}
                   >
@@ -1431,14 +1228,14 @@ function ListingsTable({
             setOpenCat(null);
             setQ("");
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
         >
           <ChevronLeft className="h-4 w-4" /> All services
         </button>
-        <h2 className="font-display text-lg font-bold text-forest">{catName}</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">{catName}</h2>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input
@@ -1454,7 +1251,7 @@ function ListingsTable({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
               <th className="px-4 py-3 font-semibold">Listing</th>
               <th className="px-4 py-3 font-semibold">Category</th>
               <th className="px-4 py-3 font-semibold">Location</th>
@@ -1477,17 +1274,17 @@ function ListingsTable({
             )}
             {addedRows.map((l) => (
               <tr key={l.id} className="border-b border-border bg-gold/5 last:border-0">
-                <td className="px-4 py-3 font-medium text-forest">{l.title}</td>
+                <td className="px-4 py-3 font-medium text-forest-800">{l.title}</td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {getCategory(l.category)?.name}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{l.location}</td>
-                <td className="px-4 py-3 font-semibold text-forest">
+                <td className="px-4 py-3 font-semibold text-forest-800">
                   {formatPrice(l.price)}
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-semibold text-gold-700">
+                    <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[11px] font-semibold text-gold-700">
                       New
                     </span>
                     <button
@@ -1515,7 +1312,7 @@ function ListingsTable({
                 <td className="px-4 py-3">
                   <Link
                     href={`/listings/${l.id}`}
-                    className="font-medium text-forest hover:text-gold"
+                    className="font-medium text-forest-800 hover:text-gold"
                   >
                     {l.title}
                   </Link>
@@ -1524,7 +1321,7 @@ function ListingsTable({
                   {getCategory(l.category)?.name}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{l.location}</td>
-                <td className="px-4 py-3 font-semibold text-forest">
+                <td className="px-4 py-3 font-semibold text-forest-800">
                   {formatPrice(l.price)}
                 </td>
                 <td className="px-4 py-3">
@@ -1552,7 +1349,7 @@ function ListingsTable({
                               act(key, () => adminHideListing(table, l.id));
                             }
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 text-[11px] font-semibold text-forest hover:bg-muted disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 text-[11px] font-semibold text-forest-800 hover:bg-muted disabled:opacity-50"
                         >
                           {isBusy ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1604,7 +1401,7 @@ function AdminAddField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-forest">
+      <span className="mb-1.5 block text-sm font-semibold text-forest-800">
         {label} {required && <span className="text-gold-600">*</span>}
       </span>
       {children}
@@ -1649,10 +1446,10 @@ function AddListingAdmin({ onAdded }: { onAdded: () => void }) {
   return (
     <form
       onSubmit={submit}
-      className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-premium sm:p-8"
+      className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8"
     >
       <div>
-        <h2 className="font-display text-xl font-bold text-forest">
+        <h2 className="font-display text-lg font-semibold text-forest-800">
           Add a listing (any category)
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -1781,9 +1578,9 @@ function PendingEditsAdmin({
 }) {
   if (edits.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-border bg-muted/40 py-16 text-center">
+      <div className="rounded-2xl border border-dashed border-border bg-muted/40 py-16 text-center">
         <Pencil className="mx-auto h-10 w-10 text-forest-600" />
-        <p className="mt-2 font-display text-lg font-semibold text-forest">
+        <p className="mt-2 font-display text-lg font-semibold text-forest-800">
           No edit requests
         </p>
         <p className="text-sm text-muted-foreground">
@@ -1795,20 +1592,20 @@ function PendingEditsAdmin({
   }
   return (
     <div>
-      <h2 className="font-display text-xl font-bold text-forest">Edit requests</h2>
+      <h2 className="font-display text-lg font-semibold text-forest-800">Edit requests</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         These approved listings have edits awaiting your review. The current
         version stays live until you approve the changes.
       </p>
       <div className="mt-5 space-y-3">
         {edits.map((e) => (
-          <div key={`${e.table}-${e.id}`} className="rounded-3xl border border-border/70 bg-card p-5 shadow-premium">
+          <div key={`${e.table}-${e.id}`} className="rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <span className="rounded-full bg-forest-50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-forest-600">
+                <span className="rounded-full bg-forest-50 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-forest-600">
                   {e.label}
                 </span>
-                <p className="mt-1 font-display text-base font-semibold text-forest">{e.title}</p>
+                <p className="mt-1 font-display text-base font-semibold text-forest-800">{e.title}</p>
                 {e.pending_at && (
                   <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-3.5 w-3.5" /> Submitted {new Date(e.pending_at).toLocaleString("en-GB")}
@@ -1816,7 +1613,7 @@ function PendingEditsAdmin({
                 )}
               </div>
               <div className="flex gap-2">
-                <button onClick={() => onApprove(e.table, e.id)} className="flex items-center gap-1.5 rounded-xl bg-gradient-forest px-3.5 py-2 text-sm font-semibold text-white shadow-soft hover:-translate-y-0.5">
+                <button onClick={() => onApprove(e.table, e.id)} className="flex items-center gap-1.5 rounded-xl bg-forest-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-forest-700">
                   <CheckCircle2 className="h-4 w-4" /> Approve changes
                 </button>
                 <button onClick={() => onReject(e.table, e.id)} className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">
@@ -1829,7 +1626,7 @@ function PendingEditsAdmin({
             ) : (
               <div className="mt-3 overflow-hidden rounded-xl border border-border">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/50 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <thead className="bg-muted/50 text-left text-[11px] text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2">Field</th>
                       <th className="px-3 py-2">Current</th>
@@ -1840,10 +1637,10 @@ function PendingEditsAdmin({
                   <tbody>
                     {e.changes.map((c) => (
                       <tr key={c.field} className="border-t border-border align-top">
-                        <td className="px-3 py-2 font-medium text-forest">{c.field.replace(/_/g, " ")}</td>
+                        <td className="px-3 py-2 font-medium text-forest-800">{c.field.replace(/_/g, " ")}</td>
                         <td className="px-3 py-2 text-muted-foreground line-through">{String(c.from)}</td>
                         <td className="px-3 py-2 text-forest-600"><ArrowRight className="h-4 w-4" /></td>
-                        <td className="px-3 py-2 font-medium text-forest">{String(c.to)}</td>
+                        <td className="px-3 py-2 font-medium text-forest-800">{String(c.to)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1872,7 +1669,7 @@ function OtherPendingListings({
 
   return (
     <section>
-      <h3 className="mb-1 font-display text-lg font-bold text-forest">
+      <h3 className="mb-1 font-display text-lg font-semibold text-forest-800">
         Also waiting
       </h3>
       <p className="mb-3 text-sm text-muted-foreground">
@@ -1901,9 +1698,9 @@ function Approvals({
 
   if (items.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-border bg-muted/40 py-16 text-center">
+      <div className="rounded-2xl border border-dashed border-border bg-muted/40 py-16 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-forest-600" />
-        <p className="mt-2 font-display text-lg font-semibold text-forest">
+        <p className="mt-2 font-display text-lg font-semibold text-forest-800">
           All caught up
         </p>
         <p className="text-sm text-muted-foreground">
@@ -1923,7 +1720,7 @@ function Approvals({
         return (
           <div
             key={a.id}
-            className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium"
+            className="overflow-hidden rounded-2xl border border-border bg-card"
           >
             <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3">
@@ -1934,12 +1731,13 @@ function Approvals({
                   className="h-14 w-14 shrink-0 rounded-xl object-cover"
                 />
                 <div className="min-w-0">
-                  <h3 className="font-display text-base font-semibold text-forest">
+                  <h3 className="font-display text-base font-semibold text-forest-800">
                     {a.title}
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    {a.category_label} · {a.location} · {formatPrice(a.price)}/
-                    {a.unit}
+                    {[a.category_label.replace(/ · $/, ""), a.location, a.price > 0 ? `${formatPrice(a.price)} / ${a.unit}` : null]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                   <p className="break-all text-xs text-muted-foreground">
                     by {a.owner_email ?? "unknown"}
@@ -1949,7 +1747,7 @@ function Approvals({
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setOpenId(open ? null : a.id)}
-                  className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+                  className="flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
                 >
                   <Eye className="h-4 w-4" /> {open ? "Hide" : "Review"} details
                   <ChevronDown
@@ -1961,7 +1759,7 @@ function Approvals({
                 </button>
                 <button
                   onClick={() => onAct(a.id, "approved")}
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-forest px-3.5 py-2 text-sm font-semibold text-white shadow-soft transition-transform hover:-translate-y-0.5"
+                  className="flex items-center gap-1.5 rounded-xl bg-forest-600 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-forest-700"
                 >
                   <CheckCircle2 className="h-4 w-4" /> Approve
                 </button>
@@ -1979,7 +1777,7 @@ function Approvals({
                 {a.description && (
                   <div>
                     <DetailLabel>Description</DetailLabel>
-                    <p className="mt-1 text-sm leading-relaxed text-forest/90">
+                    <p className="mt-1 text-sm leading-relaxed text-forest-800/90">
                       {a.description}
                     </p>
                   </div>
@@ -1998,7 +1796,7 @@ function Approvals({
                       {a.amenities.map((am) => (
                         <span
                           key={am}
-                          className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-forest/80 ring-1 ring-border"
+                          className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-forest-800/80 ring-1 ring-border"
                         >
                           {am}
                         </span>
@@ -2012,7 +1810,7 @@ function Approvals({
                     {a.house_rules && (
                       <div>
                         <DetailLabel>House rules</DetailLabel>
-                        <p className="mt-1 whitespace-pre-line text-sm text-forest/90">
+                        <p className="mt-1 whitespace-pre-line text-sm text-forest-800/90">
                           {a.house_rules}
                         </p>
                       </div>
@@ -2020,7 +1818,7 @@ function Approvals({
                     {a.cancellation_policy && (
                       <div>
                         <DetailLabel>Cancellation policy</DetailLabel>
-                        <p className="mt-1 whitespace-pre-line text-sm text-forest/90">
+                        <p className="mt-1 whitespace-pre-line text-sm text-forest-800/90">
                           {a.cancellation_policy}
                         </p>
                       </div>
@@ -2075,7 +1873,7 @@ function Approvals({
 
 function DetailLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+    <p className="text-[11px] font-semibold text-muted-foreground">
       {children}
     </p>
   );
@@ -2085,7 +1883,7 @@ function KV({ k, v }: { k: string; v: string }) {
   return (
     <p>
       <span className="text-muted-foreground">{k}: </span>
-      <span className="font-medium text-forest">{v}</span>
+      <span className="font-medium text-forest-800">{v}</span>
     </p>
   );
 }
@@ -2095,8 +1893,8 @@ function DocThumb({ label, url }: { label: string; url: string | null }) {
     return (
       <div className="rounded-lg border border-dashed border-border bg-muted/40 p-3 text-center">
         <FileText className="mx-auto h-5 w-5 text-muted-foreground" />
-        <p className="mt-1 text-[11px] font-medium text-forest">{label}</p>
-        <p className="text-[10px] text-muted-foreground">Not provided</p>
+        <p className="mt-1 text-[11px] font-medium text-forest-800">{label}</p>
+        <p className="text-[11px] text-muted-foreground">Not provided</p>
       </div>
     );
   }
@@ -2115,7 +1913,7 @@ function DocThumb({ label, url }: { label: string; url: string | null }) {
           className="h-full w-full object-cover transition-transform group-hover:scale-105"
         />
       </div>
-      <p className="px-2 py-1 text-[11px] font-medium text-forest">{label}</p>
+      <p className="px-2 py-1 text-[11px] font-medium text-forest-800">{label}</p>
     </a>
   );
 }
@@ -2152,15 +1950,18 @@ function VerificationAdmin({
   }, [items]);
 
   const totalPending = React.useMemo(
-    () => items.filter((r) => !r.verified).length,
-    [items]
+    /* Only what the cards below can open. Packages and vehicles are in this
+       list to be featured, have no documents, and are never "verified" — with
+       them counted, the total said more than the cards added up to. */
+    () => VERIFY_GROUPS.reduce((n, g) => n + (stats[g.key]?.pending ?? 0), 0),
+    [stats]
   );
 
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-muted/40 py-16 text-center">
         <BadgeCheck className="mx-auto h-10 w-10 text-forest-600" />
-        <p className="mt-2 font-display text-lg font-semibold text-forest">
+        <p className="mt-2 font-display text-lg font-semibold text-forest-800">
           No listings to verify
         </p>
         <p className="text-sm text-muted-foreground">
@@ -2175,7 +1976,7 @@ function VerificationAdmin({
     return (
       <div className="space-y-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">
+          <h2 className="font-display text-lg font-semibold text-forest-800">
             Verification by Service
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -2210,14 +2011,14 @@ function VerificationAdmin({
                 }}
                 disabled={s.total === 0}
                 className={cn(
-                  "group relative flex flex-col items-start rounded-2xl border border-border/70 bg-card p-4 text-left shadow-premium transition-all",
+                  "group relative flex flex-col items-start rounded-2xl border border-border bg-card p-4 text-left transition-all",
                   s.total > 0
-                    ? "hover:-translate-y-0.5 hover:border-forest-200 hover:shadow-premium-lg"
+                    ? "hover:border-forest-300"
                     : "opacity-60"
                 )}
               >
                 {s.pending > 0 && (
-                  <span className="absolute right-3 top-3 rounded-full bg-gradient-gold px-2 py-0.5 text-[10px] font-bold text-forest-900">
+                  <span className="absolute right-3 top-3 rounded-full bg-gold px-2 py-0.5 text-[11px] font-semibold text-forest-900">
                     {s.pending} to review
                   </span>
                 )}
@@ -2225,19 +2026,19 @@ function VerificationAdmin({
                   className={cn(
                     "grid h-11 w-11 place-items-center rounded-2xl transition-colors",
                     s.total > 0
-                      ? "bg-gradient-forest text-gold"
+                      ? "bg-forest-50 text-forest-600"
                       : "bg-muted text-muted-foreground"
                   )}
                 >
                   <Icon className="h-5 w-5" />
                 </span>
-                <p className="mt-3 font-display text-sm font-bold leading-snug text-forest">
+                <p className="mt-3 font-display text-sm font-semibold leading-snug text-forest-800">
                   {g.label}
                 </p>
                 <span className="mt-3 flex w-full items-center justify-between">
                   <span
                     className={cn(
-                      "rounded-full px-2.5 py-0.5 text-xs font-bold",
+                      "rounded-full px-2.5 py-0.5 text-xs font-semibold",
                       s.total > 0
                         ? "bg-forest-50 text-forest-700"
                         : "bg-muted text-muted-foreground"
@@ -2289,11 +2090,11 @@ function VerificationAdmin({
             setQ("");
             setOnly("all");
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
         >
           <ChevronLeft className="h-4 w-4" /> All services
         </button>
-        <h2 className="font-display text-lg font-bold text-forest">
+        <h2 className="font-display text-lg font-semibold text-forest-800">
           {group?.label ?? openGroup}
         </h2>
       </div>
@@ -2315,7 +2116,7 @@ function VerificationAdmin({
             className={cn(
               "rounded-lg border px-3 py-2 text-sm font-semibold transition-colors",
               only === k
-                ? "border-forest-600 bg-forest-50 text-forest"
+                ? "border-forest-600 bg-forest-50 text-forest-800"
                 : "border-border bg-card text-muted-foreground hover:text-forest"
             )}
           >
@@ -2338,25 +2139,25 @@ function VerificationAdmin({
       {inGroup.map((h) => (
         <div
           key={h.id}
-          className="rounded-2xl border border-border bg-card p-4 shadow-premium sm:p-5"
+          className="rounded-2xl border border-border bg-card p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-display text-base font-semibold text-forest">
+                <h3 className="font-display text-base font-semibold text-forest-800">
                   {h.title}
                 </h3>
                 {h.verified ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-forest-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-forest-600 px-2 py-0.5 text-[11px] font-semibold text-white">
                     <BadgeCheck className="h-3 w-3" /> Verified
                   </span>
                 ) : (
-                  <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-bold text-gold-700">
+                  <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[11px] font-semibold text-gold-700">
                     Unverified
                   </span>
                 )}
                 {h.featured && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-gold px-2 py-0.5 text-[10px] font-bold text-forest-900">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[11px] font-semibold text-forest-900">
                     <Star className="h-3 w-3" /> Featured
                   </span>
                 )}
@@ -2370,7 +2171,7 @@ function VerificationAdmin({
                 defaultValue={h.ranking_badge ?? ""}
                 onChange={(e) => onRanking(h.id, e.target.value)}
                 aria-label="Ranking badge"
-                className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest focus:outline-none"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest-800 focus:outline-none"
               >
                 {RANKING_OPTIONS.map((o) => (
                   <option key={o} value={o}>
@@ -2392,7 +2193,7 @@ function VerificationAdmin({
                   Companies) and, when featured, in the home page row.
                   Empty = no rank; those follow the ranked ones. */}
               {(
-                <label className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest">
+                <label className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest-800">
                   <span className="text-xs font-medium text-muted-foreground">Rank #</span>
                   <input
                     type="number"
@@ -2422,8 +2223,8 @@ function VerificationAdmin({
                 className={cn(
                   "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold",
                   h.featured
-                    ? "border border-border text-forest hover:bg-muted"
-                    : "bg-gradient-gold text-forest-900 shadow-soft hover:-translate-y-0.5"
+                    ? "border border-border text-forest-800 hover:bg-muted"
+                    : "bg-gold text-forest-900 hover:bg-gold-300"
                 )}
               >
                 <Star className={cn("h-4 w-4", h.featured && "fill-gold")} />
@@ -2435,7 +2236,7 @@ function VerificationAdmin({
                   "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold",
                   h.verified
                     ? "border border-border text-red-600 hover:bg-red-50"
-                    : "bg-gradient-forest text-white shadow-soft hover:-translate-y-0.5"
+                    : "bg-forest-600 text-white hover:bg-forest-700"
                 )}
               >
                 {h.verified ? (
@@ -2454,20 +2255,20 @@ function VerificationAdmin({
           <div className="mt-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
             <p>
               <span className="text-muted-foreground">Reg / license #: </span>
-              <span className="font-medium text-forest">
+              <span className="font-medium text-forest-800">
                 {h.reg_number || "—"}
               </span>
             </p>
             <p>
               <span className="text-muted-foreground">Owner CNIC: </span>
-              <span className="font-medium text-forest">
+              <span className="font-medium text-forest-800">
                 {h.owner_cnic || "—"}
               </span>
             </p>
             {h.address && (
               <p className="sm:col-span-2">
                 <span className="text-muted-foreground">Address: </span>
-                <span className="font-medium text-forest">{h.address}</span>
+                <span className="font-medium text-forest-800">{h.address}</span>
               </p>
             )}
           </div>
@@ -2557,7 +2358,7 @@ export function DestinationsAdmin({
     return (
       <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center">
         <MapPin className="mx-auto h-10 w-10 text-forest-600" />
-        <p className="mt-2 font-display text-lg font-semibold text-forest">
+        <p className="mt-2 font-display text-lg font-semibold text-forest-800">
           Connect the database to manage destinations
         </p>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -2574,10 +2375,10 @@ export function DestinationsAdmin({
       {/* Add form */}
       <form
         onSubmit={submit}
-        className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-premium sm:p-8"
+        className="space-y-4 rounded-2xl border border-border bg-card p-6 sm:p-8"
       >
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">
+          <h2 className="font-display text-lg font-semibold text-forest-800">
             Add a destination
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -2663,7 +2464,7 @@ export function DestinationsAdmin({
 
       {/* Existing destinations */}
       <div>
-        <h3 className="mb-3 font-display text-lg font-bold text-forest">
+        <h3 className="mb-3 font-display text-lg font-semibold text-forest-800">
           Current destinations{" "}
           <span className="text-sm font-normal text-muted-foreground">
             ({rows.length})
@@ -2678,7 +2479,7 @@ export function DestinationsAdmin({
             {rows.map((d) => (
               <div
                 key={d.id}
-                className="overflow-hidden rounded-2xl border border-border bg-card shadow-premium"
+                className="overflow-hidden rounded-2xl border border-border bg-card"
               >
                 <div className="flex items-center gap-3 p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2688,7 +2489,7 @@ export function DestinationsAdmin({
                     className="h-16 w-20 shrink-0 rounded-lg object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <h4 className="truncate font-display text-base font-semibold text-forest">
+                    <h4 className="truncate font-display text-base font-semibold text-forest-800">
                       {d.name}
                     </h4>
                     <p className="truncate text-xs text-muted-foreground">
@@ -2710,7 +2511,7 @@ export function DestinationsAdmin({
                       "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
                       editing === d.id
                         ? "bg-forest-600 text-white"
-                        : "text-forest hover:bg-muted"
+                        : "text-forest-800 hover:bg-muted"
                     )}
                   >
                     <Pencil className="h-4 w-4" />
@@ -2922,11 +2723,11 @@ function UsersTable() {
         <span className="shrink-0 text-xs text-muted-foreground">{filtered.length}</span>
       </label>
 
-      <div className="overflow-hidden rounded-3xl border border-border/70 bg-card shadow-premium">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
                 <th className="px-4 py-3 font-semibold">Name</th>
                 <th className="px-4 py-3 font-semibold">Email</th>
                 <th className="px-4 py-3 font-semibold">Role</th>
@@ -2951,7 +2752,7 @@ function UsersTable() {
               ) : (
                 filtered.map((u) => (
                   <tr key={u.id} className="border-b border-border last:border-0">
-                    <td className="px-4 py-3 font-medium text-forest">{u.full_name || "—"}</td>
+                    <td className="px-4 py-3 font-medium text-forest-800">{u.full_name || "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">{u.email || "—"}</td>
                     <td className="px-4 py-3">
                       <span className="rounded-full bg-forest-50 px-2.5 py-0.5 text-xs font-semibold capitalize text-forest-600">
@@ -3045,11 +2846,11 @@ function DeleteUserModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card shadow-premium-lg sm:rounded-3xl"
+        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-card shadow-premium-lg sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h3 className="font-display text-base font-bold text-red-600">Delete account</h3>
+          <h3 className="font-display text-base font-semibold text-red-600">Delete account</h3>
           <button onClick={onClose} aria-label="Close" className="text-muted-foreground hover:text-forest">
             <XCircle className="h-5 w-5" />
           </button>
@@ -3065,7 +2866,7 @@ function DeleteUserModal({
             </p>
           </div>
 
-          <label className="flex items-start gap-2 text-sm text-forest">
+          <label className="flex items-start gap-2 text-sm text-forest-800">
             <input
               type="checkbox"
               checked={alsoListings}
@@ -3110,13 +2911,13 @@ function DeleteUserModal({
             <button
               onClick={submit}
               disabled={!canDelete || busy}
-              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
             >
               {busy ? "Deleting…" : "Delete permanently"}
             </button>
             <button
               onClick={onClose}
-              className="rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-forest hover:bg-muted"
+              className="rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-forest-800 hover:bg-muted"
             >
               Cancel
             </button>

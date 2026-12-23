@@ -56,7 +56,7 @@ export function AdminServiceRequests() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-display text-xl font-bold text-forest">Additional Service Requests</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Additional Service Requests</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Existing providers asking to run another service from the same account.
         </p>
@@ -77,18 +77,18 @@ export function AdminServiceRequests() {
             return (
               <div
                 key={r.id}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-premium"
+                className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-border bg-card p-4"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-2.5 py-0.5 text-xs font-bold text-forest-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-2.5 py-0.5 text-xs font-semibold text-forest-700">
                       <LayoutGrid className="h-3.5 w-3.5" /> {label(r.category)}
                     </span>
-                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
                       Pending
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-forest">{r.owner_email}</p>
+                  <p className="mt-1 text-sm font-semibold text-forest-800">{r.owner_email}</p>
                   {r.note && (
                     <p className="mt-0.5 text-sm text-muted-foreground">{r.note}</p>
                   )}
@@ -101,7 +101,7 @@ export function AdminServiceRequests() {
                   <button
                     disabled={rowBusy}
                     onClick={() => decide(r, true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-forest-200 bg-forest-50 px-3 py-1.5 text-xs font-bold text-forest-700 hover:bg-forest-100 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-forest-200 bg-forest-50 px-3 py-1.5 text-xs font-semibold text-forest-700 hover:bg-forest-100 disabled:opacity-50"
                   >
                     {rowBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
                     Approve
@@ -109,7 +109,7 @@ export function AdminServiceRequests() {
                   <button
                     disabled={rowBusy}
                     onClick={() => decide(r, false)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50"
                   >
                     <XCircle className="h-3.5 w-3.5" /> Reject
                   </button>

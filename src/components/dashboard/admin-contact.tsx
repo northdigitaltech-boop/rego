@@ -57,7 +57,7 @@ export function AdminContact() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">Contact Page</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">Contact Page</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Everything travellers see on the Contact page — updates go live immediately.
           </p>
@@ -66,7 +66,7 @@ export function AdminContact() {
           href="/contact"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
         >
           <ExternalLink className="h-4 w-4" /> View page
         </a>
@@ -161,7 +161,7 @@ export function AdminContact() {
           ))}
           <button
             onClick={() => set("socials", [...c.socials, { platform: "facebook", href: "" }])}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
           >
             <Plus className="h-4 w-4" /> Add social link
           </button>
@@ -181,7 +181,7 @@ export function AdminContact() {
         </Button>
         <button
           onClick={() => setC(DEFAULT_CONTACT)}
-          className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest hover:bg-muted"
+          className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
         >
           Reset to defaults
         </button>
@@ -198,8 +198,8 @@ export function AdminContact() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl border border-border bg-card p-5 shadow-premium">
-      <h3 className="font-display text-base font-bold text-forest">{title}</h3>
+    <section className="rounded-2xl border border-border bg-card p-5">
+      <h3 className="font-display text-base font-semibold text-forest-800">{title}</h3>
       <div className="mt-3">{children}</div>
     </section>
   );

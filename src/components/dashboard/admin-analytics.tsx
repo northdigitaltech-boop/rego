@@ -97,7 +97,7 @@ function AnalyticsOverview({ onOpen }: { onOpen: (m: ModuleConfig) => void }) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-display text-xl font-bold text-forest">Analytics</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Analytics</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Every service in one place. Click a module to manage its owners, listings and approvals.
         </p>
@@ -119,23 +119,23 @@ function AnalyticsOverview({ onOpen }: { onOpen: (m: ModuleConfig) => void }) {
               disabled={!m.live}
               onClick={() => m.live && onOpen(m)}
               className={cn(
-                "group flex flex-col rounded-3xl border bg-card p-5 text-left shadow-premium transition-all",
+                "group flex flex-col rounded-2xl border bg-card p-5 text-left transition-all",
                 m.live
-                  ? "border-border/70 hover:-translate-y-1 hover:shadow-premium-lg"
+                  ? "border-border hover:border-forest-300"
                   : "cursor-not-allowed border-dashed border-border opacity-70"
               )}
             >
               <div className="flex items-center justify-between">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-forest text-gold">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-forest-50 text-forest-600">
                   <Icon className="h-6 w-6" />
                 </span>
                 {!m.live && (
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase text-muted-foreground">
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold capitalize text-muted-foreground">
                     Coming soon
                   </span>
                 )}
               </div>
-              <h3 className="mt-3 font-display text-base font-bold text-forest">{m.name}</h3>
+              <h3 className="mt-3 font-display text-base font-semibold text-forest-800">{m.name}</h3>
 
               {m.live ? (
                 <>
@@ -163,10 +163,10 @@ function AnalyticsOverview({ onOpen }: { onOpen: (m: ModuleConfig) => void }) {
 function Mini({ label, value, accent }: { label: string; value?: number; accent?: boolean }) {
   return (
     <div className="rounded-xl bg-muted/50 px-2.5 py-1.5">
-      <p className={cn("font-display text-lg font-bold", accent ? "text-gold-700" : "text-forest")}>
+      <p className={cn("font-display text-lg font-semibold", accent ? "text-gold-700" : "text-forest-800")}>
         {value ?? "…"}
       </p>
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -249,11 +249,11 @@ function ModuleTable({ module, onBack }: { module: ModuleConfig; onBack: () => v
         </button>
       </div>
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-forest text-gold">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-forest-50 text-forest-600">
           <Icon className="h-6 w-6" />
         </span>
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">{module.name}</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">{module.name}</h2>
           <p className="text-sm text-muted-foreground">Manage owners, listings and approvals.</p>
         </div>
       </div>
@@ -269,13 +269,13 @@ function ModuleTable({ module, onBack }: { module: ModuleConfig; onBack: () => v
 
       {/* Action buttons */}
       <div className="flex flex-wrap gap-2">
-        <a href={module.addHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-lg bg-gradient-gold px-3.5 py-2 text-sm font-semibold text-forest-900 shadow-soft hover:-translate-y-0.5">
+        <a href={module.addHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-2 text-sm font-semibold text-forest-900 hover:bg-gold-300">
           <Plus className="h-4 w-4" /> Add New
         </a>
-        <button onClick={() => setStatus("pending")} className="rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest hover:bg-muted">View Pending</button>
-        <button onClick={() => setStatus("approved")} className="rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest hover:bg-muted">Approved</button>
-        <button onClick={() => setStatus("suspended")} className="rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest hover:bg-muted">Suspended</button>
-        <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest hover:bg-muted">
+        <button onClick={() => setStatus("pending")} className="rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest-800 hover:bg-muted">View Pending</button>
+        <button onClick={() => setStatus("approved")} className="rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest-800 hover:bg-muted">Approved</button>
+        <button onClick={() => setStatus("suspended")} className="rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest-800 hover:bg-muted">Suspended</button>
+        <button onClick={exportCsv} className="flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest-800 hover:bg-muted">
           <Download className="h-4 w-4" /> Export
         </button>
       </div>
@@ -288,21 +288,21 @@ function ModuleTable({ module, onBack }: { module: ModuleConfig; onBack: () => v
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name, owner email, city, category…"
-            className="w-full bg-transparent text-sm text-forest focus:outline-none"
+            className="w-full bg-transparent text-sm text-forest-800 focus:outline-none"
           />
         </label>
-        <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-forest">
+        <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-forest-800">
           {STATUS_FILTERS.map((sx) => (
             <option key={sx} value={sx}>{sx === "all" ? "All status" : sx}</option>
           ))}
         </select>
-        <select value={city} onChange={(e) => setCity(e.target.value)} className="max-w-[10rem] rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-forest">
+        <select value={city} onChange={(e) => setCity(e.target.value)} className="max-w-[10rem] rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-forest-800">
           <option value="all">All cities</option>
           {cities.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
         </select>
-        <select value={verified} onChange={(e) => setVerified(e.target.value as typeof verified)} className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-forest">
+        <select value={verified} onChange={(e) => setVerified(e.target.value as typeof verified)} className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-forest-800">
           <option value="all">All</option>
           <option value="yes">Verified</option>
           <option value="no">Unverified</option>
@@ -310,10 +310,10 @@ function ModuleTable({ module, onBack }: { module: ModuleConfig; onBack: () => v
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-premium">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
               <th className="px-3 py-3 font-semibold">Business</th>
               <th className="px-3 py-3 font-semibold">Owner</th>
               <th className="px-3 py-3 font-semibold">City</th>
@@ -335,12 +335,12 @@ function ModuleTable({ module, onBack }: { module: ModuleConfig; onBack: () => v
             ) : (
               filtered.map((r) => (
                 <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                  <td className="px-3 py-3 font-semibold text-forest">{r.business || "—"}</td>
+                  <td className="px-3 py-3 font-semibold text-forest-800">{r.business || "—"}</td>
                   <td className="px-3 py-3 text-muted-foreground">{r.ownerEmail || "—"}</td>
                   <td className="px-3 py-3 text-muted-foreground">{r.city || "—"}</td>
                   <td className="px-3 py-3 text-muted-foreground">{r.category || "—"}</td>
                   {module.metricLabel !== "—" && module.metricLabel !== "" && (
-                    <td className="px-3 py-3 text-forest">{r.metric || "—"}</td>
+                    <td className="px-3 py-3 text-forest-800">{r.metric || "—"}</td>
                   )}
                   <td className="px-3 py-3"><StatusPill status={r.status} /></td>
                   <td className="px-3 py-3">
@@ -394,9 +394,9 @@ function ModuleTable({ module, onBack }: { module: ModuleConfig; onBack: () => v
 
 function Stat({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
   return (
-    <div className="rounded-2xl border border-border/70 bg-card p-4 shadow-premium">
-      <p className={cn("font-display text-2xl font-bold", accent ? "text-gold-700" : "text-forest")}>{value}</p>
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <p className={cn("font-display text-2xl font-semibold", accent ? "text-gold-700" : "text-forest-800")}>{value}</p>
+      <p className="text-[11px] text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -409,7 +409,7 @@ function StatusPill({ status }: { status: string }) {
     suspended: "bg-amber-100 text-amber-700",
   };
   return (
-    <span className={cn("rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase", map[status] ?? "bg-muted text-muted-foreground")}>
+    <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize", map[status] ?? "bg-muted text-muted-foreground")}>
       {status}
     </span>
   );
@@ -428,7 +428,7 @@ function IconBtn({
   href?: string;
   disabled?: boolean;
 }) {
-  const cls = "grid h-8 w-8 place-items-center rounded-lg border border-border bg-card text-forest transition-colors hover:bg-muted disabled:opacity-50";
+  const cls = "grid h-8 w-8 place-items-center rounded-lg border border-border bg-card text-forest-800 transition-colors hover:bg-muted disabled:opacity-50";
   if (href) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" title={title} aria-label={title} className={cls}>

@@ -11,7 +11,7 @@ import { getAboutContent, saveAboutContent, defaultAboutContent, type AboutConte
 function Field({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="auth-input" />
     </label>
   );
@@ -19,7 +19,7 @@ function Field({ label, value, onChange, placeholder }: { label: string; value: 
 function Area({ label, value, onChange, rows = 3 }: { label: string; value: string; onChange: (v: string) => void; rows?: number }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <textarea value={value} rows={rows} onChange={(e) => onChange(e.target.value)} className="auth-input resize-y" />
     </label>
   );
@@ -28,7 +28,7 @@ function StrList({ label, items, onChange, area }: { label: string; items: strin
   const set = (i: number, v: string) => onChange(items.map((x, j) => (j === i ? v : x)));
   return (
     <div>
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <div className="space-y-2">
         {items.map((it, i) => (
           <div key={i} className="flex gap-2">
@@ -51,8 +51,8 @@ function StrList({ label, items, onChange, area }: { label: string; items: strin
 }
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border/70 bg-card p-5 shadow-soft">
-      <h3 className="mb-4 font-display text-sm font-bold uppercase tracking-wide text-forest">{title}</h3>
+    <section className="rounded-2xl border border-border bg-card p-5">
+      <h3 className="mb-4 font-display text-sm font-semibold text-forest-800">{title}</h3>
       <div className="space-y-3">{children}</div>
     </section>
   );
@@ -95,7 +95,7 @@ export function AdminAbout() {
       {/* Header + actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">About Page Content</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">About Page Content</h2>
           <p className="text-sm text-muted-foreground">Edit the public About Us section. Changes go live within a minute.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -134,7 +134,7 @@ export function AdminAbout() {
         {/* 3. Founder card */}
         <Card title="Founder Profile Card">
           <div>
-            <span className="mb-1 block text-xs font-semibold text-forest">Founder photo</span>
+            <span className="mb-1 block text-xs font-semibold text-forest-800">Founder photo</span>
             <AvatarUpload folder="site" value={content.founder.photo} onChange={(url) => patch((d) => { d.founder.photo = url; })} />
           </div>
           <Field label="Name" value={content.founder.name} onChange={(v) => patch((d) => { d.founder.name = v; })} />
@@ -221,7 +221,7 @@ export function AdminAbout() {
               <Field label={`Service ${i + 1} name`} value={s.name} onChange={(v) => patch((d) => { d.ecosystem.services[i].name = v; })} />
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-forest">Status</span>
+                  <span className="mb-1 block text-xs font-semibold text-forest-800">Status</span>
                   <select value={s.status} onChange={(e) => patch((d) => { d.ecosystem.services[i].status = e.target.value as "active" | "soon"; })} className="auth-input">
                     <option value="active">Active (highlighted)</option>
                     <option value="soon">Coming soon</option>

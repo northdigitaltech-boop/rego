@@ -61,7 +61,7 @@ export function AdminCoworking() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-xl font-bold text-forest">Co-working Spaces</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Co-working Spaces</h2>
         <div className="inline-flex rounded-xl border border-border bg-card p-1">
           {(["spaces", "bookings"] as View[]).map((v) => (
             <button
@@ -69,7 +69,7 @@ export function AdminCoworking() {
               onClick={() => setView(v)}
               className={cn(
                 "rounded-lg px-4 py-1.5 text-sm font-semibold capitalize transition-colors",
-                view === v ? "bg-gradient-forest text-white" : "text-forest hover:bg-muted"
+                view === v ? "bg-forest-600 text-white" : "text-forest-800 hover:bg-muted"
               )}
             >
               {v}
@@ -132,7 +132,7 @@ function SpacesTable({
   });
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-premium">
+    <div className="rounded-2xl border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border p-4">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search spaces…" className="w-full bg-transparent text-sm focus:outline-none" />
@@ -141,7 +141,7 @@ function SpacesTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="p-3">Space</th>
               <th className="p-3">Owner</th>
               <th className="p-3">City</th>
@@ -160,7 +160,7 @@ function SpacesTable({
                 return (
                   <tr key={s.id} className="border-b border-border/60">
                     <td className="p-3">
-                      <div className="flex items-center gap-1.5 font-semibold text-forest">
+                      <div className="flex items-center gap-1.5 font-semibold text-forest-800">
                         {s.name}
                         {s.verified && <BadgeCheck className="h-3.5 w-3.5 text-gold" />}
                       </div>
@@ -180,12 +180,12 @@ function SpacesTable({
                     </td>
                     <td className="p-3">
                       <div className="flex flex-wrap items-center justify-end gap-1">
-                        <a href={`/coworking/${s.id}`} target="_blank" rel="noopener noreferrer" title="View" className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"><ExternalLink className="h-3.5 w-3.5" /></a>
-                        <button title="Edit" onClick={() => onEdit(s)} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"><Pencil className="h-3.5 w-3.5" /></button>
+                        <a href={`/coworking/${s.id}`} target="_blank" rel="noopener noreferrer" title="View" className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"><ExternalLink className="h-3.5 w-3.5" /></a>
+                        <button title="Edit" onClick={() => onEdit(s)} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"><Pencil className="h-3.5 w-3.5" /></button>
                         {s.status !== "approved" && <button title="Approve" disabled={busy} onClick={() => act(s.id, () => setCoworkingStatus(s.id, "approved"))} className="rounded-md border border-forest-200 bg-forest-50 p-1.5 text-forest-600 hover:bg-forest-100"><CheckCircle2 className="h-3.5 w-3.5" /></button>}
                         {s.status !== "rejected" && <button title="Reject" disabled={busy} onClick={() => act(s.id, () => setCoworkingStatus(s.id, "rejected"))} className="rounded-md border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"><XCircle className="h-3.5 w-3.5" /></button>}
-                        <button title={s.verified ? "Unverify" : "Verify"} disabled={busy} onClick={() => act(s.id, () => setCoworkingVerified(s.id, !s.verified))} className={cn("rounded-md border p-1.5", s.verified ? "border-gold/40 bg-gold/15 text-gold-700" : "border-border text-forest hover:bg-muted")}><BadgeCheck className="h-3.5 w-3.5" /></button>
-                        {s.status !== "suspended" && <button title="Suspend" disabled={busy} onClick={() => act(s.id, () => setCoworkingStatus(s.id, "suspended"))} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"><Ban className="h-3.5 w-3.5" /></button>}
+                        <button title={s.verified ? "Unverify" : "Verify"} disabled={busy} onClick={() => act(s.id, () => setCoworkingVerified(s.id, !s.verified))} className={cn("rounded-md border p-1.5", s.verified ? "border-gold/40 bg-gold/15 text-gold-700" : "border-border text-forest-800 hover:bg-muted")}><BadgeCheck className="h-3.5 w-3.5" /></button>
+                        {s.status !== "suspended" && <button title="Suspend" disabled={busy} onClick={() => act(s.id, () => setCoworkingStatus(s.id, "suspended"))} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"><Ban className="h-3.5 w-3.5" /></button>}
                         <button title="Delete" disabled={busy} onClick={() => { if (window.confirm(`Delete “${s.name}”?`)) act(s.id, () => deleteCoworking(s.id)); }} className="rounded-md border border-red-200 p-1.5 text-red-600 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>
                     </td>
@@ -215,7 +215,7 @@ function BookingsTable({
       .includes(q.toLowerCase())
   );
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-premium">
+    <div className="rounded-2xl border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border p-4">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search bookings…" className="w-full bg-transparent text-sm focus:outline-none" />
@@ -224,7 +224,7 @@ function BookingsTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="p-3">Space</th>
               <th className="p-3">Customer</th>
               <th className="p-3">Phone</th>
@@ -240,7 +240,7 @@ function BookingsTable({
             ) : (
               rows.map((b) => (
                 <tr key={b.id} className="border-b border-border/60">
-                  <td className="p-3 font-semibold text-forest">{b.space_name || "—"}</td>
+                  <td className="p-3 font-semibold text-forest-800">{b.space_name || "—"}</td>
                   <td className="p-3 text-muted-foreground">{b.customer_name || "—"}</td>
                   <td className="p-3 text-muted-foreground">{b.customer_phone || "—"}</td>
                   <td className="p-3 text-muted-foreground">{planName(b.plan_type || "")}</td>
@@ -297,9 +297,9 @@ function EditSpaceModal({
   };
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-6 shadow-premium-lg">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-premium-lg">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-lg font-bold text-forest">Edit space</h3>
+          <h3 className="font-display text-lg font-semibold text-forest-800">Edit space</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-forest"><X className="h-5 w-5" /></button>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">

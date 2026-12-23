@@ -95,7 +95,7 @@ export function ApprovalQueue({
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-muted/30 py-16 text-center">
           <CheckCircle2 className="mx-auto h-10 w-10 text-forest-600" />
-          <p className="mt-2 font-display text-lg font-semibold text-forest">
+          <p className="mt-2 font-display text-lg font-semibold text-forest-800">
             {emptyTitle}
           </p>
           <p className="text-sm text-muted-foreground">{emptyLine}</p>
@@ -118,7 +118,7 @@ export function ApprovalQueue({
                     />
                   )}
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-forest">{item.title}</p>
+                    <p className="truncate font-semibold text-forest-800">{item.title}</p>
                     <p className="mt-0.5 break-all text-xs text-muted-foreground">
                       {item.kind}
                       {item.ownerEmail ? ` · ${item.ownerEmail}` : ""}

@@ -79,12 +79,12 @@ export function AdminTeamMessages() {
   const waiting = Object.values(unread).reduce((a, b) => a + b, 0);
 
   return (
-    <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-premium">
-      <h2 className="flex items-center gap-2 font-display text-xl font-bold text-forest">
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-forest-800">
         <Users className="h-5 w-5" />
         Your team
         {waiting > 0 && (
-          <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
+          <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
             {waiting} unread
           </span>
         )}
@@ -119,13 +119,13 @@ export function AdminTeamMessages() {
               >
                 <MessageSquare className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold text-forest">{who}</span>
+                  <span className="block truncate font-semibold text-forest-800">{who}</span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {m.employee_code}
                   </span>
                 </span>
                 {n > 0 && (
-                  <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white">
                     {n}
                   </span>
                 )}

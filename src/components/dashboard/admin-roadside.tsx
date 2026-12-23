@@ -83,7 +83,7 @@ export function AdminRoadside() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-xl font-bold text-forest">Roadside Assistance</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Roadside Assistance</h2>
         <div className="inline-flex rounded-xl border border-border bg-card p-1">
           {(["providers", "requests"] as View[]).map((v) => (
             <button
@@ -91,7 +91,7 @@ export function AdminRoadside() {
               onClick={() => setView(v)}
               className={cn(
                 "rounded-lg px-4 py-1.5 text-sm font-semibold capitalize transition-colors",
-                view === v ? "bg-gradient-forest text-white" : "text-forest hover:bg-muted"
+                view === v ? "bg-forest-600 text-white" : "text-forest-800 hover:bg-muted"
               )}
             >
               {v}
@@ -168,7 +168,7 @@ function ProvidersTable({
   });
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-premium">
+    <div className="rounded-2xl border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border p-4">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input
@@ -183,7 +183,7 @@ function ProvidersTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="p-3">Provider</th>
               <th className="p-3">Owner</th>
               <th className="p-3">Services</th>
@@ -208,7 +208,7 @@ function ProvidersTable({
                 return (
                   <tr key={p.id} className="border-b border-border/60 align-top">
                     <td className="p-3">
-                      <div className="flex items-center gap-1.5 font-semibold text-forest">
+                      <div className="flex items-center gap-1.5 font-semibold text-forest-800">
                         {p.business_name}
                         {p.verified && <BadgeCheck className="h-3.5 w-3.5 text-gold" />}
                       </div>
@@ -218,7 +218,7 @@ function ProvidersTable({
                     <td className="p-3">
                       <div className="flex max-w-[180px] flex-wrap gap-1">
                         {(servicesByProvider.get(p.id) ?? []).map((s) => (
-                          <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-forest">
+                          <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-forest-800">
                             {s}
                           </span>
                         ))}
@@ -241,11 +241,11 @@ function ProvidersTable({
                           target="_blank"
                           rel="noopener noreferrer"
                           title="View public profile"
-                          className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"
+                          className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                         </a>
-                        <button title="Edit" onClick={() => onEdit(p)} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted">
+                        <button title="Edit" onClick={() => onEdit(p)} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted">
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
                         {p.status !== "approved" && (
@@ -258,11 +258,11 @@ function ProvidersTable({
                             <XCircle className="h-3.5 w-3.5" />
                           </button>
                         )}
-                        <button title={p.verified ? "Unverify" : "Verify"} disabled={busy} onClick={() => act(p.id, () => setRoadsideProviderVerified(p.id, !p.verified))} className={cn("rounded-md border p-1.5", p.verified ? "border-gold/40 bg-gold/15 text-gold-700" : "border-border text-forest hover:bg-muted")}>
+                        <button title={p.verified ? "Unverify" : "Verify"} disabled={busy} onClick={() => act(p.id, () => setRoadsideProviderVerified(p.id, !p.verified))} className={cn("rounded-md border p-1.5", p.verified ? "border-gold/40 bg-gold/15 text-gold-700" : "border-border text-forest-800 hover:bg-muted")}>
                           <BadgeCheck className="h-3.5 w-3.5" />
                         </button>
                         {p.status !== "suspended" && (
-                          <button title="Suspend" disabled={busy} onClick={() => act(p.id, () => setRoadsideProviderStatus(p.id, "suspended"))} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted">
+                          <button title="Suspend" disabled={busy} onClick={() => act(p.id, () => setRoadsideProviderStatus(p.id, "suspended"))} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted">
                             <Ban className="h-3.5 w-3.5" />
                           </button>
                         )}
@@ -310,7 +310,7 @@ function RequestsTable({
   });
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-premium">
+    <div className="rounded-2xl border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border p-4">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input
@@ -324,7 +324,7 @@ function RequestsTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[900px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="p-3">Request</th>
               <th className="p-3">Customer</th>
               <th className="p-3">Phone</th>
@@ -346,7 +346,7 @@ function RequestsTable({
             ) : (
               rows.map((r) => (
                 <tr key={r.id} className="border-b border-border/60">
-                  <td className="p-3 font-semibold tracking-wider text-forest">{r.request_number}</td>
+                  <td className="p-3 font-semibold tracking-wider text-forest-800">{r.request_number}</td>
                   <td className="p-3 text-muted-foreground">{r.customer_name || "—"}</td>
                   <td className="p-3 text-muted-foreground">{r.customer_phone || "—"}</td>
                   <td className="p-3 text-muted-foreground">{serviceName(r.service_type || "")}</td>
@@ -357,7 +357,7 @@ function RequestsTable({
                     {new Date(r.created_at).toLocaleDateString("en-GB")}
                   </td>
                   <td className="p-3 text-right">
-                    <button onClick={() => onView(r)} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted">
+                    <button onClick={() => onView(r)} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted">
                       <Eye className="h-3.5 w-3.5" />
                     </button>
                   </td>
@@ -427,9 +427,9 @@ function EditProviderModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-6 shadow-premium-lg">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-premium-lg">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-lg font-bold text-forest">Edit provider</h3>
+          <h3 className="font-display text-lg font-semibold text-forest-800">Edit provider</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-forest">
             <X className="h-5 w-5" />
           </button>
@@ -449,7 +449,7 @@ function EditProviderModal({
               <option value="offline">Offline</option>
             </select>
           </L>
-          <label className="flex items-center gap-2 pt-6 text-sm font-semibold text-forest">
+          <label className="flex items-center gap-2 pt-6 text-sm font-semibold text-forest-800">
             <input type="checkbox" checked={is247} onChange={(e) => setIs247(e.target.checked)} className="h-4 w-4" /> 24/7 emergency
           </label>
         </div>
@@ -479,10 +479,10 @@ function RequestDetailModal({
   const r = request;
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-6 shadow-premium-lg">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-premium-lg">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-display text-lg font-bold text-forest">Request {r.request_number}</h3>
+            <h3 className="font-display text-lg font-semibold text-forest-800">Request {r.request_number}</h3>
             <ReqStatusBadge status={r.status} />
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-forest">
@@ -538,7 +538,7 @@ function KV({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted-foreground">{k}</dt>
-      <dd className="text-right font-medium capitalize text-forest">{v}</dd>
+      <dd className="text-right font-medium capitalize text-forest-800">{v}</dd>
     </div>
   );
 }

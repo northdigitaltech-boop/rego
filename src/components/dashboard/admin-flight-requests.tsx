@@ -152,7 +152,7 @@ export function AdminFlightRequests() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-bold text-forest">Flight requests</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">Flight requests</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Travellers who picked a flight on Rego and asked the team to book it.
           </p>
@@ -166,13 +166,13 @@ export function AdminFlightRequests() {
               className={cn(
                 "rounded-full px-4 py-1.5 text-sm font-semibold",
                 filter === f
-                  ? "bg-gradient-forest text-white shadow-soft"
-                  : "border border-border bg-card text-forest hover:bg-muted"
+                  ? "bg-forest-600 text-white"
+                  : "border border-border bg-card text-forest-800 hover:bg-muted"
               )}
             >
               {f === "open" ? "Open" : "All"}
               {f === "open" && waiting > 0 && (
-                <span className="ml-2 rounded-full bg-gold px-1.5 text-[10px] font-bold text-forest-900">
+                <span className="ml-2 rounded-full bg-gold px-1.5 text-[11px] font-semibold text-forest-900">
                   {waiting}
                 </span>
               )}
@@ -194,9 +194,9 @@ export function AdminFlightRequests() {
       )}
 
       {shown.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-border bg-muted/40 py-16 text-center">
+        <div className="rounded-2xl border border-dashed border-border bg-muted/40 py-16 text-center">
           <Plane className="mx-auto h-9 w-9 text-forest-600/50" />
-          <p className="mt-3 font-semibold text-forest">
+          <p className="mt-3 font-semibold text-forest-800">
             {filter === "open" ? "Nothing waiting" : "No requests yet"}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -222,7 +222,7 @@ export function AdminFlightRequests() {
                 >
                   <span
                     className={cn(
-                      "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide",
+                      "rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize",
                       STATUS_TONE[r.status] ?? "bg-muted text-muted-foreground"
                     )}
                   >
@@ -230,7 +230,7 @@ export function AdminFlightRequests() {
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-forest">
+                    <span className="block truncate font-semibold text-forest-800">
                       {r.origin} → {r.destination}
                       <span className="ml-2 font-normal text-muted-foreground">
                         {formatDateShort(`${r.departure_date}T00:00:00Z`)}
@@ -242,14 +242,14 @@ export function AdminFlightRequests() {
                   </span>
 
                   {r.quoted_total !== null && r.quoted_currency && (
-                    <span className="shrink-0 font-display text-sm font-bold text-forest">
+                    <span className="shrink-0 font-display text-sm font-semibold text-forest-800">
                       {formatMoney({ amount: r.quoted_total, currency: r.quoted_currency })}
                     </span>
                   )}
 
                   {/* Age, not date. Three days waiting is the fact that matters. */}
                   {r.status === "new" && days >= 1 && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-50 px-2 py-1 text-[10px] font-bold text-red-700">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700">
                       <Clock className="h-3 w-3" />
                       {days}d waiting
                     </span>
@@ -259,7 +259,7 @@ export function AdminFlightRequests() {
                 {open && (
                   <div className="space-y-4 border-t border-border bg-muted/20 px-4 py-4">
                     {offer?.isMock && (
-                      <p className="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900">
+                      <p className="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-xs font-semibold text-amber-900">
                         <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
                         This itinerary came from mock data. Treat the route and
                         dates as what the customer wants — not as a real fare.
@@ -288,7 +288,7 @@ export function AdminFlightRequests() {
 
                     {r.notes && (
                       <p className="rounded-xl bg-card p-3 text-sm text-muted-foreground">
-                        <span className="font-semibold text-forest">Customer note: </span>
+                        <span className="font-semibold text-forest-800">Customer note: </span>
                         {r.notes}
                       </p>
                     )}
@@ -296,13 +296,13 @@ export function AdminFlightRequests() {
                     {/* ---- the flight they chose ---- */}
                     {out && (
                       <div className="rounded-xl border border-border bg-card p-3">
-                        <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                           <MapPin className="h-3.5 w-3.5" /> What they picked
                         </p>
                         <ol className="space-y-1.5 text-sm">
                           {out.segments.map((s) => (
-                            <li key={s.id} className="text-forest">
-                              <span className="font-bold">
+                            <li key={s.id} className="text-forest-800">
+                              <span className="font-semibold">
                                 {s.carrierCode}
                                 {s.flightNumber}
                               </span>{" "}
@@ -354,7 +354,7 @@ function RequestActions({
     <div className="rounded-xl border border-border bg-card p-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">
             Confirmed price (PKR)
           </span>
           <input
@@ -367,7 +367,7 @@ function RequestActions({
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">
             Airline reference (PNR)
           </span>
           <input
@@ -380,7 +380,7 @@ function RequestActions({
       </div>
 
       <label className="mt-3 block">
-        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="mb-1 block text-[11px] font-semibold text-muted-foreground">
           Note to the customer
         </span>
         <textarea
@@ -402,10 +402,10 @@ function RequestActions({
             className={cn(
               "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-40",
               s.id === "booked"
-                ? "bg-gradient-forest text-white"
+                ? "bg-forest-600 text-white"
                 : s.id === "declined"
                   ? "border border-border text-red-600 hover:bg-red-50"
-                  : "border border-border text-forest hover:bg-muted"
+                  : "border border-border text-forest-800 hover:bg-muted"
             )}
           >
             {s.label}
@@ -434,10 +434,10 @@ function Fact({
 }) {
   return (
     <div>
-      <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
         <Icon className="h-3 w-3" /> {label}
       </p>
-      <p className="text-sm text-forest">{children}</p>
+      <p className="text-sm text-forest-800">{children}</p>
     </div>
   );
 }

@@ -279,21 +279,21 @@ export function AdminBroadcast() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-display text-xl font-bold text-forest">Send Notification / Reminder</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Send Notification / Reminder</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Email a reminder or recommendations to everyone who registered on Rego. Attach current
           top-rated picks automatically. Always send a test to yourself first.
         </p>
       </div>
 
-      <div className="rounded-3xl border border-border bg-card p-5 shadow-premium">
+      <div className="rounded-2xl border border-border bg-card p-5">
         {/* Templates */}
         <div className="flex flex-wrap gap-2">
           {TEMPLATES.map((t) => (
             <button
               key={t.label}
               onClick={() => applyTemplate(t)}
-              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-forest hover:border-gold/60 hover:text-gold"
+              className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-forest-800 hover:border-gold/60 hover:text-gold"
             >
               {t.label}
             </button>
@@ -324,14 +324,14 @@ export function AdminBroadcast() {
         </label>
 
         <div className="mt-4 grid gap-2 rounded-2xl border border-border bg-muted/20 p-3 sm:grid-cols-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">
+          <span className="text-xs font-semibold text-muted-foreground sm:col-span-2">
             Channels
           </span>
-          <label className="flex items-center gap-2 text-sm text-forest">
+          <label className="flex items-center gap-2 text-sm text-forest-800">
             <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} />
             <Send className="h-4 w-4 text-forest-600" /> Send as email
           </label>
-          <label className="flex items-center gap-2 text-sm text-forest">
+          <label className="flex items-center gap-2 text-sm text-forest-800">
             <input type="checkbox" checked={sendInApp} onChange={(e) => setSendInApp(e.target.checked)} />
             <Megaphone className="h-4 w-4 text-forest-600" /> Show as in-site notification (bell)
           </label>
@@ -339,7 +339,7 @@ export function AdminBroadcast() {
 
         {/* ---------------- Audience ---------------- */}
         <div className="mt-4 rounded-2xl border border-border bg-muted/30 p-4">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-forest">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-forest-800">
             <Users className="h-4 w-4 text-forest-600" /> Send to
           </p>
 
@@ -357,7 +357,7 @@ export function AdminBroadcast() {
                     : "border-border bg-card hover:border-forest/40"
                 )}
               >
-                <span className="block text-sm font-semibold text-forest">
+                <span className="block text-sm font-semibold text-forest-800">
                   {a.label}
                 </span>
                 <span className="block text-[11px] text-muted-foreground">
@@ -416,12 +416,12 @@ export function AdminBroadcast() {
         </div>
 
         <div className="mt-3 space-y-2">
-          <label className="flex items-center gap-2 text-sm text-forest">
+          <label className="flex items-center gap-2 text-sm text-forest-800">
             <input type="checkbox" checked={includeRecs} onChange={(e) => setIncludeRecs(e.target.checked)} />
             <Sparkles className="h-4 w-4 text-gold" />
             Attach current top-rated recommendations as cards
           </label>
-          <label className="flex items-center gap-2 text-sm text-forest">
+          <label className="flex items-center gap-2 text-sm text-forest-800">
             <input type="checkbox" checked={includeAdmins} onChange={(e) => setIncludeAdmins(e.target.checked)} />
             Also send to admin accounts
           </label>

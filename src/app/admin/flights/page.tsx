@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Percent, Plane } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Percent, Plane } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { AdminShell } from "@/components/admin/admin-shell";
 import { useAuth } from "@/components/auth/auth-context";
 import { AdminFlightRequests } from "@/components/dashboard/admin-flight-requests";
 import { AdminFlightMarkup } from "@/components/dashboard/admin-flight-markup";
@@ -35,7 +37,12 @@ const TABS: { id: Tab; label: string; icon: typeof Plane }[] = [
 ];
 
 export default function AdminFlightsPage() {
-  const { user, ready } = useAuth();
+  const { user, ready, logout } = useAuth();
+  const router = useRouter();
+  const signOut = () => {
+    logout();
+    router.push("/");
+  };
   const [tab, setTab] = React.useState<Tab>("requests");
 
   if (!ready) {
@@ -62,7 +69,7 @@ export default function AdminFlightsPage() {
             </p>
             <Link
               href="/"
-              className="mt-4 inline-block rounded-xl bg-gradient-forest px-5 py-2.5 text-sm font-bold text-white"
+              className="mt-4 inline-block rounded-xl bg-forest-600 px-5 py-2.5 text-sm font-semibold text-white"
             >
               Back to Rego
             </Link>
@@ -74,44 +81,31 @@ export default function AdminFlightsPage() {
   }
 
   return (
-    <>
-      <Navbar />
-      <main className="min-h-screen bg-background">
-        <div className="container-px py-8">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-600 hover:text-gold"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back to admin
-          </Link>
+    <AdminShell active="flights" startOnContent user={user} onSignOut={signOut}>
+      <div role="tablist" aria-label="Flights" className="mb-6 inline-flex gap-1 rounded-xl border border-border bg-white p-1">
+        {TABS.map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors",
+                tab === t.id ? "bg-forest-50 text-forest-800" : "text-muted-foreground hover:text-forest-800"
+              )}
+            >
+              <Icon className="h-4 w-4" strokeWidth={1.75} />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
 
-          <div className="mt-4 mb-6 flex flex-wrap gap-2">
-            {TABS.map((t) => {
-              const Icon = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id)}
-                  className={cn(
-                    "inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors",
-                    tab === t.id
-                      ? "bg-gradient-forest text-white shadow-soft"
-                      : "border border-border bg-card text-forest hover:bg-muted"
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {tab === "requests" && <AdminFlightRequests />}
-          {tab === "markup" && <AdminFlightMarkup />}
-        </div>
-      </main>
-      <Footer />
-    </>
+      {tab === "requests" && <AdminFlightRequests />}
+      {tab === "markup" && <AdminFlightMarkup />}
+    </AdminShell>
   );
 }

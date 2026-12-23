@@ -24,8 +24,8 @@ import { ChevronLeft } from "lucide-react";
  * inside the <aside> drills into the content view — so individual nav buttons
  * don't need to be modified.
  */
-export function useDashboardDrill() {
-  const [view, setView] = React.useState<"menu" | "content">("menu");
+export function useDashboardDrill(initial: "menu" | "content" = "menu") {
+  const [view, setView] = React.useState<"menu" | "content">(initial);
 
   const gridProps = {
     "data-view": view,
@@ -35,7 +35,7 @@ export function useDashboardDrill() {
     },
   };
 
-  return { view, back: () => setView("menu"), gridProps };
+  return { view, back: () => setView("menu"), open: () => setView("content"), gridProps };
 }
 
 export function DashboardBack({ onClick }: { onClick: () => void }) {

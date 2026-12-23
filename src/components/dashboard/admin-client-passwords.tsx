@@ -74,7 +74,7 @@ export function AdminClientPasswords() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-display text-xl font-bold text-forest">Password Update — Clients</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Password Update — Clients</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Search a client and reset their password, email or phone. Every change is logged.
         </p>
@@ -86,14 +86,14 @@ export function AdminClientPasswords() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search by name, email, phone, user ID or business name…"
-          className="w-full bg-transparent text-sm text-forest focus:outline-none"
+          className="w-full bg-transparent text-sm text-forest-800 focus:outline-none"
         />
       </label>
 
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-premium">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border bg-muted/50 text-left text-xs text-muted-foreground">
               <th className="px-3 py-3 font-semibold">Name</th>
               <th className="px-3 py-3 font-semibold">Email</th>
               <th className="px-3 py-3 font-semibold">Phone</th>
@@ -111,18 +111,18 @@ export function AdminClientPasswords() {
             ) : (
               filtered.map((r) => (
                 <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/30">
-                  <td className="px-3 py-3 font-semibold text-forest">{r.full_name || "—"}</td>
+                  <td className="px-3 py-3 font-semibold text-forest-800">{r.full_name || "—"}</td>
                   <td className="px-3 py-3 text-muted-foreground">{r.email || "—"}</td>
                   <td className="px-3 py-3 text-muted-foreground">{r.phone || "—"}</td>
                   <td className="px-3 py-3">
-                    <span className="rounded-full bg-forest-50 px-2 py-0.5 text-[10px] font-bold uppercase text-forest-700">{r.role || "customer"}</span>
+                    <span className="rounded-full bg-forest-50 px-2 py-0.5 text-[11px] font-semibold capitalize text-forest-700">{r.role || "customer"}</span>
                   </td>
                   <td className="px-3 py-3 text-muted-foreground">{biz[(r.email ?? "").toLowerCase()] || "—"}</td>
                   <td className="px-3 py-3 text-xs text-muted-foreground">{(r.created_at || "").slice(0, 10)}</td>
                   <td className="px-3 py-3 text-right">
                     <button
                       onClick={() => setSelected(r)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-forest px-3 py-1.5 text-xs font-semibold text-white hover:-translate-y-0.5"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-forest-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-700"
                     >
                       <UserCog className="h-4 w-4" /> Manage Account
                     </button>
@@ -179,10 +179,10 @@ function ManageModal({
 
   return (
     <div className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-forest-900/60 p-3 backdrop-blur-sm sm:p-6" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="my-auto w-full max-w-lg overflow-hidden rounded-3xl bg-card shadow-premium-lg">
-        <div className="flex items-start justify-between gap-3 border-b border-border bg-gradient-forest px-5 py-4 text-white">
+      <div onClick={(e) => e.stopPropagation()} className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-card shadow-premium-lg">
+        <div className="flex items-start justify-between gap-3 border-b border-border bg-forest-600 px-5 py-4 text-white">
           <div>
-            <h3 className="font-display text-lg font-bold">{user.full_name || user.email}</h3>
+            <h3 className="font-display text-lg font-semibold">{user.full_name || user.email}</h3>
             <p className="text-sm text-white/80">Manage account access</p>
           </div>
           <button onClick={onClose} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full bg-white/15 hover:bg-white/25">
@@ -214,8 +214,8 @@ function ManageModal({
 function Detail({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{k}</p>
-      <p className={cn("font-medium text-forest", mono && "break-all font-mono text-xs")}>{v}</p>
+      <p className="text-[11px] text-muted-foreground">{k}</p>
+      <p className={cn("font-medium text-forest-800", mono && "break-all font-mono text-xs")}>{v}</p>
     </div>
   );
 }
@@ -226,7 +226,7 @@ function Note({ value, onChange }: { value: string; onChange: (v: string) => voi
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder="Reason for update (required)"
-      className="w-full rounded-lg border border-border px-3 py-2 text-sm text-forest focus:border-forest-600 focus:outline-none"
+      className="w-full rounded-lg border border-border px-3 py-2 text-sm text-forest-800 focus:border-forest-600 focus:outline-none"
     />
   );
 }
@@ -267,12 +267,12 @@ function PasswordForm({ userId, onSaved }: { userId: string; onSaved: () => void
 
   return (
     <form onSubmit={submit} className="space-y-2.5 rounded-2xl border border-border p-4">
-      <p className="flex items-center gap-2 font-display text-sm font-bold text-forest"><KeyRound className="h-4 w-4" /> Reset password</p>
-      <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New password" className="w-full rounded-lg border border-border px-3 py-2 text-sm text-forest focus:border-forest-600 focus:outline-none" />
-      <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm password" className="w-full rounded-lg border border-border px-3 py-2 text-sm text-forest focus:border-forest-600 focus:outline-none" />
+      <p className="flex items-center gap-2 font-display text-sm font-semibold text-forest-800"><KeyRound className="h-4 w-4" /> Reset password</p>
+      <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New password" className="w-full rounded-lg border border-border px-3 py-2 text-sm text-forest-800 focus:border-forest-600 focus:outline-none" />
+      <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm password" className="w-full rounded-lg border border-border px-3 py-2 text-sm text-forest-800 focus:border-forest-600 focus:outline-none" />
       <Note value={note} onChange={setNote} />
       <Msg ok={ok} error={error} />
-      <button disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-gradient-gold px-3.5 py-2 text-sm font-semibold text-forest-900 disabled:opacity-60">
+      <button disabled={busy} className="flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-2 text-sm font-semibold text-forest-900 disabled:opacity-60">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Update password
       </button>
     </form>
@@ -321,11 +321,11 @@ function FieldForm({
 
   return (
     <form onSubmit={submit} className="space-y-2.5 rounded-2xl border border-border p-4">
-      <p className="flex items-center gap-2 font-display text-sm font-bold text-forest">{icon} {label}</p>
-      <input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} className="w-full rounded-lg border border-border px-3 py-2 text-sm text-forest focus:border-forest-600 focus:outline-none" />
+      <p className="flex items-center gap-2 font-display text-sm font-semibold text-forest-800">{icon} {label}</p>
+      <input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} className="w-full rounded-lg border border-border px-3 py-2 text-sm text-forest-800 focus:border-forest-600 focus:outline-none" />
       <Note value={note} onChange={setNote} />
       <Msg ok={ok} error={error} />
-      <button disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest hover:bg-muted disabled:opacity-60">
+      <button disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-forest-800 hover:bg-muted disabled:opacity-60">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Save {field}
       </button>
     </form>

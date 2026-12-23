@@ -156,7 +156,7 @@ export function TeamManagement() {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-10 text-center">
         <Users className="mx-auto h-10 w-10 text-forest-600" />
-        <p className="mt-3 font-semibold text-forest">Team management is not set up yet</p>
+        <p className="mt-3 font-semibold text-forest-800">Team management is not set up yet</p>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
           Run <code className="rounded bg-muted px-1">phase104-staff-foundation.sql</code> in
           Supabase. It creates the departments, roles and permissions this screen reads,
@@ -201,7 +201,7 @@ export function TeamManagement() {
               "rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
               tab === id
                 ? "bg-forest text-white"
-                : "border border-border text-forest hover:bg-muted/60"
+                : "border border-border text-forest-800 hover:bg-muted/60"
             )}
           >
             {label}
@@ -271,7 +271,7 @@ export function TeamManagement() {
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold text-forest">
+                      <span className="block truncate font-semibold text-forest-800">
                         {emails[m.profile_id] || "—"}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
@@ -283,7 +283,7 @@ export function TeamManagement() {
                     {(unread[m.id] ?? 0) > 0 && (
                       <span
                         title={`${unread[m.id]} unread message${unread[m.id] === 1 ? "" : "s"}`}
-                        className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white"
+                        className="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white"
                       >
                         {unread[m.id]}
                       </span>
@@ -336,7 +336,7 @@ function StatusBadge({ status }: { status: StaffStatus }) {
       ? "bg-amber-100 text-amber-800"
       : "bg-muted text-muted-foreground";
   return (
-    <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold uppercase", tone)}>
+    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", tone)}>
       {status}
     </span>
   );
@@ -415,7 +415,7 @@ function AddMember({
   return (
     <div className="max-w-xl space-y-4 rounded-2xl border border-border bg-card p-5">
       <div>
-        <p className="flex items-center gap-2 font-display text-lg font-bold text-forest">
+        <p className="flex items-center gap-2 font-display text-lg font-semibold text-forest-800">
           <UserPlus className="h-5 w-5" /> Add a team member
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -622,7 +622,7 @@ function RolePermissions({
                 roleId === r.id ? "bg-forest-50" : "hover:bg-muted/60"
               )}
             >
-              <span className="block font-semibold text-forest">{r.name}</span>
+              <span className="block font-semibold text-forest-800">{r.name}</span>
               <span className="block text-xs text-muted-foreground">
                 {d?.name ?? "All departments"} ·{" "}
                 {count === 0 ? "nobody yet" : `${count} member${count === 1 ? "" : "s"}`}
@@ -634,7 +634,7 @@ function RolePermissions({
 
       <div className="space-y-4">
         <div className="rounded-2xl border border-border bg-card p-5">
-          <p className="font-display text-lg font-bold text-forest">{role?.name}</p>
+          <p className="font-display text-lg font-semibold text-forest-800">{role?.name}</p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {dept?.name ?? "Crosses departments"}
           </p>
@@ -662,7 +662,7 @@ function RolePermissions({
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5">
-          <p className="flex items-center gap-2 font-semibold text-forest">
+          <p className="flex items-center gap-2 font-semibold text-forest-800">
             <ShieldCheck className="h-4 w-4" /> What this role carries
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -675,7 +675,7 @@ function RolePermissions({
           <div className="mt-4 space-y-4">
             {byModule.map(([module, list]) => (
               <div key={module}>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-semibold text-muted-foreground">
                   {module.replace(/_/g, " ")}
                 </p>
                 <div className="mt-1.5 grid gap-1 sm:grid-cols-2">
@@ -735,12 +735,12 @@ function MessagePanel({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="text-sm font-semibold text-forest hover:underline"
+          className="text-sm font-semibold text-forest-800 hover:underline"
         >
           Message {who || member.employee_code}
         </button>
         {unread > 0 && (
-          <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white">
+          <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold text-white">
             {unread} unread
           </span>
         )}
@@ -751,7 +751,7 @@ function MessagePanel({
   return (
     <div className="mt-4 border-t border-border pt-4">
       <div className="mb-3 flex items-center justify-between">
-        <p className="font-semibold text-forest">
+        <p className="font-semibold text-forest-800">
           Messages with {who || member.employee_code}
         </p>
         <button
@@ -826,7 +826,7 @@ function AssignTask({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="text-sm font-semibold text-forest hover:underline"
+          className="text-sm font-semibold text-forest-800 hover:underline"
         >
           Assign a task
         </button>
@@ -841,7 +841,7 @@ function AssignTask({
 
   return (
     <div className="mt-4 space-y-3 rounded-xl border border-border bg-background p-4">
-      <p className="text-sm font-semibold text-forest">
+      <p className="text-sm font-semibold text-forest-800">
         Assign a task to {member.employee_code}
       </p>
 
@@ -898,7 +898,7 @@ function AssignTask({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-forest"
+          className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-forest-800"
         >
           Close
         </button>
@@ -997,7 +997,7 @@ function RemoveMember({
           type="button"
           disabled={busy}
           onClick={() => setArming(false)}
-          className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-forest"
+          className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-forest-800"
         >
           Cancel
         </button>
@@ -1084,7 +1084,7 @@ function MemberDetail({
       <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-display text-lg font-bold text-forest">{who || "—"}</p>
+            <p className="font-display text-lg font-semibold text-forest-800">{who || "—"}</p>
             <p className="mt-0.5 text-sm text-muted-foreground">
               {member.employee_code} · {dept?.name} · {role?.name}
             </p>
@@ -1094,7 +1094,7 @@ function MemberDetail({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-forest">Status</label>
+            <label className="mb-1 block text-xs font-semibold text-forest-800">Status</label>
             <select
               value={member.status}
               disabled={busy === "status"}
@@ -1135,7 +1135,7 @@ function MemberDetail({
                 return res;
               })
             }
-            className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-forest disabled:opacity-50"
+            className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-forest-800 disabled:opacity-50"
           >
             {busy === "invite" ? "Sending…" : "Send sign-in link"}
           </button>
@@ -1169,7 +1169,7 @@ function MemberDetail({
 
       {/* ---- scope ---- */}
       <div className="rounded-2xl border border-border bg-card p-5">
-        <p className="font-semibold text-forest">Where they work</p>
+        <p className="font-semibold text-forest-800">Where they work</p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           Scope goes down, never up. Someone scoped to Skardu covers everything inside it
           and nothing beside it. <strong>No area selected means no area access</strong> —
@@ -1203,7 +1203,7 @@ function MemberDetail({
                     className="h-4 w-4 rounded border-border accent-forest-600"
                   />
                   <span className="flex-1 truncate">{l.name}</span>
-                  <span className="text-[10px] uppercase text-muted-foreground">
+                  <span className="text-[11px] text-muted-foreground">
                     {l.location_type}
                   </span>
                 </label>
@@ -1215,7 +1215,7 @@ function MemberDetail({
 
       {/* ---- permissions ---- */}
       <div className="rounded-2xl border border-border bg-card p-5">
-        <p className="flex items-center gap-2 font-semibold text-forest">
+        <p className="flex items-center gap-2 font-semibold text-forest-800">
           <ShieldCheck className="h-4 w-4" /> What they can do
         </p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -1235,7 +1235,7 @@ function MemberDetail({
         <div className="mt-4 space-y-4">
           {Object.entries(byModule).map(([module, perms]) => (
             <div key={module}>
-              <p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              <p className="mb-1 text-xs font-semibold text-muted-foreground">
                 {module}
               </p>
               <div className="space-y-1">

@@ -118,7 +118,7 @@ export function AdminHeroImage() {
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="font-display text-xl font-bold text-forest">Homepage hero</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Homepage hero</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           The photograph behind the headline and search box. Leave it empty to
           use the one built into the site.
@@ -126,7 +126,7 @@ export function AdminHeroImage() {
       </div>
 
       {needsMigration && (
-        <p className="flex items-start gap-2 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-forest">
+        <p className="flex items-start gap-2 rounded-xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-forest-800">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" />
           Run <code className="font-mono">phase89-hero-image.sql</code> and <code className="font-mono">phase90-hero-mobile.sql</code> in
           Supabase first — the columns this screen writes to do not exist yet.
@@ -138,7 +138,7 @@ export function AdminHeroImage() {
           The phone pane shows the desktop image when no separate one is set —
           which is exactly what a phone would get. */}
       <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-        <div className="overflow-hidden rounded-2xl border border-border">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white">
           <div className="relative aspect-[16/7] w-full bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -147,7 +147,7 @@ export function AdminHeroImage() {
               className="absolute inset-0 h-full w-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-forest-900/55 via-forest-900/15 to-transparent" />
-            <p className="absolute bottom-3 left-4 font-display text-xl font-bold text-white drop-shadow">
+            <p className="absolute bottom-3 left-4 font-display text-xl font-semibold text-white drop-shadow">
               Gilgit Baltistan Tourism Marketplace
             </p>
           </div>
@@ -166,7 +166,7 @@ export function AdminHeroImage() {
               className="absolute inset-0 h-full w-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-forest-900/55 via-forest-900/15 to-transparent" />
-            <p className="absolute bottom-3 left-3 font-display text-sm font-bold leading-tight text-white drop-shadow">
+            <p className="absolute bottom-3 left-3 font-display text-sm font-semibold leading-tight text-white drop-shadow">
               Gilgit Baltistan Tourism Marketplace
             </p>
           </div>
@@ -181,18 +181,18 @@ export function AdminHeroImage() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block rounded-xl border border-border px-3 py-2">
-          <span className="block text-xs font-semibold text-forest">
+          <span className="block text-xs font-semibold text-forest-800">
             Desktop image URL
           </span>
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://…"
-            className="w-full bg-transparent text-sm text-forest placeholder:text-muted-foreground focus:outline-none"
+            className="w-full bg-transparent text-sm text-forest-800 placeholder:text-muted-foreground focus:outline-none"
           />
         </label>
         <label className="block rounded-xl border border-border px-3 py-2">
-          <span className="block text-xs font-semibold text-forest">
+          <span className="block text-xs font-semibold text-forest-800">
             Phone image URL{" "}
             <span className="font-normal text-muted-foreground">(optional)</span>
           </span>
@@ -200,18 +200,18 @@ export function AdminHeroImage() {
             value={mobileUrl}
             onChange={(e) => setMobileUrl(e.target.value)}
             placeholder="Leave empty to crop the desktop one"
-            className="w-full bg-transparent text-sm text-forest placeholder:text-muted-foreground focus:outline-none"
+            className="w-full bg-transparent text-sm text-forest-800 placeholder:text-muted-foreground focus:outline-none"
           />
         </label>
         <label className="block rounded-xl border border-border px-3 py-2">
-          <span className="block text-xs font-semibold text-forest">
+          <span className="block text-xs font-semibold text-forest-800">
             Alt text <span className="font-normal text-muted-foreground">(optional)</span>
           </span>
           <input
             value={alt}
             onChange={(e) => setAlt(e.target.value)}
             placeholder="Leave empty — the headline carries the meaning"
-            className="w-full bg-transparent text-sm text-forest placeholder:text-muted-foreground focus:outline-none"
+            className="w-full bg-transparent text-sm text-forest-800 placeholder:text-muted-foreground focus:outline-none"
           />
         </label>
       </div>
@@ -245,14 +245,14 @@ export function AdminHeroImage() {
           type="button"
           onClick={() => void save(null, null)}
           disabled={busy || needsMigration}
-          className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest hover:bg-muted disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-muted disabled:opacity-60"
         >
           <RotateCcw className="h-4 w-4" /> Use built-in hero
         </button>
       </div>
 
       {warn && (
-        <p className="flex items-start gap-2 rounded-lg bg-gold/10 px-3 py-2 text-sm text-forest">
+        <p className="flex items-start gap-2 rounded-lg bg-gold/10 px-3 py-2 text-sm text-forest-800">
           <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-gold-700" />
           {warn}
         </p>
@@ -285,7 +285,7 @@ function UploadButton({
   onFile: (file: File) => void;
 }) {
   return (
-    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest hover:bg-muted">
+    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-muted">
       <ImagePlus className="h-4 w-4" />
       {label}
       <input

@@ -301,7 +301,7 @@ export function AdminLandingPages() {
   if (missing) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-        <p className="flex items-center gap-2 font-bold">
+        <p className="flex items-center gap-2 font-semibold">
           <TriangleAlert className="h-4 w-4" /> Not set up yet
         </p>
         <p className="mt-2">
@@ -346,7 +346,7 @@ export function AdminLandingPages() {
                 href={landingPath(page)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
               >
                 <ExternalLink className="h-4 w-4" /> View page
               </a>
@@ -485,7 +485,7 @@ export function AdminLandingPages() {
                 <p className="text-xs text-emerald-800">{SITE_HOST}{landingPath(page)}</p>
                 <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{desc}</p>
               </div>
-              <label className="flex items-center gap-2 text-sm font-medium text-forest">
+              <label className="flex items-center gap-2 text-sm font-medium text-forest-800">
                 <input type="checkbox" checked={draft.robots_index} onChange={(e) => set("robots_index", e.target.checked)} />
                 Allow search engines to index this page
               </label>
@@ -552,7 +552,7 @@ export function AdminLandingPages() {
                 <input value={draft.fallback_places} onChange={(e) => set("fallback_places", e.target.value)} className={input} placeholder="hunza" />
               </Field>
               <div>
-                <p className="mb-1.5 text-sm font-semibold text-forest">Sections, in this order</p>
+                <p className="mb-1.5 text-sm font-semibold text-forest-800">Sections, in this order</p>
                 <div className="flex flex-wrap gap-2">
                   {draft.sections.map((k, i) => (
                     <span key={k} className="inline-flex items-center gap-1 rounded-full bg-forest px-3 py-1 text-xs font-semibold text-white">
@@ -572,7 +572,7 @@ export function AdminLandingPages() {
                       key={k}
                       type="button"
                       onClick={() => set("sections", [...draft.sections, k] as LandingSection[])}
-                      className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1 text-xs font-semibold text-forest hover:bg-muted"
+                      className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1 text-xs font-semibold text-forest-800 hover:bg-muted"
                     >
                       <Plus className="h-3 w-3" /> {SECTION_DEFS[k].label}
                     </button>
@@ -623,11 +623,11 @@ export function AdminLandingPages() {
                 decision.index ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"
               )}
             >
-              <p className="font-bold">{decision.index ? "Will be indexed" : "Not indexed yet"}</p>
+              <p className="font-semibold">{decision.index ? "Will be indexed" : "Not indexed yet"}</p>
               <p className="mt-1">{decision.reason}</p>
             </div>
             <div className="rounded-2xl border border-border bg-card p-4">
-              <p className="text-sm font-bold text-forest">On-page SEO</p>
+              <p className="text-sm font-semibold text-forest-800">On-page SEO</p>
               <ul className="mt-2 space-y-1.5">
                 {checks.map((c) => (
                   <li key={c.label} className="flex items-start gap-2 text-sm">
@@ -652,7 +652,7 @@ export function AdminLandingPages() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold text-forest">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-forest-800">
             <FileText className="h-5 w-5 text-gold" /> Keyword pages
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
@@ -664,7 +664,7 @@ export function AdminLandingPages() {
           <button
             type="button"
             onClick={() => void load()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
           >
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
@@ -697,9 +697,9 @@ export function AdminLandingPages() {
           No keyword pages yet. Press “New page” to create the first one.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-white">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted/60 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2.5">Page</th>
                 <th className="px-3 py-2.5">Keyword</th>
@@ -715,7 +715,7 @@ export function AdminLandingPages() {
                 return (
                   <tr key={r.id} className="hover:bg-muted/30">
                     <td className="px-3 py-2.5">
-                      <p className="font-semibold text-forest">{r.name}</p>
+                      <p className="font-semibold text-forest-800">{r.name}</p>
                       <p className="text-xs text-muted-foreground">{landingPath(r)}</p>
                     </td>
                     <td className="px-3 py-2.5 text-muted-foreground">{r.keyword}</td>
@@ -748,7 +748,7 @@ export function AdminLandingPages() {
                           setSaved("");
                           setDraft(toDraft(r));
                         }}
-                        className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-forest hover:bg-muted"
+                        className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-muted"
                       >
                         Edit
                       </button>
@@ -772,7 +772,7 @@ const input =
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h3 className="font-display text-base font-bold text-forest">{title}</h3>
+      <h3 className="font-display text-base font-semibold text-forest-800">{title}</h3>
       {children}
     </section>
   );
@@ -791,7 +791,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-forest">{label}</span>
+      <span className="mb-1.5 block text-sm font-semibold text-forest-800">{label}</span>
       {children}
       {error ? (
         <span className="mt-1 block text-xs font-medium text-red-700">{error}</span>
@@ -816,7 +816,7 @@ function FaqEditor({ value, onChange }: { value: LandingFaq[]; onChange: (v: Lan
       {value.map((f, i) => (
         <div key={i} className="space-y-2 rounded-xl border border-border p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Question {i + 1}</span>
+            <span className="text-xs font-semibold text-muted-foreground">Question {i + 1}</span>
             <button
               type="button"
               onClick={() => onChange(value.filter((_, n) => n !== i))}
@@ -832,7 +832,7 @@ function FaqEditor({ value, onChange }: { value: LandingFaq[]; onChange: (v: Lan
       <button
         type="button"
         onClick={() => onChange([...value, { q: "", a: "" }])}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border px-3 py-2 text-sm font-semibold text-forest hover:bg-muted"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted"
       >
         <Plus className="h-4 w-4" /> Add question
       </button>

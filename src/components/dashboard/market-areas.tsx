@@ -156,7 +156,7 @@ export function MarketAreas() {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-10 text-center">
         <Globe className="mx-auto h-10 w-10 text-forest-600" />
-        <p className="mt-3 font-semibold text-forest">No markets yet</p>
+        <p className="mt-3 font-semibold text-forest-800">No markets yet</p>
         <p className="mt-1 text-sm text-muted-foreground">
           Run <code className="rounded bg-muted px-1">phase72-market-areas.sql</code> in Supabase to
           create the first market.
@@ -177,7 +177,7 @@ export function MarketAreas() {
             setExpanded(new Set());
             setChecked(new Set());
           }}
-          className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest"
+          className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest-800"
         >
           {markets.map((m) => (
             <option key={m.id} value={m.id}>
@@ -261,10 +261,10 @@ export function MarketAreas() {
           ) : (
             <>
               <div className="border-b border-border px-4 pt-4">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {(selected.path_slugs ?? []).slice(0, -1).join(" / ") || "root"}
                 </p>
-                <h3 className="font-display text-xl font-bold text-forest">
+                <h3 className="font-display text-xl font-semibold text-forest-800">
                   {selected.name}
                 </h3>
                 <p className="mb-3 text-xs text-muted-foreground">
@@ -278,7 +278,7 @@ export function MarketAreas() {
                       className={cn(
                         "rounded-t-lg px-3 py-2 text-sm font-medium transition-colors",
                         tab === t.id
-                          ? "bg-forest-50 text-forest"
+                          ? "bg-forest-50 text-forest-800"
                           : "text-muted-foreground hover:text-forest"
                       )}
                     >
@@ -403,7 +403,7 @@ function Tree({
                 <span
                   className={cn(
                     "truncate",
-                    selectedId === l.id ? "font-semibold text-forest" : "text-foreground"
+                    selectedId === l.id ? "font-semibold text-forest-800" : "text-foreground"
                   )}
                 >
                   {l.name}
@@ -482,7 +482,7 @@ function Overview({
           this screen reads zero even where listings exist, and an admin who
           does not know that will think the area is empty and disable it. */}
       {!loading && counts?.total === 0 && (
-        <div className="flex gap-2 rounded-lg bg-gold/10 px-3 py-2.5 text-xs text-forest">
+        <div className="flex gap-2 rounded-lg bg-gold/10 px-3 py-2.5 text-xs text-forest-800">
           <TriangleAlert className="h-4 w-4 shrink-0 text-gold-700" />
           <p>
             Listings are counted by their linked area. If the location backfill
@@ -494,14 +494,14 @@ function Overview({
 
       {counts && counts.total > 0 && (
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">
             By type
           </p>
           <ul className="divide-y divide-border rounded-lg border border-border">
             {Object.entries(counts.byTable).map(([t, n]) => (
               <li key={t} className="flex justify-between px-3 py-2 text-sm">
                 <span className="capitalize">{t.replace(/_/g, " ")}</span>
-                <span className="font-semibold text-forest">{n}</span>
+                <span className="font-semibold text-forest-800">{n}</span>
               </li>
             ))}
           </ul>
@@ -531,8 +531,8 @@ function Overview({
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-muted/30 px-3 py-3">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="font-display text-xl font-bold text-forest">{value}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="font-display text-xl font-semibold text-forest-800">{value}</p>
     </div>
   );
 }
@@ -540,7 +540,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="font-medium text-foreground">{value || "—"}</dd>
     </div>
   );
@@ -591,7 +591,7 @@ function Availability({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2 font-semibold text-forest">
+                <p className="flex flex-wrap items-center gap-2 font-semibold text-forest-800">
                   {FLAG_LABELS[flag]}
                   <OriginBadge origin={isOverride ? "override_location" : origin} />
                   <EffectBadge flag={flag} />
@@ -652,7 +652,7 @@ function Availability({
                 <button
                   onClick={() => run(() => setLocationFlag(location.id, flag, null), flag)}
                   disabled={busy === flag}
-                  className="inline-flex items-center gap-1 font-medium text-forest hover:text-gold disabled:opacity-60"
+                  className="inline-flex items-center gap-1 font-medium text-forest-800 hover:text-gold disabled:opacity-60"
                 >
                   <RotateCcw className="h-3 w-3" /> Reset to inherited
                 </button>
@@ -666,7 +666,7 @@ function Availability({
                     count: descendantIds(locations, location.id).length,
                   })
                 }
-                className="ml-auto font-medium text-forest hover:text-gold"
+                className="ml-auto font-medium text-forest-800 hover:text-gold"
               >
                 Apply to all sub-areas
               </button>
@@ -762,7 +762,7 @@ function Services({
         <table className="w-full min-w-[560px] text-sm">
           <thead>
             <tr className="border-b border-border text-left">
-              <th className="py-2 pr-2 font-semibold text-forest">Service</th>
+              <th className="py-2 pr-2 font-semibold text-forest-800">Service</th>
               {SERVICE_FLAGS.map((f) => (
                 <th
                   key={f}
@@ -885,7 +885,7 @@ function AuditHistory({ locationId }: { locationId: string }) {
       {rows.map((r) => (
         <li key={r.id} className="py-2.5">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-semibold text-forest">{r.action}</span>
+            <span className="font-semibold text-forest-800">{r.action}</span>
             <span className="text-xs text-muted-foreground">
               {new Date(r.created_at).toLocaleString("en-GB")}
             </span>
@@ -933,7 +933,7 @@ function BulkBar({
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-forest-600/30 bg-forest-50 px-3 py-2 text-sm">
-        <span className="font-semibold text-forest">{checked.size} selected</span>
+        <span className="font-semibold text-forest-800">{checked.size} selected</span>
         <select
           value={flag}
           onChange={(e) => setFlag(e.target.value as AreaFlag)}
@@ -1015,7 +1015,7 @@ function EffectBadge({ flag }: { flag: AreaFlag }) {
   return (
     <span
       className={cn(
-        "rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+        "rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize",
         live ? "bg-forest-50 text-forest-600" : "bg-amber-100 text-amber-800"
       )}
       title={live ? FLAG_EFFECT[flag] : FLAG_NOT_YET[flag]}
@@ -1030,7 +1030,7 @@ function OriginBadge({ origin }: { origin: string }) {
   return (
     <span
       className={cn(
-        "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+        "rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize",
         inherited
           ? "bg-muted text-muted-foreground"
           : "bg-gold/20 text-gold-700"
@@ -1102,7 +1102,7 @@ function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-md rounded-2xl bg-card p-5 shadow-xl">
-        <h4 className="font-display text-lg font-bold text-forest">{title}</h4>
+        <h4 className="font-display text-lg font-semibold text-forest-800">{title}</h4>
         <div className="mt-2 text-sm leading-relaxed">{body}</div>
         <div className="mt-5 flex justify-end gap-2">
           <button

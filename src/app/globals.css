@@ -462,12 +462,21 @@ summary:focus-visible,
      unbroken value) now scrolls sideways inside the section instead of
      being clipped. Desktop is left alone: a scroll container there would
      break the sticky sub-navigation (CRM sidebar). */
-  .rego-dash > :not(aside):not(.rego-dash-back) {
+  .rego-dash > :not(aside):not(.rego-dash-back):not(.rego-dash-main),
+  /* The admin frame keeps its top bar sticky, which a scroll container around
+     it would break, so there only the body below the bar scrolls sideways. */
+  .rego-dash-body {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     touch-action: manipulation;
     overscroll-behavior-x: contain;
   }
+}
+
+/* The admin menu scrolls inside a dark panel; the default bar is a white strip. */
+.admin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
 /* ---- Mobile dashboard drill-down (sidebar menu <-> section content) ---- */

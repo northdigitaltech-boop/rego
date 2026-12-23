@@ -78,7 +78,7 @@ export function AdminRoadUpdates() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold text-forest">Road Updates &amp; Alerts</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Road Updates &amp; Alerts</h2>
         <div className="inline-flex rounded-xl border border-border bg-card p-1">
           {([
             ["updates", "Updates"],
@@ -90,7 +90,7 @@ export function AdminRoadUpdates() {
               onClick={() => setView(v)}
               className={cn(
                 "rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors",
-                view === v ? "bg-gradient-forest text-white" : "text-forest hover:bg-muted"
+                view === v ? "bg-forest-600 text-white" : "text-forest-800 hover:bg-muted"
               )}
             >
               {label}
@@ -249,8 +249,8 @@ function UpdatesView({ updates, onChange }: { updates: RoadUpdateRow[]; onChange
         />
       )}
       {/* Post form */}
-      <form onSubmit={post} className="rounded-3xl border border-border bg-card p-5 shadow-premium">
-        <h3 className="font-display text-base font-bold text-forest">Post / update road status</h3>
+      <form onSubmit={post} className="rounded-2xl border border-border bg-card p-5">
+        <h3 className="font-display text-base font-semibold text-forest-800">Post / update road status</h3>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <L label="Road">
             <select className="auth-input" value={roadKey} onChange={(e) => setRoadKey(e.target.value)}>
@@ -309,14 +309,14 @@ function UpdatesView({ updates, onChange }: { updates: RoadUpdateRow[]; onChange
       </form>
 
       {/* Existing updates */}
-      <div className="rounded-2xl border border-border bg-card shadow-premium">
-        <div className="border-b border-border p-4 text-sm font-semibold text-forest">
+      <div className="rounded-2xl border border-border bg-card">
+        <div className="border-b border-border p-4 text-sm font-semibold text-forest-800">
           Recent updates ({updates.length})
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <tr className="border-b border-border text-left text-xs text-muted-foreground">
                 <th className="p-3">Road</th>
                 <th className="p-3">Status</th>
                 <th className="p-3">Location</th>
@@ -333,7 +333,7 @@ function UpdatesView({ updates, onChange }: { updates: RoadUpdateRow[]; onChange
                   const busyRow = busyId === u.id;
                   return (
                     <tr key={u.id} className="border-b border-border/60">
-                      <td className="p-3 font-semibold text-forest">{u.road_name}</td>
+                      <td className="p-3 font-semibold text-forest-800">{u.road_name}</td>
                       <td className="p-3 capitalize text-muted-foreground">{statusLabel(u.status)}</td>
                       <td className="p-3 text-muted-foreground">{u.location || "—"}</td>
                       <td className="p-3 capitalize text-muted-foreground">{u.alert_level}</td>
@@ -343,9 +343,9 @@ function UpdatesView({ updates, onChange }: { updates: RoadUpdateRow[]; onChange
                           {u.status !== "open" && (
                             <button title="Mark open (road cleared)" disabled={busyRow} onClick={() => markOpen(u)} className="inline-flex items-center gap-1 rounded-md border border-green-200 bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-100">{busyRow ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <DoorOpen className="h-3.5 w-3.5" />} Open</button>
                           )}
-                          <button title="Edit update" disabled={busyRow} onClick={() => setEditing(u)} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"><Pencil className="h-3.5 w-3.5" /></button>
-                          <a href="/roadside/updates" target="_blank" rel="noopener noreferrer" title="View live" className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"><ExternalLink className="h-3.5 w-3.5" /></a>
-                          <button title={u.verified ? "Unpublish" : "Publish"} disabled={busyRow} onClick={() => act(u.id, () => updateRoadUpdate(u.id, { verified: !u.verified }))} className={cn("rounded-md border p-1.5", u.verified ? "border-forest-200 bg-forest-50 text-forest-600" : "border-border text-forest hover:bg-muted")}><BadgeCheck className="h-3.5 w-3.5" /></button>
+                          <button title="Edit update" disabled={busyRow} onClick={() => setEditing(u)} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"><Pencil className="h-3.5 w-3.5" /></button>
+                          <a href="/roadside/updates" target="_blank" rel="noopener noreferrer" title="View live" className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"><ExternalLink className="h-3.5 w-3.5" /></a>
+                          <button title={u.verified ? "Unpublish" : "Publish"} disabled={busyRow} onClick={() => act(u.id, () => updateRoadUpdate(u.id, { verified: !u.verified }))} className={cn("rounded-md border p-1.5", u.verified ? "border-forest-200 bg-forest-50 text-forest-600" : "border-border text-forest-800 hover:bg-muted")}><BadgeCheck className="h-3.5 w-3.5" /></button>
                           <button title="Delete" disabled={busyRow} onClick={() => { if (window.confirm("Delete this update?")) act(u.id, () => deleteRoadUpdate(u.id)); }} className="rounded-md border border-red-200 p-1.5 text-red-600 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /></button>
                         </div>
                       </td>
@@ -402,10 +402,10 @@ function EditUpdateModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={onClose}>
-      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-card shadow-premium-lg sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-card shadow-premium-lg sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 flex items-center justify-between border-b border-border bg-card/95 px-5 py-4 backdrop-blur">
           <div>
-            <h3 className="font-display text-base font-bold text-forest">Edit update</h3>
+            <h3 className="font-display text-base font-semibold text-forest-800">Edit update</h3>
             <p className="text-xs text-muted-foreground">{update.road_name}</p>
           </div>
           <button onClick={onClose} aria-label="Close" className="text-muted-foreground hover:text-forest">
@@ -450,7 +450,7 @@ function EditUpdateModal({
             <Button type="submit" variant="gold" className="rounded-lg" disabled={busy}>
               {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : <><Send className="h-4 w-4" /> Save changes</>}
             </Button>
-            <button type="button" onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest hover:bg-muted">
+            <button type="button" onClick={onClose} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-muted">
               Cancel
             </button>
           </div>
@@ -505,7 +505,7 @@ function ReportsView({ reports, onChange }: { reports: RoadReportRow[]; onChange
         </div>
       )}
 
-      <div className="rounded-2xl border border-border bg-card shadow-premium">
+      <div className="rounded-2xl border border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border p-4">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search reports…" className="w-full bg-transparent text-sm focus:outline-none" />
@@ -521,13 +521,13 @@ function ReportsView({ reports, onChange }: { reports: RoadReportRow[]; onChange
                 <div key={r.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-display text-sm font-bold text-forest">{r.road_name}</span>
+                      <span className="font-display text-sm font-semibold text-forest-800">{r.road_name}</span>
                       {r.trusted && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2 py-0.5 text-[10px] font-bold text-forest-600">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-forest-50 px-2 py-0.5 text-[11px] font-semibold text-forest-600">
                           <BadgeCheck className="h-3 w-3 text-gold" /> Trusted
                         </span>
                       )}
-                      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize",
+                      <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize",
                         r.status === "verified" ? "bg-green-50 text-green-700" :
                         r.status === "rejected" ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-700")}>
                         {r.status}
@@ -577,14 +577,14 @@ function ReportersView({ reporters, onChange }: { reporters: RoadReporterRow[]; 
     setBusyId(null);
   };
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-premium">
-      <div className="border-b border-border p-4 text-sm font-semibold text-forest">
+    <div className="rounded-2xl border border-border bg-card">
+      <div className="border-b border-border p-4 text-sm font-semibold text-forest-800">
         Trusted reporters ({reporters.length})
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[680px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="p-3">Reporter</th>
               <th className="p-3">Region</th>
               <th className="p-3">Phone</th>
@@ -601,7 +601,7 @@ function ReportersView({ reporters, onChange }: { reporters: RoadReporterRow[]; 
                 return (
                   <tr key={r.id} className="border-b border-border/60">
                     <td className="p-3">
-                      <p className="font-semibold text-forest">{r.name || "—"}</p>
+                      <p className="font-semibold text-forest-800">{r.name || "—"}</p>
                       <p className="text-xs text-muted-foreground">{r.email}</p>
                     </td>
                     <td className="p-3 text-muted-foreground">{r.region || "—"}</td>
@@ -616,7 +616,7 @@ function ReportersView({ reporters, onChange }: { reporters: RoadReporterRow[]; 
                         {!r.approved ? (
                           <button title="Approve" disabled={busyRow} onClick={() => act(r.id, () => setReporterApproved(r.id, true))} className="rounded-md border border-forest-200 bg-forest-50 p-1.5 text-forest-600 hover:bg-forest-100"><CheckCircle2 className="h-3.5 w-3.5" /></button>
                         ) : (
-                          <button title="Revoke" disabled={busyRow} onClick={() => act(r.id, () => setReporterApproved(r.id, false))} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"><Ban className="h-3.5 w-3.5" /></button>
+                          <button title="Revoke" disabled={busyRow} onClick={() => act(r.id, () => setReporterApproved(r.id, false))} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"><Ban className="h-3.5 w-3.5" /></button>
                         )}
                         <button title="Delete" disabled={busyRow} onClick={() => { if (window.confirm("Delete this reporter?")) act(r.id, () => deleteReporter(r.id)); }} className="rounded-md border border-red-200 p-1.5 text-red-600 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>

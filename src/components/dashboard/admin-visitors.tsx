@@ -64,10 +64,10 @@ export function AdminVisitors() {
   const recent = (data?.days ?? []).slice(-14);
 
   return (
-    <section className="rounded-3xl border border-border bg-card p-5 shadow-premium">
+    <section className="rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-base font-bold text-forest">Website visitors</h3>
+          <h3 className="font-display text-base font-semibold text-forest-800">Website visitors</h3>
           <p className="mt-0.5 text-sm text-muted-foreground">
             People who opened Rego, and how many had been before.
           </p>
@@ -80,7 +80,7 @@ export function AdminVisitors() {
               onClick={() => setDays(r)}
               className={cn(
                 "rounded-lg px-3 py-1 text-xs font-semibold transition-colors",
-                days === r ? "bg-gradient-forest text-white" : "text-forest hover:bg-muted"
+                days === r ? "bg-forest-600 text-white" : "text-forest-800 hover:bg-muted"
               )}
             >
               {r} days
@@ -98,7 +98,7 @@ export function AdminVisitors() {
            been recorded, which is a different and more useful fact when the
            feature was only switched on yesterday. */
         <p className="py-8 text-center text-sm text-muted-foreground">
-          No visits recorded yet. Counting starts once <span className="font-semibold text-forest">phase129</span>{" "}
+          No visits recorded yet. Counting starts once <span className="font-semibold text-forest-800">phase129</span>{" "}
           has been run and a visitor has accepted the cookie notice.
         </p>
       ) : (
@@ -154,7 +154,7 @@ export function AdminVisitors() {
           <div className="mt-4 overflow-x-auto rounded-xl border border-border">
             <table className="w-full min-w-[380px] text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/50 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-border bg-muted/50 text-left text-[11px] text-muted-foreground">
                   <th className="px-3 py-2 font-semibold">Day</th>
                   <th className="px-3 py-2 text-right font-semibold">First-time</th>
                   <th className="px-3 py-2 text-right font-semibold">Returning</th>
@@ -166,7 +166,7 @@ export function AdminVisitors() {
                   <tr key={d.day} className="border-b border-border/60 last:border-0">
                     <td className="px-3 py-2 text-muted-foreground">{d.day}</td>
                     <td className="px-3 py-2 text-right font-semibold text-gold-700">{d.newVisitors}</td>
-                    <td className="px-3 py-2 text-right font-semibold text-forest">{d.repeatVisitors}</td>
+                    <td className="px-3 py-2 text-right font-semibold text-forest-800">{d.repeatVisitors}</td>
                     <td className="px-3 py-2 text-right text-muted-foreground">{d.totalVisitors}</td>
                   </tr>
                 ))}
@@ -201,14 +201,14 @@ function Stat({
   hint: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border/70 bg-muted/30 p-4">
+    <div className="rounded-2xl border border-border bg-muted/30 p-4">
       <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-forest text-gold">
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-forest-50 text-forest-600">
           <Icon className="h-4 w-4" />
         </span>
-        <p className="font-display text-2xl font-bold text-forest">{value.toLocaleString("en-GB")}</p>
+        <p className="font-display text-2xl font-semibold text-forest-800">{value.toLocaleString("en-GB")}</p>
       </div>
-      <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-forest">{label}</p>
+      <p className="mt-2 text-xs font-semibold text-forest-800">{label}</p>
       <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>
     </div>
   );

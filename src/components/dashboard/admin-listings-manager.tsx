@@ -74,7 +74,7 @@ export function AdminListingsManager() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">Manage &amp; Delete Listings</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">Manage &amp; Delete Listings</h2>
           <p className="text-sm text-muted-foreground">
             Hide, restore or permanently remove any listing from the site. {listings.length} total.
           </p>
@@ -130,7 +130,7 @@ export function AdminListingsManager() {
           return (
             <div key={key} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-forest">{l.title}</p>
+                <p className="truncate font-semibold text-forest-800">{l.title}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {l.type}
                   {l.detail ? ` · ${l.detail}` : ""}
@@ -144,7 +144,7 @@ export function AdminListingsManager() {
                 <button
                   disabled={isBusy}
                   onClick={() => act(key, () => adminUnhideListing(l.table, l.id))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-forest hover:bg-muted disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-muted disabled:opacity-50"
                 >
                   {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />} Unhide
                 </button>
@@ -152,7 +152,7 @@ export function AdminListingsManager() {
                 <button
                   disabled={isBusy}
                   onClick={() => act(key, () => adminHideListing(l.table, l.id))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-forest hover:bg-muted disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-muted disabled:opacity-50"
                 >
                   {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <EyeOff className="h-3.5 w-3.5" />} Hide
                 </button>
@@ -179,7 +179,7 @@ export function AdminListingsManager() {
 
       {/* Owner removal */}
       <section className="rounded-2xl border border-red-200 bg-red-50/50 p-5">
-        <h3 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wide text-red-700">
+        <h3 className="flex items-center gap-2 font-display text-sm font-semibold text-red-700">
           <UserX className="h-4 w-4" /> Remove an owner from the site
         </h3>
         <p className="mt-1 text-xs text-red-700/80">

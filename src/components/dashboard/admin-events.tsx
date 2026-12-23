@@ -68,13 +68,13 @@ export function AdminEvents() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold text-forest">Events &amp; Expo</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Events &amp; Expo</h2>
         <Button variant="gold" className="rounded-lg" onClick={() => setCreating(true)}>
           <PlusCircle className="h-4 w-4" /> Add event
         </Button>
       </div>
 
-      <div className="rounded-2xl border border-border bg-card shadow-premium">
+      <div className="rounded-2xl border border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border p-4">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input
@@ -94,7 +94,7 @@ export function AdminEvents() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
-                <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="p-3">Event</th>
                   <th className="p-3">Category</th>
                   <th className="p-3">Date</th>
@@ -117,7 +117,7 @@ export function AdminEvents() {
                     return (
                       <tr key={e.id} className="border-b border-border/60">
                         <td className="p-3">
-                          <div className="flex items-center gap-1.5 font-semibold text-forest">
+                          <div className="flex items-center gap-1.5 font-semibold text-forest-800">
                             {e.title}
                             {e.featured && <Star className="h-3.5 w-3.5 fill-gold text-gold" />}
                           </div>
@@ -147,14 +147,14 @@ export function AdminEvents() {
                               target="_blank"
                               rel="noopener noreferrer"
                               title="View"
-                              className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"
+                              className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                             </a>
                             <button
                               title="Edit"
                               onClick={() => setEditing(e)}
-                              className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"
+                              className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -166,7 +166,7 @@ export function AdminEvents() {
                                   setEventStatus(e.id, e.status === "published" ? "draft" : "published")
                                 )
                               }
-                              className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"
+                              className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"
                             >
                               {e.status === "published" ? (
                                 <EyeOff className="h-3.5 w-3.5" />
@@ -182,7 +182,7 @@ export function AdminEvents() {
                                 "rounded-md border p-1.5",
                                 e.featured
                                   ? "border-gold/40 bg-gold/15 text-gold-700"
-                                  : "border-border text-forest hover:bg-muted"
+                                  : "border-border text-forest-800 hover:bg-muted"
                               )}
                             >
                               <Star className="h-3.5 w-3.5" />
@@ -303,9 +303,9 @@ function EventFormModal({
 
   return (
     <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/50 p-4">
-      <div className="my-6 w-full max-w-2xl rounded-3xl bg-card p-6 shadow-premium-lg">
+      <div className="my-6 w-full max-w-2xl rounded-2xl bg-card p-6 shadow-premium-lg">
         <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-2 font-display text-lg font-bold text-forest">
+          <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-forest-800">
             <CalendarDays className="h-5 w-5 text-gold" />
             {event ? "Edit event" : "Add event"}
           </h3>
@@ -317,7 +317,7 @@ function EventFormModal({
         <div className="mt-4 space-y-4">
           <div className="flex flex-wrap items-start gap-6">
             <div>
-              <span className="mb-1.5 block text-sm font-semibold text-forest">Cover image</span>
+              <span className="mb-1.5 block text-sm font-semibold text-forest-800">Cover image</span>
               <ImageUpload folder="events" value={image} onChange={setImage} />
             </div>
           </div>
@@ -373,7 +373,7 @@ function EventFormModal({
           </L>
 
           <div>
-            <span className="mb-1.5 block text-sm font-semibold text-forest">Gallery images</span>
+            <span className="mb-1.5 block text-sm font-semibold text-forest-800">Gallery images</span>
             <MultiImageUpload folder="events" value={gallery} onChange={setGallery} />
           </div>
 
@@ -384,7 +384,7 @@ function EventFormModal({
                 <option value="draft">Draft</option>
               </select>
             </L>
-            <label className="flex items-center gap-2 pt-6 text-sm font-semibold text-forest">
+            <label className="flex items-center gap-2 pt-6 text-sm font-semibold text-forest-800">
               <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} className="h-4 w-4" />
               Featured
             </label>

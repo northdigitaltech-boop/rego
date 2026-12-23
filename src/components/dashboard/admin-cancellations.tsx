@@ -78,10 +78,10 @@ export function AdminCancellations() {
   }, [load]);
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-6 shadow-premium">
+    <section className="rounded-2xl border border-border bg-card p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="flex items-center gap-2 font-display text-lg font-bold text-forest">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-forest-800">
             <Ban className="h-5 w-5" /> Cancellations
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -92,7 +92,7 @@ export function AdminCancellations() {
         <button
           onClick={() => void load()}
           disabled={loading}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-semibold text-forest hover:bg-muted disabled:opacity-50"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted disabled:opacity-50"
         >
           <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
           Refresh
@@ -117,7 +117,7 @@ export function AdminCancellations() {
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <tr className="border-b border-border text-left text-xs text-muted-foreground">
                 <Th>When</Th>
                 <Th>Service</Th>
                 <Th>Booking</Th>

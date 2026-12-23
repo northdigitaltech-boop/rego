@@ -16,7 +16,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
   return (
     <label className="flex items-start justify-between gap-3 rounded-xl border border-border/60 bg-card px-4 py-3">
       <span className="min-w-0">
-        <span className="block text-sm font-semibold text-forest">{label}</span>
+        <span className="block text-sm font-semibold text-forest-800">{label}</span>
         {hint && <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>}
       </span>
       <button
@@ -34,7 +34,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
 function Field({ label, value, onChange, type = "text", placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="auth-input" />
     </label>
   );
@@ -78,7 +78,7 @@ export function AdminSubscription() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">Subscription &amp; Monetization</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">Subscription &amp; Monetization</h2>
           <p className="text-sm text-muted-foreground">Private controls. Nothing here is visible to customers or owners until you launch.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -101,7 +101,7 @@ export function AdminSubscription() {
 
       {/* System controls */}
       <section>
-        <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-forest">System Controls</h3>
+        <h3 className="mb-3 font-display text-sm font-semibold text-forest-800">System Controls</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <Toggle label="Subscription System" hint="Master switch for paid plans" checked={s.subscription_enabled} onChange={(v) => patch({ subscription_enabled: v })} />
           <Toggle label="Free Access Mode" hint="Everyone keeps full free access" checked={s.free_access_enabled} onChange={(v) => patch({ free_access_enabled: v })} />
@@ -117,14 +117,14 @@ export function AdminSubscription() {
 
       {/* Launch controls */}
       <section>
-        <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-forest">Launch Controls</h3>
+        <h3 className="mb-3 font-display text-sm font-semibold text-forest-800">Launch Controls</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Free access start" type="date" value={s.free_access_start_date ?? ""} onChange={(v) => patch({ free_access_start_date: v || null })} />
           <Field label="Free access end" type="date" value={s.free_access_end_date ?? ""} onChange={(v) => patch({ free_access_end_date: v || null })} />
           <Field label="Subscription launch date" type="date" value={s.subscription_launch_date ?? ""} onChange={(v) => patch({ subscription_launch_date: v || null })} />
           <Field label="Grace period (days)" type="number" value={String(s.grace_period_days)} onChange={(v) => patch({ grace_period_days: Number(v) || 0 })} />
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-forest">Apply paid plans to</span>
+            <span className="mb-1 block text-xs font-semibold text-forest-800">Apply paid plans to</span>
             <select value={s.apply_paid_plans_to} onChange={(e) => patch({ apply_paid_plans_to: e.target.value as PlatformSettings["apply_paid_plans_to"] })} className="auth-input">
               <option value="new_owners">New owners only</option>
               <option value="existing_owners">Existing owners only</option>
@@ -137,7 +137,7 @@ export function AdminSubscription() {
 
       {/* Announcement */}
       <section>
-        <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-forest">Announcement</h3>
+        <h3 className="mb-3 font-display text-sm font-semibold text-forest-800">Announcement</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <Toggle label="Show Announcement" checked={s.announcement_enabled} onChange={(v) => patch({ announcement_enabled: v })} />
           <div />
@@ -151,7 +151,7 @@ export function AdminSubscription() {
       {/* Plans manager */}
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-display text-sm font-bold uppercase tracking-wide text-forest">Plans &amp; Pricing</h3>
+          <h3 className="font-display text-sm font-semibold text-forest-800">Plans &amp; Pricing</h3>
           <Button variant="outline" onClick={() => setEditing({ name: "", currency: "PKR", is_active: true, is_visible: true, monthly_enabled: true, yearly_enabled: true, features: [], limitations: [], display_order: plans.length })}>
             <Plus className="h-4 w-4" /> Add plan
           </Button>
@@ -163,12 +163,12 @@ export function AdminSubscription() {
             {plans.map((p) => (
               <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 bg-card px-4 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-forest">{p.name} {!p.is_visible && <span className="text-xs text-muted-foreground">(hidden)</span>} {!p.is_active && <span className="text-xs text-red-500">(inactive)</span>}</p>
+                  <p className="font-semibold text-forest-800">{p.name} {!p.is_visible && <span className="text-xs text-muted-foreground">(hidden)</span>} {!p.is_active && <span className="text-xs text-red-500">(inactive)</span>}</p>
                   <p className="text-xs text-muted-foreground">
                     {p.currency} {p.monthly_discounted_price ?? p.monthly_original_price ?? "—"}/mo · {p.currency} {p.yearly_discounted_price ?? p.yearly_original_price ?? "—"}/yr
                   </p>
                 </div>
-                <button onClick={() => setEditing(p)} className="grid h-9 w-9 place-items-center rounded-lg border border-border text-forest hover:bg-muted" aria-label="Edit"><Pencil className="h-4 w-4" /></button>
+                <button onClick={() => setEditing(p)} className="grid h-9 w-9 place-items-center rounded-lg border border-border text-forest-800 hover:bg-muted" aria-label="Edit"><Pencil className="h-4 w-4" /></button>
                 <button onClick={async () => { if (confirm(`Delete plan "${p.name}"?`)) { await deletePlan(p.id); load(); } }} className="grid h-9 w-9 place-items-center rounded-lg border border-border text-red-500 hover:bg-red-50" aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
               </div>
             ))}
@@ -209,7 +209,7 @@ function PlanEditor({ plan, onClose, onSaved, adminEmail }: { plan: Partial<Subs
     <div className="fixed inset-0 z-[80] grid place-items-center bg-black/50 p-4" onClick={onClose}>
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card p-6 shadow-premium-lg" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-display text-lg font-bold text-forest">{p.id ? "Edit plan" : "New plan"}</h3>
+          <h3 className="font-display text-lg font-semibold text-forest-800">{p.id ? "Edit plan" : "New plan"}</h3>
           <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-muted"><X className="h-4 w-4" /></button>
         </div>
 
@@ -227,7 +227,7 @@ function PlanEditor({ plan, onClose, onSaved, adminEmail }: { plan: Partial<Subs
 
           {/* Monthly */}
           <div className="rounded-xl border border-border/60 bg-muted/40 p-3">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-forest">Monthly</p>
+            <p className="mb-2 text-xs font-semibold text-forest-800">Monthly</p>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="Original price" type="number" value={p.monthly_original_price != null ? String(p.monthly_original_price) : ""} onChange={(v) => set({ monthly_original_price: v === "" ? null : Number(v) })} />
               <Field label="Discounted price" type="number" value={p.monthly_discounted_price != null ? String(p.monthly_discounted_price) : ""} onChange={(v) => set({ monthly_discounted_price: v === "" ? null : Number(v) })} />
@@ -238,7 +238,7 @@ function PlanEditor({ plan, onClose, onSaved, adminEmail }: { plan: Partial<Subs
 
           {/* Yearly */}
           <div className="rounded-xl border border-border/60 bg-muted/40 p-3">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-forest">Yearly</p>
+            <p className="mb-2 text-xs font-semibold text-forest-800">Yearly</p>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field label="Original price" type="number" value={p.yearly_original_price != null ? String(p.yearly_original_price) : ""} onChange={(v) => set({ yearly_original_price: v === "" ? null : Number(v) })} />
               <Field label="Discounted price" type="number" value={p.yearly_discounted_price != null ? String(p.yearly_discounted_price) : ""} onChange={(v) => set({ yearly_discounted_price: v === "" ? null : Number(v) })} />
@@ -252,14 +252,14 @@ function PlanEditor({ plan, onClose, onSaved, adminEmail }: { plan: Partial<Subs
           </div>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-forest">Features (one per line)</span>
+            <span className="mb-1 block text-xs font-semibold text-forest-800">Features (one per line)</span>
             <textarea rows={5} value={(p.features ?? []).join("\n")} onChange={(e) => set({ features: e.target.value.split("\n").map((x) => x.trim()).filter(Boolean) })} className="auth-input resize-y" placeholder="10 active listings&#10;Booking management&#10;Basic analytics" />
           </label>
 
           <div className="flex flex-wrap gap-4 pt-1">
-            <label className="flex items-center gap-2 text-sm text-forest"><input type="checkbox" checked={!!p.is_active} onChange={(e) => set({ is_active: e.target.checked })} /> Active</label>
-            <label className="flex items-center gap-2 text-sm text-forest"><input type="checkbox" checked={!!p.is_visible} onChange={(e) => set({ is_visible: e.target.checked })} /> Visible on pricing page</label>
-            <label className="flex items-center gap-2 text-sm text-forest"><input type="checkbox" checked={!!p.is_recommended} onChange={(e) => set({ is_recommended: e.target.checked })} /> Recommended</label>
+            <label className="flex items-center gap-2 text-sm text-forest-800"><input type="checkbox" checked={!!p.is_active} onChange={(e) => set({ is_active: e.target.checked })} /> Active</label>
+            <label className="flex items-center gap-2 text-sm text-forest-800"><input type="checkbox" checked={!!p.is_visible} onChange={(e) => set({ is_visible: e.target.checked })} /> Visible on pricing page</label>
+            <label className="flex items-center gap-2 text-sm text-forest-800"><input type="checkbox" checked={!!p.is_recommended} onChange={(e) => set({ is_recommended: e.target.checked })} /> Recommended</label>
           </div>
         </div>
 

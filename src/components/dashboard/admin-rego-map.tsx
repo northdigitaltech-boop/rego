@@ -46,14 +46,14 @@ export function AdminRegoMap() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold text-forest">Rego Map</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Rego Map</h2>
         <div className="inline-flex flex-wrap rounded-xl border border-border bg-card p-1">
           {([
             ["pins", "Pins"], ["routes", "Roads"], ["alerts", "Alerts / Danger"],
             ["distances", "Distances"], ["reports", `Reports${pendingReports ? ` (${pendingReports})` : ""}`],
           ] as [Tab, string][]).map(([v, l]) => (
             <button key={v} onClick={() => setTab(v)}
-              className={cn("rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors", tab === v ? "bg-gradient-forest text-white" : "text-forest hover:bg-muted")}>
+              className={cn("rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors", tab === v ? "bg-forest-600 text-white" : "text-forest-800 hover:bg-muted")}>
               {l}
             </button>
           ))}
@@ -215,19 +215,19 @@ function PinsTab({ places, onChange }: { places: MapPlaceRow[]; onChange: () => 
         ref={formRef}
         onSubmit={submit}
         className={cn(
-          "rounded-3xl border bg-card p-5 shadow-premium",
+          "rounded-2xl border bg-card p-5",
           editing ? "border-gold/60 ring-1 ring-gold/30" : "border-border"
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-base font-bold text-forest">
+          <h3 className="font-display text-base font-semibold text-forest-800">
             {editing ? `Edit “${editing.name}”` : "Add map pin"}
           </h3>
           {editing && (
             <button
               type="button"
               onClick={reset}
-              className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-forest hover:bg-muted"
+              className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-forest-800 hover:bg-muted"
             >
               Cancel — add a new pin instead
             </button>
@@ -270,19 +270,19 @@ function PinsTab({ places, onChange }: { places: MapPlaceRow[]; onChange: () => 
         </div>
 
         {/* Link with existing service */}
-        <label className="mt-4 flex items-center gap-2 text-sm font-semibold text-forest">
+        <label className="mt-4 flex items-center gap-2 text-sm font-semibold text-forest-800">
           <input type="checkbox" checked={linked} onChange={(e) => setLinked(e.target.checked)} /> Link with existing Rego service (no duplicate)
         </label>
         {linked && (
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <L label="Service type"><select className="auth-input" value={linkType} onChange={(e) => setLinkType(e.target.value)}>{LINK_SERVICE_TYPES.map((s) => <option key={s.type} value={s.type}>{s.label}</option>)}</select></L>
             <L label="Existing service ID (from its profile URL)"><input className="auth-input" value={linkId} onChange={(e) => setLinkId(e.target.value)} placeholder="uuid" /></L>
-            {linkId && <p className="text-xs text-muted-foreground sm:col-span-2">Links to: <span className="font-mono text-forest">{linkedProfileUrl(linkType, linkId.trim()) ?? "—"}</span></p>}
+            {linkId && <p className="text-xs text-muted-foreground sm:col-span-2">Links to: <span className="font-mono text-forest-800">{linkedProfileUrl(linkType, linkId.trim()) ?? "—"}</span></p>}
           </div>
         )}
 
         <div className="mt-4 flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm font-semibold text-forest">
+          <label className="flex items-center gap-2 text-sm font-semibold text-forest-800">
             <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} /> Verified
           </label>
           <Button type="submit" variant="gold" className="rounded-lg" disabled={busy}>
@@ -296,7 +296,7 @@ function PinsTab({ places, onChange }: { places: MapPlaceRow[]; onChange: () => 
         </div>
       </form>
 
-      <div className="rounded-2xl border border-border bg-card shadow-premium">
+      <div className="rounded-2xl border border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border p-4">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search pins…" className="w-full bg-transparent text-sm focus:outline-none" />
@@ -304,7 +304,7 @@ function PinsTab({ places, onChange }: { places: MapPlaceRow[]; onChange: () => 
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
-            <thead><tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <thead><tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="p-3">Pin</th><th className="p-3">Category</th><th className="p-3">District</th><th className="p-3">Linked</th><th className="p-3 text-right">Actions</th>
             </tr></thead>
             <tbody>
@@ -313,7 +313,7 @@ function PinsTab({ places, onChange }: { places: MapPlaceRow[]; onChange: () => 
                 return (
                   <tr key={p.id} className="border-b border-border/60">
                     <td className="p-3">
-                      <div className="flex flex-wrap items-center gap-1.5 font-semibold text-forest">
+                      <div className="flex flex-wrap items-center gap-1.5 font-semibold text-forest-800">
                         {p.name}
                         {p.is_verified && <BadgeCheck className="h-3.5 w-3.5 text-gold" />}
                         {/* Hidden pins were invisible in this list before — the only
@@ -321,12 +321,12 @@ function PinsTab({ places, onChange }: { places: MapPlaceRow[]; onChange: () => 
                             which is the wrong place to learn that a rescue station
                             is not on the map. */}
                         {!p.published && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold capitalize text-muted-foreground">
                             <EyeOff className="h-3 w-3" /> Hidden
                           </span>
                         )}
                         {p.source?.includes(PIN_UNVERIFIED) && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold capitalize text-amber-700">
                             <AlertTriangle className="h-3 w-3" /> Pin not verified
                           </span>
                         )}
@@ -342,9 +342,9 @@ function PinsTab({ places, onChange }: { places: MapPlaceRow[]; onChange: () => 
                     <td className="p-3 text-muted-foreground">{p.is_linked_service ? <a href={p.linked_profile_url ?? "#"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-forest-600 underline"><ExternalLink className="h-3 w-3" /> {p.linked_service_type}</a> : "—"}</td>
                     <td className="p-3">
                       <div className="flex items-center justify-end gap-1">
-                        <button title="Edit" type="button" disabled={busyRow} onClick={() => startEdit(p)} className={cn("rounded-md border p-1.5", editing?.id === p.id ? "border-gold/50 bg-gold/15 text-gold-700" : "border-border text-forest hover:bg-muted")}><Pencil className="h-3.5 w-3.5" /></button>
-                        <button title={p.is_verified ? "Unverify" : "Verify"} disabled={busyRow} onClick={() => act(p.id, () => setPlaceVerified(p.id, !p.is_verified))} className={cn("rounded-md border p-1.5", p.is_verified ? "border-gold/40 bg-gold/15 text-gold-700" : "border-border text-forest hover:bg-muted")}><BadgeCheck className="h-3.5 w-3.5" /></button>
-                        <button title={p.published ? "Hide" : "Publish"} disabled={busyRow} onClick={() => act(p.id, () => updatePlace(p.id, { published: !p.published }))} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted">{p.published ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}</button>
+                        <button title="Edit" type="button" disabled={busyRow} onClick={() => startEdit(p)} className={cn("rounded-md border p-1.5", editing?.id === p.id ? "border-gold/50 bg-gold/15 text-gold-700" : "border-border text-forest-800 hover:bg-muted")}><Pencil className="h-3.5 w-3.5" /></button>
+                        <button title={p.is_verified ? "Unverify" : "Verify"} disabled={busyRow} onClick={() => act(p.id, () => setPlaceVerified(p.id, !p.is_verified))} className={cn("rounded-md border p-1.5", p.is_verified ? "border-gold/40 bg-gold/15 text-gold-700" : "border-border text-forest-800 hover:bg-muted")}><BadgeCheck className="h-3.5 w-3.5" /></button>
+                        <button title={p.published ? "Hide" : "Publish"} disabled={busyRow} onClick={() => act(p.id, () => updatePlace(p.id, { published: !p.published }))} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted">{p.published ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}</button>
                         <button title="Delete" disabled={busyRow} onClick={() => {
                           if (!confirm(`Delete “${p.name}”?`)) return;
                           /* Clear the form first if this is the pin open in it —
@@ -382,8 +382,8 @@ function RoutesTab({ routes, onChange }: { routes: RoadRouteRow[]; onChange: () 
   const del = async (id: string) => { setBusyId(id); await deleteRoute(id); await onChange(); setBusyId(null); };
   return (
     <div className="space-y-5">
-      <form onSubmit={add} className="rounded-3xl border border-border bg-card p-5 shadow-premium">
-        <h3 className="font-display text-base font-bold text-forest">Add / update road</h3>
+      <form onSubmit={add} className="rounded-2xl border border-border bg-card p-5">
+        <h3 className="font-display text-base font-semibold text-forest-800">Add / update road</h3>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <L label="Road name"><input className="auth-input" value={f.road_name} onChange={(e) => set("road_name", e.target.value)} /></L>
           <PlaceSelect label="Start" value={f.start_point} onChange={(v) => set("start_point", v)} />
@@ -417,8 +417,8 @@ function AlertsTab({ alerts, onChange }: { alerts: RoadAlertRow[]; onChange: () 
   const del = async (id: string) => { setBusyId(id); await deleteAlert(id); await onChange(); setBusyId(null); };
   return (
     <div className="space-y-5">
-      <form onSubmit={add} className="rounded-3xl border border-border bg-card p-5 shadow-premium">
-        <h3 className="font-display text-base font-bold text-forest">Add alert / danger zone</h3>
+      <form onSubmit={add} className="rounded-2xl border border-border bg-card p-5">
+        <h3 className="font-display text-base font-semibold text-forest-800">Add alert / danger zone</h3>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <L label="Alert type"><select className="auth-input" value={f.alert_type} onChange={(e) => set("alert_type", e.target.value)}>{ALERT_TYPES.map((t) => <option key={t}>{t}</option>)}</select></L>
           <L label="Road name"><input className="auth-input" value={f.road_name} onChange={(e) => set("road_name", e.target.value)} /></L>
@@ -431,7 +431,7 @@ function AlertsTab({ alerts, onChange }: { alerts: RoadAlertRow[]; onChange: () 
           <L label="Source"><input className="auth-input" value={f.source_name} onChange={(e) => set("source_name", e.target.value)} /></L>
           <L label="Description" full><textarea rows={2} className="auth-input resize-none" value={f.description} onChange={(e) => set("description", e.target.value)} /></L>
         </div>
-        <label className="mt-3 flex items-center gap-2 text-sm font-semibold text-forest"><input type="checkbox" checked={danger} onChange={(e) => setDanger(e.target.checked)} /> Mark as danger zone</label>
+        <label className="mt-3 flex items-center gap-2 text-sm font-semibold text-forest-800"><input type="checkbox" checked={danger} onChange={(e) => setDanger(e.target.checked)} /> Mark as danger zone</label>
         <Button type="submit" variant="gold" className="mt-4 rounded-lg" disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4" /> Add alert</>}</Button>
       </form>
       <SimpleTable rows={alerts} cols={["alert_type", "location", "alert_level", "status"]} onDelete={del} busyId={busyId} />
@@ -453,8 +453,8 @@ function DistancesTab({ distances, onChange }: { distances: DistanceRow[]; onCha
   const del = async (id: string) => { setBusyId(id); await deleteDistance(id); await onChange(); setBusyId(null); };
   return (
     <div className="space-y-5">
-      <form onSubmit={add} className="rounded-3xl border border-border bg-card p-5 shadow-premium">
-        <h3 className="font-display text-base font-bold text-forest">Add distance</h3>
+      <form onSubmit={add} className="rounded-2xl border border-border bg-card p-5">
+        <h3 className="font-display text-base font-semibold text-forest-800">Add distance</h3>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <PlaceSelect label="From" value={f.from_location} onChange={(v) => set("from_location", v)} />
           <PlaceSelect label="To" value={f.to_location} onChange={(v) => set("to_location", v)} />
@@ -476,8 +476,8 @@ function ReportsTab({ reports, onChange }: { reports: MapReportRow[]; onChange: 
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const act = async (id: string, fn: () => Promise<unknown>) => { setBusyId(id); await fn(); await onChange(); setBusyId(null); };
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-premium">
-      <div className="border-b border-border p-4 text-sm font-semibold text-forest">Traveler reports ({reports.length})</div>
+    <div className="rounded-2xl border border-border bg-card">
+      <div className="border-b border-border p-4 text-sm font-semibold text-forest-800">Traveler reports ({reports.length})</div>
       <div className="divide-y divide-border/60">
         {reports.length === 0 ? <p className="p-8 text-center text-muted-foreground">No reports.</p> : reports.map((r) => {
           const busy = busyId === r.id;
@@ -485,8 +485,8 @@ function ReportsTab({ reports, onChange }: { reports: MapReportRow[]; onChange: 
             <div key={r.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-sm font-bold capitalize text-forest">{r.report_type?.replace("-", " ")}</span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize", r.status === "verified" ? "bg-green-50 text-green-700" : r.status === "rejected" ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-700")}>{r.status}</span>
+                  <span className="font-display text-sm font-semibold capitalize text-forest-800">{r.report_type?.replace("-", " ")}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", r.status === "verified" ? "bg-green-50 text-green-700" : r.status === "rejected" ? "bg-red-50 text-red-600" : "bg-amber-50 text-amber-700")}>{r.status}</span>
                 </div>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {r.location_name || (r.latitude ? `${r.latitude.toFixed(3)}, ${r.longitude?.toFixed(3)}` : "—")}
@@ -515,9 +515,9 @@ function ReportsTab({ reports, onChange }: { reports: MapReportRow[]; onChange: 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function SimpleTable({ rows, cols, onDelete, busyId }: { rows: any[]; cols: string[]; onDelete: (id: string) => void; busyId: string | null }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-premium">
+    <div className="overflow-x-auto rounded-2xl border border-border bg-card">
       <table className="w-full min-w-[600px] text-sm">
-        <thead><tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+        <thead><tr className="border-b border-border text-left text-xs text-muted-foreground">
           {cols.map((c) => <th key={c} className="p-3">{c.replace(/_/g, " ")}</th>)}<th className="p-3 text-right">Actions</th>
         </tr></thead>
         <tbody>

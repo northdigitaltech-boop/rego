@@ -107,20 +107,20 @@ export function AdminAds() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">Promotions & Advertising</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">Promotions & Advertising</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Sponsored slides on the homepage, shown after Transport. Slides rotate every 5 seconds.
           </p>
         </div>
         <a href="/#promotions" target="_blank" rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest hover:bg-muted">
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted">
           <ExternalLink className="h-4 w-4" /> View on site
         </a>
       </div>
 
       {/* Editor */}
-      <div className="rounded-3xl border border-border bg-card p-5 shadow-premium">
-        <h3 className="font-display text-base font-bold text-forest">
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <h3 className="font-display text-base font-semibold text-forest-800">
           {editing ? "Edit slide" : "New slide"}
         </h3>
 
@@ -166,11 +166,11 @@ export function AdminAds() {
             <input type="date" className="auth-input" value={f.ends_at} onChange={(e) => set("ends_at", e.target.value)} />
           </L>
 
-          <label className="flex items-center gap-2 text-sm text-forest">
+          <label className="flex items-center gap-2 text-sm text-forest-800">
             <input type="checkbox" checked={f.cta_external} onChange={(e) => set("cta_external", e.target.checked)} />
             External link (opens in a new tab)
           </label>
-          <label className="flex items-center gap-2 text-sm text-forest">
+          <label className="flex items-center gap-2 text-sm text-forest-800">
             <input type="checkbox" checked={f.active} onChange={(e) => set("active", e.target.checked)} />
             Active (visible on the homepage)
           </label>
@@ -182,7 +182,7 @@ export function AdminAds() {
                   : <>{editing ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />} {editing ? "Save changes" : "Add slide"}</>}
           </Button>
           {editing && (
-            <button onClick={reset} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest hover:bg-muted">
+            <button onClick={reset} className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-forest-800 hover:bg-muted">
               Cancel
             </button>
           )}
@@ -207,18 +207,18 @@ export function AdminAds() {
       ) : (
         <div className="space-y-3">
           {rows.map((s) => (
-            <div key={s.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-premium">
+            <div key={s.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3">
               <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.image} alt="" className="h-16 w-28 shrink-0 rounded-xl object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-sm font-bold text-forest">{s.title}</p>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold",
+                  <p className="font-display text-sm font-semibold text-forest-800">{s.title}</p>
+                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold",
                     s.active ? "bg-green-50 text-green-700" : "bg-muted text-muted-foreground")}>
                     {s.active ? "Active" : "Hidden"}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">order {s.sort_order}</span>
+                  <span className="text-[11px] text-muted-foreground">order {s.sort_order}</span>
                 </div>
                 {s.subtitle && <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{s.subtitle}</p>}
                 {(s.starts_at || s.ends_at) && (
@@ -231,11 +231,11 @@ export function AdminAds() {
               <div className="flex shrink-0 items-center gap-1.5">
                 <button onClick={() => updateAdSlide(s.id, { active: !s.active }).then(load)}
                   title={s.active ? "Hide" : "Show"}
-                  className="rounded-md border border-border p-1.5 text-forest hover:bg-muted">
+                  className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted">
                   {s.active ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
                 <button onClick={() => edit(s)}
-                  className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-forest hover:bg-muted">
+                  className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-forest-800 hover:bg-muted">
                   Edit
                 </button>
                 <button

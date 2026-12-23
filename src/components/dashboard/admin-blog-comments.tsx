@@ -74,7 +74,7 @@ export function AdminBlogComments() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h4 className="font-display text-base font-bold text-forest">Comments</h4>
+        <h4 className="font-display text-base font-semibold text-forest-800">Comments</h4>
         {hiddenCount > 0 && (
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <input
@@ -101,16 +101,16 @@ export function AdminBlogComments() {
           No comments yet.
         </p>
       ) : (
-        <ul className="divide-y divide-border rounded-xl border border-border">
+        <ul className="divide-y divide-border rounded-xl border border-border bg-white">
           {visible.map((r) => (
             <li key={r.id} className={cn("p-3", r.is_hidden && "bg-muted/40")}>
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="font-semibold text-forest">{r.author_name}</span>
+                <span className="font-semibold text-forest-800">{r.author_name}</span>
                 <span className="text-xs text-muted-foreground">
                   {timeAgo(r.created_at)}
                 </span>
                 {r.is_hidden && (
-                  <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-red-600">
+                  <span className="rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold capitalize text-red-600">
                     Hidden
                   </span>
                 )}
@@ -134,7 +134,7 @@ export function AdminBlogComments() {
                   <button
                     disabled={busy}
                     onClick={() => act(r, "unhide")}
-                    className="inline-flex items-center gap-1 font-medium text-forest hover:text-gold disabled:opacity-60"
+                    className="inline-flex items-center gap-1 font-medium text-forest-800 hover:text-gold disabled:opacity-60"
                   >
                     <Eye className="h-3.5 w-3.5" /> Show again
                   </button>
@@ -142,7 +142,7 @@ export function AdminBlogComments() {
                   <button
                     disabled={busy}
                     onClick={() => act(r, "hide")}
-                    className="inline-flex items-center gap-1 font-medium text-forest hover:text-gold disabled:opacity-60"
+                    className="inline-flex items-center gap-1 font-medium text-forest-800 hover:text-gold disabled:opacity-60"
                   >
                     <EyeOff className="h-3.5 w-3.5" /> Hide
                   </button>
@@ -163,7 +163,7 @@ export function AdminBlogComments() {
       {confirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-card p-5 shadow-xl">
-            <h4 className="font-display text-lg font-bold text-forest">
+            <h4 className="font-display text-lg font-semibold text-forest-800">
               Delete this comment permanently?
             </h4>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -181,7 +181,7 @@ export function AdminBlogComments() {
               <button
                 onClick={() => act(confirm, "hide")}
                 disabled={busy}
-                className="rounded-lg border border-forest-600 px-3 py-2 text-sm font-semibold text-forest hover:bg-forest-50 disabled:opacity-60"
+                className="rounded-lg border border-forest-600 px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-forest-50 disabled:opacity-60"
               >
                 Hide instead
               </button>

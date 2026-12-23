@@ -16,6 +16,8 @@ const HIDE_ON = [
   // The security console is an internal tool — a traveller-facing AI chat
   // and 24/7 help-line button have no place in it.
   "/cyber",
+  // Same for the admin panel.
+  "/admin",
 ];
 
 // Floating widgets aren't needed for first paint, so keep their JS out of the

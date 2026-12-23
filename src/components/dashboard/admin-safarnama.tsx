@@ -59,7 +59,7 @@ export function AdminSafarnama() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold text-forest">Safarnama — Traveler Stories</h2>
+        <h2 className="font-display text-lg font-semibold text-forest-800">Safarnama — Traveler Stories</h2>
         <div className="inline-flex rounded-xl border border-border bg-card p-1">
           {([
             ["stories", `Stories${pending ? ` (${pending})` : ""}`],
@@ -70,7 +70,7 @@ export function AdminSafarnama() {
               onClick={() => setView(v)}
               className={cn(
                 "rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors",
-                view === v ? "bg-gradient-forest text-white" : "text-forest hover:bg-muted"
+                view === v ? "bg-forest-600 text-white" : "text-forest-800 hover:bg-muted"
               )}
             >
               {label}
@@ -121,7 +121,7 @@ function StoriesTable({
   );
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-premium">
+    <div className="rounded-2xl border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border p-4">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search stories…" className="w-full bg-transparent text-sm focus:outline-none" />
@@ -130,7 +130,7 @@ function StoriesTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[860px] text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-border text-left text-xs text-muted-foreground">
               <th className="p-3">Story</th>
               <th className="p-3">Author</th>
               <th className="p-3">Type</th>
@@ -148,7 +148,7 @@ function StoriesTable({
                 return (
                   <tr key={s.id} className="border-b border-border/60">
                     <td className="p-3">
-                      <div className="flex items-center gap-1.5 font-semibold text-forest">
+                      <div className="flex items-center gap-1.5 font-semibold text-forest-800">
                         <span className="line-clamp-1 max-w-[240px]">{s.title}</span>
                         {s.verified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-gold" />}
                         {s.featured && <Star className="h-3.5 w-3.5 shrink-0 fill-gold text-gold" />}
@@ -167,12 +167,12 @@ function StoriesTable({
                     </td>
                     <td className="p-3">
                       <div className="flex flex-wrap items-center justify-end gap-1">
-                        <a href={`/safarnama/${s.id}`} target="_blank" rel="noopener noreferrer" title="View" className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"><ExternalLink className="h-3.5 w-3.5" /></a>
-                        <button title="Edit" onClick={() => onEdit(s)} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted"><Pencil className="h-3.5 w-3.5" /></button>
+                        <a href={`/safarnama/${s.id}`} target="_blank" rel="noopener noreferrer" title="View" className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"><ExternalLink className="h-3.5 w-3.5" /></a>
+                        <button title="Edit" onClick={() => onEdit(s)} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted"><Pencil className="h-3.5 w-3.5" /></button>
                         {s.status !== "approved" && <button title="Approve" disabled={busy} onClick={() => act(s.id, () => setStoryStatus(s.id, "approved"))} className="rounded-md border border-forest-200 bg-forest-50 p-1.5 text-forest-600 hover:bg-forest-100"><CheckCircle2 className="h-3.5 w-3.5" /></button>}
                         {s.status !== "rejected" && <button title="Reject" disabled={busy} onClick={() => act(s.id, () => setStoryStatus(s.id, "rejected"))} className="rounded-md border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"><XCircle className="h-3.5 w-3.5" /></button>}
-                        <button title={s.featured ? "Unfeature" : "Feature"} disabled={busy} onClick={() => act(s.id, () => setStoryFeatured(s.id, !s.featured))} className={cn("rounded-md border p-1.5", s.featured ? "border-gold/40 bg-gold/15 text-gold-700" : "border-border text-forest hover:bg-muted")}><Star className="h-3.5 w-3.5" /></button>
-                        <button title={s.verified ? "Unverify" : "Verify traveller"} disabled={busy} onClick={() => act(s.id, () => setStoryVerified(s.id, !s.verified))} className={cn("rounded-md border p-1.5", s.verified ? "border-forest-200 bg-forest-50 text-forest-600" : "border-border text-forest hover:bg-muted")}><BadgeCheck className="h-3.5 w-3.5" /></button>
+                        <button title={s.featured ? "Unfeature" : "Feature"} disabled={busy} onClick={() => act(s.id, () => setStoryFeatured(s.id, !s.featured))} className={cn("rounded-md border p-1.5", s.featured ? "border-gold/40 bg-gold/15 text-gold-700" : "border-border text-forest-800 hover:bg-muted")}><Star className="h-3.5 w-3.5" /></button>
+                        <button title={s.verified ? "Unverify" : "Verify traveller"} disabled={busy} onClick={() => act(s.id, () => setStoryVerified(s.id, !s.verified))} className={cn("rounded-md border p-1.5", s.verified ? "border-forest-200 bg-forest-50 text-forest-600" : "border-border text-forest-800 hover:bg-muted")}><BadgeCheck className="h-3.5 w-3.5" /></button>
                         <button title="Delete" disabled={busy} onClick={() => { if (window.confirm(`Delete “${s.title}”?`)) act(s.id, () => deleteStory(s.id)); }} className="rounded-md border border-red-200 p-1.5 text-red-600 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /></button>
                       </div>
                     </td>
@@ -200,7 +200,7 @@ function CommentsTable({ comments, onChange }: { comments: StoryCommentRow[]; on
     !q.trim() || `${c.user_name ?? ""} ${c.user_email} ${c.text}`.toLowerCase().includes(q.toLowerCase())
   );
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-premium">
+    <div className="rounded-2xl border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border p-4">
         <Search className="h-4 w-4 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search comments…" className="w-full bg-transparent text-sm focus:outline-none" />
@@ -215,15 +215,15 @@ function CommentsTable({ comments, onChange }: { comments: StoryCommentRow[]; on
             return (
               <div key={c.id} className="flex items-start justify-between gap-3 p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-forest">
+                  <p className="text-sm font-semibold text-forest-800">
                     {c.user_name || c.user_email}
-                    {c.hidden && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">Hidden</span>}
+                    {c.hidden && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">Hidden</span>}
                   </p>
                   <p className="mt-0.5 text-sm text-muted-foreground">{c.text}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{new Date(c.created_at).toLocaleString("en-GB")}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <button title={c.hidden ? "Unhide" : "Hide"} disabled={busy} onClick={() => act(c.id, () => setCommentHidden(c.id, !c.hidden))} className="rounded-md border border-border p-1.5 text-forest hover:bg-muted">
+                  <button title={c.hidden ? "Unhide" : "Hide"} disabled={busy} onClick={() => act(c.id, () => setCommentHidden(c.id, !c.hidden))} className="rounded-md border border-border p-1.5 text-forest-800 hover:bg-muted">
                     {c.hidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
                   </button>
                   <button title="Delete" disabled={busy} onClick={() => { if (window.confirm("Delete this comment?")) act(c.id, () => deleteComment(c.id)); }} className="rounded-md border border-red-200 p-1.5 text-red-600 hover:bg-red-50"><Trash2 className="h-3.5 w-3.5" /></button>
@@ -269,9 +269,9 @@ function EditStoryModal({
   };
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-6 shadow-premium-lg">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-premium-lg">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-lg font-bold text-forest">Edit story</h3>
+          <h3 className="font-display text-lg font-semibold text-forest-800">Edit story</h3>
           <button onClick={onClose} className="text-muted-foreground hover:text-forest"><X className="h-5 w-5" /></button>
         </div>
         <div className="mt-4 space-y-3">

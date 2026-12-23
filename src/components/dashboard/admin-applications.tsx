@@ -153,7 +153,7 @@ export function AdminApplications() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-bold text-forest">Job Applications</h2>
+          <h2 className="font-display text-lg font-semibold text-forest-800">Job Applications</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Everyone who applied through the careers page.
           </p>
@@ -161,7 +161,7 @@ export function AdminApplications() {
         <button
           onClick={exportCsv}
           disabled={filtered.length === 0}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest hover:bg-muted disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-forest-800 hover:bg-muted disabled:opacity-50"
         >
           <Download className="h-4 w-4" /> Export CSV
         </button>
@@ -177,8 +177,8 @@ export function AdminApplications() {
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                 filter === value
-                  ? "bg-gradient-forest text-white"
-                  : "border border-border bg-card text-forest hover:bg-muted"
+                  ? "bg-forest-600 text-white"
+                  : "border border-border bg-card text-forest-800 hover:bg-muted"
               )}
             >
               {label} {counts[value] ? `(${counts[value]})` : ""}
@@ -212,15 +212,15 @@ export function AdminApplications() {
             const expanded = openId === r.id;
             const rowBusy = busyId === r.id;
             return (
-              <div key={r.id} className="rounded-2xl border border-border bg-card shadow-premium">
+              <div key={r.id} className="rounded-2xl border border-border bg-card">
                 <button
                   onClick={() => setOpenId(expanded ? null : r.id)}
                   className="flex w-full flex-wrap items-center justify-between gap-3 p-4 text-left"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-display text-sm font-bold text-forest">{r.full_name}</span>
-                      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold capitalize", STATUS_TONE[r.status] ?? "bg-muted text-muted-foreground")}>
+                      <span className="font-display text-sm font-semibold text-forest-800">{r.full_name}</span>
+                      <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", STATUS_TONE[r.status] ?? "bg-muted text-muted-foreground")}>
                         {r.status}
                       </span>
                     </div>
@@ -234,11 +234,11 @@ export function AdminApplications() {
                 {expanded && (
                   <div className="border-t border-border p-4">
                     <div className="grid gap-2 text-sm sm:grid-cols-2">
-                      <a href={`mailto:${r.email}`} className="inline-flex items-center gap-2 text-forest hover:text-gold">
+                      <a href={`mailto:${r.email}`} className="inline-flex items-center gap-2 text-forest-800 hover:text-gold">
                         <Mail className="h-4 w-4 text-forest-600" /> {r.email}
                       </a>
                       {r.phone && (
-                        <a href={`tel:${r.phone}`} className="inline-flex items-center gap-2 text-forest hover:text-gold">
+                        <a href={`tel:${r.phone}`} className="inline-flex items-center gap-2 text-forest-800 hover:text-gold">
                           <Phone className="h-4 w-4 text-forest-600" /> {r.phone}
                         </a>
                       )}
@@ -266,7 +266,7 @@ export function AdminApplications() {
                     {/* Marketing skills */}
                     {(r.skills?.length ?? 0) > 0 && (
                       <div className="mt-3">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Skills</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Skills</p>
                         <div className="mt-1 flex flex-wrap gap-1.5">
                           {r.skills!.map((s) => (
                             <span key={s} className="rounded-full bg-forest-50 px-2.5 py-0.5 text-[11px] font-semibold text-forest-700">
@@ -280,7 +280,7 @@ export function AdminApplications() {
                     {/* Screening answers */}
                     {SCREENING_QUESTIONS.some((q) => r[q.key]) && (
                       <div className="mt-3">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Screening</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Screening</p>
                         <div className="mt-1 grid gap-1 sm:grid-cols-2">
                           {SCREENING_QUESTIONS.filter((q) => r[q.key]).map((q) => {
                             const a = r[q.key] as string;
@@ -288,7 +288,7 @@ export function AdminApplications() {
                               <div key={q.key} className="flex items-start gap-2 text-xs">
                                 <span
                                   className={cn(
-                                    "shrink-0 rounded-full px-2 py-0.5 font-bold",
+                                    "shrink-0 rounded-full px-2 py-0.5 font-semibold",
                                     a === "Yes"
                                       ? "bg-green-50 text-green-700"
                                       : a === "No"
@@ -319,13 +319,13 @@ export function AdminApplications() {
 
                     {r.experience && (
                       <div className="mt-3">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Experience</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Experience</p>
                         <p className="mt-0.5 whitespace-pre-line text-sm text-forest-800">{r.experience}</p>
                       </div>
                     )}
                     {r.cover_note && (
                       <div className="mt-3">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Why they applied</p>
+                        <p className="text-xs font-semibold text-muted-foreground">Why they applied</p>
                         <p className="mt-0.5 whitespace-pre-line text-sm text-forest-800">{r.cover_note}</p>
                       </div>
                     )}
@@ -363,8 +363,8 @@ export function AdminApplications() {
                           className={cn(
                             "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
                             r.status === s.value
-                              ? "bg-gradient-forest text-white"
-                              : "border border-border text-forest hover:bg-muted"
+                              ? "bg-forest-600 text-white"
+                              : "border border-border text-forest-800 hover:bg-muted"
                           )}
                         >
                           {s.label}

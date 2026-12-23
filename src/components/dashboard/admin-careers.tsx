@@ -9,7 +9,7 @@ import { getJobOpenings, saveJobOpenings, type JobOpening } from "@/lib/careers"
 function Field({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <input value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="auth-input" />
     </label>
   );
@@ -17,7 +17,7 @@ function Field({ label, value, onChange, placeholder }: { label: string; value: 
 function Area({ label, value, onChange, rows = 2 }: { label: string; value: string; onChange: (v: string) => void; rows?: number }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-forest">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-forest-800">{label}</span>
       <textarea value={value} rows={rows} onChange={(e) => onChange(e.target.value)} className="auth-input resize-y" />
     </label>
   );
@@ -80,7 +80,7 @@ export function AdminCareers() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 font-display text-xl font-bold text-forest"><Briefcase className="h-5 w-5 text-forest-600" /> Careers &amp; Job Openings</h2>
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-forest-800"><Briefcase className="h-5 w-5 text-forest-600" /> Careers &amp; Job Openings</h2>
           <p className="text-sm text-muted-foreground">Post, edit or remove open roles on the public /careers page. Changes go live within a minute.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -104,9 +104,9 @@ export function AdminCareers() {
 
       <div className="space-y-4">
         {jobs.map((job, i) => (
-          <section key={i} className="rounded-2xl border border-border/70 bg-card p-5 shadow-soft">
+          <section key={i} className="rounded-2xl border border-border bg-card p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold uppercase tracking-wide text-forest">{job.title || "Untitled role"}</h3>
+              <h3 className="font-display text-sm font-semibold text-forest-800">{job.title || "Untitled role"}</h3>
               <button onClick={() => remove(i)} aria-label="Remove role" className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100">
                 <Trash2 className="h-3.5 w-3.5" /> Remove
               </button>
@@ -121,7 +121,7 @@ export function AdminCareers() {
               <Area label="Summary" value={job.summary} onChange={(v) => patch(i, (j) => { j.summary = v; })} rows={3} />
             </div>
             <div className="mt-3">
-              <span className="mb-1 block text-xs font-semibold text-forest">Key responsibilities</span>
+              <span className="mb-1 block text-xs font-semibold text-forest-800">Key responsibilities</span>
               <div className="space-y-2">
                 {job.responsibilities.map((r, ri) => (
                   <div key={ri} className="flex gap-2">
