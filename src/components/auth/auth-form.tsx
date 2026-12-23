@@ -50,6 +50,7 @@ import {
 import { sendEmail, verificationCodeEmail } from "@/lib/email";
 import { CategoryPicker } from "@/components/auth/category-picker";
 import { PartnerTermsBox } from "@/components/auth/partner-terms-box";
+import { forgetDestination, rememberDestination } from "@/lib/after-sign-in";
 import { partnerCategory, STASHED_CATEGORY_KEY } from "@/lib/partner-categories";
 import { cn } from "@/lib/utils";
 import { friendlyAuthError } from "@/lib/auth-errors";
@@ -193,9 +194,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
       /* Storage unavailable. They will be asked again — mildly annoying,
          not broken. */
     }
+    // Read when they come back, on whatever page that is — see the file.
+    rememberDestination(redirectTo);
     try {
       await loginWithProvider(provider, redirectTo || undefined);
     } catch (err) {
+      forgetDestination();
       setError(
         friendlyAuthError(err instanceof Error ? err.message : `Could not reach ${label}.`).message
       );

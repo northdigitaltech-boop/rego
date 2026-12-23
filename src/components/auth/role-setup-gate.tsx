@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Loader2, AlertCircle, UserRound, Store } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,8 @@ import { BrandLogo } from "@/components/layout/logo";
 import { type CategorySlug } from "@/lib/data";
 import { CategoryPicker } from "@/components/auth/category-picker";
 import { STASHED_CATEGORY_KEY } from "@/lib/partner-categories";
+import { destinationFor, forgetDestination, readDestination } from "@/lib/after-sign-in";
+import { loadStaffProfile } from "@/lib/staff-portal";
 import { cn } from "@/lib/utils";
 import { alertNewProvider } from "@/lib/admin-alerts";
 
@@ -51,6 +54,62 @@ export function RoleSetupGate({ children }: { children: React.ReactNode }) {
 
   // Only signed-in accounts that never picked a role are held here.
   const needsSetup = ready && !!user && !user.roleChosen && user.role !== "admin";
+
+  /* ---- Moving on after Google ----
+     `goingTo` is set from the moment we know they are being sent somewhere
+     until they are there, and the page they happened to land on is covered
+     meanwhile, so nobody sees the home page flash past. */
+  const router = useRouter();
+  const pathname = usePathname();
+  const [goingTo, setGoingTo] = React.useState<string | null>(null);
+  const newPartner = React.useRef(false);
+
+  const accountRole = user?.role;
+  React.useEffect(() => {
+    if (!ready || !accountRole || needsSetup || busy) return;
+    const note = readDestination();
+    if (!note && !newPartner.current) return;
+    let alive = true;
+    (async () => {
+      const to = destinationFor({
+        role: accountRole,
+        newPartner: newPartner.current,
+        asked: note?.to ?? "",
+        isStaff: !newPartner.current && accountRole !== "admin" && !!(await loadStaffProfile({ fresh: true }).catch(() => null)),
+      });
+      if (!alive) return;
+      forgetDestination();
+      newPartner.current = false;
+      setGoingTo(to);
+      router.replace(to);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [ready, accountRole, needsSetup, busy, router]);
+
+  // There, or not getting there: either way, stop covering the page.
+  React.useEffect(() => {
+    if (!goingTo) return;
+    if (pathname === goingTo.split(/[?#]/)[0]) {
+      setGoingTo(null);
+      return;
+    }
+    const t = window.setTimeout(() => setGoingTo(null), 8000);
+    return () => window.clearTimeout(t);
+  }, [goingTo, pathname]);
+
+  // `busy` too: the role is saved a moment before we know where to send them.
+  if (goingTo || (busy && !needsSetup)) {
+    return (
+      <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-5 bg-forest-800 px-5">
+        <BrandLogo className="h-16 w-auto" />
+        <p className="flex items-center gap-2 text-sm font-medium text-white/85">
+          <Loader2 className="h-4 w-4 animate-spin" /> Opening your account…
+        </p>
+      </div>
+    );
+  }
   if (!needsSetup) return <>{children}</>;
 
   const submit = async () => {
@@ -63,6 +122,8 @@ export function RoleSetupGate({ children }: { children: React.ReactNode }) {
     try {
       /* Tell the admin a provider is waiting. Fire-and-forget: if the
          alert fails, the signup still succeeds. */
+      // Before the call: the gate lets go as soon as the role is saved.
+      newPartner.current = role === "partner";
       await chooseRole(
         role,
         role === "partner" ? (businessCategory as CategorySlug) : undefined
@@ -76,6 +137,7 @@ export function RoleSetupGate({ children }: { children: React.ReactNode }) {
         });
       }
     } catch (e) {
+      newPartner.current = false;
       setError(e instanceof Error ? e.message : "Could not save. Please try again.");
     } finally {
       setBusy(false);
