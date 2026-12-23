@@ -211,9 +211,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const check = checkSignupEmail(e);
       if (!check.ok) throw new Error(check.error ?? "Please enter a valid email address.");
 
-      /* Trusted-domain policy (phase141). Asked of the database so an
-         admin-approved company domain is honoured; the server enforces the
-         same rule again on the insert, so this is for the message only. */
+      /* Email policy (phase141/148): any genuine domain, no temporary ones.
+         The server enforces the same rule again on the insert, so this is
+         for the message only. */
       const policy = await checkEmailPolicy(e);
       if (policy.decision !== "ok") throw new Error(policy.message);
 

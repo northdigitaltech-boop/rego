@@ -156,7 +156,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const registrationsClosed = isSignup && !authSettings.registrationsEnabled;
 
   /* The server's verdict on the typed address, asked when they leave the
-     field — so an unsupported domain is explained before the form is sent.
+     field — so a refused address is explained before the form is sent.
      Keyed to the address it was asked about, so it clears on the next edit. */
   const [policyNote, setPolicyNote] = React.useState<{ email: string; text: string } | null>(null);
   const policyError = policyNote && policyNote.email === email.trim().toLowerCase() ? policyNote.text : "";
@@ -811,7 +811,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {/* Social sign-in first: it skips the confirm-email step, which is
               where most signups are lost. Which providers appear is set by
               Super Admin; a new account made this way passes the same
-              trusted-domain check on the server as an email signup. */}
+              email check on the server as an email signup. */}
           {!registrationsClosed && authSettings.oauthProviders.length > 0 && (
             <div className="mt-6 space-y-2.5">
               {OAUTH_PROVIDERS.filter((p) => authSettings.oauthProviders.includes(p.id)).map((p) => (

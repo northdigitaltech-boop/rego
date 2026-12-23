@@ -26,11 +26,11 @@ export function friendlyAuthError(raw: string): FriendlyError {
   }
   /* Supabase hides the reason when a database trigger refuses a new
      account (the backstop when the Before-User-Created hook is not the
-     one that answered). The domain policy is by far the likeliest cause. */
+     one that answered). The email policy is by far the likeliest cause. */
   if (/database error saving new user/.test(m)) {
     return {
       message:
-        "We couldn't create an account with that email. Please use a trusted email provider such as Gmail, Outlook, Yahoo, or iCloud.",
+        "We couldn't create an account with that email. Check the address, or try another permanent email address.",
     };
   }
   if (/signups not allowed|signup is disabled|signups are disabled/.test(m)) {

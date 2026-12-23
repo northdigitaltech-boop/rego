@@ -1,31 +1,21 @@
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { DISPOSABLE_DOMAINS, FAKE_DOMAINS } from "@/lib/email-validation";
 
 /* ============================================================
- * Trusted-email policy — the app's side of phase141.
+ * Who may register, by email address — the app's side of phase141/148.
+ *
+ * Any genuine domain is welcome, company addresses included. Only
+ * temporary and placeholder domains are refused, and the confirmation
+ * email is what proves the address is real.
  *
  * The DATABASE is the authority (auth_email_decision + the hook and
  * triggers on auth.users): nothing here can be bypassed into an account.
  * This file exists so a person is told why BEFORE they submit, in the
- * same words the server uses.
- *
- * The built-in list is used only when the server cannot be asked (the
- * migration has not run yet, or the request failed), so the form still
- * applies the default policy rather than none.
+ * same words the server uses. An admin can still switch on "only listed
+ * domains"; then the database answers "unsupported".
  * ============================================================ */
 
 export type EmailDecision = "ok" | "invalid" | "disposable" | "unsupported";
-
-export const DEFAULT_TRUSTED_DOMAINS = [
-  "gmail.com", "googlemail.com",
-  "outlook.com", "hotmail.com", "live.com", "msn.com",
-  "yahoo.com",
-  "icloud.com", "me.com", "mac.com",
-  "proton.me", "protonmail.com", "pm.me",
-  "aol.com",
-  "gmx.com", "gmx.net",
-  "zoho.com", "zohomail.com",
-  "rego.services",
-] as const;
 
 export const EMAIL_POLICY_MESSAGES: Record<Exclude<EmailDecision, "ok">, string> = {
   unsupported:
@@ -42,20 +32,18 @@ export function emailDomain(raw: string | null | undefined): string | null {
   return e.split("@")[1].replace(/\.+$/, "");
 }
 
-/** Exact-match decision against explicit lists. Pure — used for the fallback and tests. */
-export function decideEmail(
-  raw: string | null | undefined,
-  trusted: readonly string[] = DEFAULT_TRUSTED_DOMAINS,
-  blocked: readonly string[] = []
-): EmailDecision {
+/** Refused when the server cannot be asked: the same lists the form uses. */
+const isBlockedDomain = (d: string) => DISPOSABLE_DOMAINS.has(d) || FAKE_DOMAINS.has(d);
+
+/** Used only when the database cannot answer. */
+export function decideEmail(raw: string | null | undefined): EmailDecision {
   const d = emailDomain(raw);
   if (!d) return "invalid";
-  if (blocked.includes(d)) return "disposable";
-  return trusted.includes(d) ? "ok" : "unsupported";
+  return isBlockedDomain(d) ? "disposable" : "ok";
 }
 
 /**
- * Ask the database. Falls back to the built-in list when it cannot answer.
+ * Ask the database. Falls back to decideEmail() when it cannot answer.
  * Returns the decision and the message to show (empty when ok).
  */
 export async function checkEmailPolicy(
@@ -69,7 +57,7 @@ export async function checkEmailPolicy(
         decision = data as EmailDecision;
       }
     } catch {
-      /* fall through to the built-in list */
+      /* fall through to decideEmail() */
     }
   }
   decision ??= decideEmail(raw);

@@ -15,7 +15,7 @@ const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
  * Disposable / temp-mail providers. These give anyone a working inbox for a
  * few minutes, so they pass verification but are worthless to the business.
  */
-const DISPOSABLE_DOMAINS = new Set<string>([
+export const DISPOSABLE_DOMAINS = new Set<string>([
   "10minutemail.com", "10minutemail.net", "20minutemail.com", "33mail.com",
   "anonbox.net", "armyspy.com", "boun.cr", "burnermail.io", "byom.de",
   "cuvox.de", "dayrep.com", "discard.email", "dispostable.com", "dropmail.me",
@@ -51,9 +51,9 @@ const FAKE_LOCAL_PARTS = new Set<string>([
 ]);
 
 /** Domains that are reserved for documentation / never deliver real mail. */
-const FAKE_DOMAINS = new Set<string>([
+export const FAKE_DOMAINS = new Set<string>([
   "example.com", "example.org", "example.net", "test.com", "test.net",
-  "fake.com", "fakemail.com", "email.com", "domain.com", "mail.com",
+  "fake.com", "fakemail.com", "domain.com",
   "abc.com", "asdf.com", "xyz.com", "sample.com", "localhost", "invalid",
   "nowhere.com", "noreply.com", "no-reply.com", "dummy.com", "temp.com",
 ]);

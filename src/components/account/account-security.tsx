@@ -89,7 +89,7 @@ export function AccountSecurity() {
     if (next === currentEmail.toLowerCase()) return setEmailNote({ kind: "err", text: "That is already your email." });
     setEmailBusy(true);
     try {
-      /* Same trusted-domain policy as registration; the database refuses
+      /* Same email policy as registration; the database refuses
          the change too (phase141 trigger), this just explains why first. */
       const policy = await checkEmailPolicy(next);
       if (policy.decision !== "ok") {

@@ -130,8 +130,12 @@ export function AdminAuthSecurity() {
   const removeDomain = async (row: DomainRow) => {
     const consequence =
       row.list === "trusted"
-        ? "New sign-ups and email changes to this domain will be refused. Existing accounts are not affected."
-        : "It will no longer be treated as disposable. It still cannot register unless it is on the trusted list.";
+        ? settings?.enforce_allowlist
+          ? "New sign-ups and email changes to this domain will be refused. Existing accounts are not affected."
+          : "It can still register while “Only trusted domains may register” is off."
+        : settings?.enforce_allowlist
+          ? "It will no longer be treated as disposable. It still cannot register unless it is on the trusted list."
+          : "People with an address on this domain will be able to register.";
     if (!window.confirm(`Remove ${row.domain} from the ${row.list} list?\n\n${consequence}`)) return;
     setBusy(true);
     const { error } = await supabase.from("auth_email_domains").delete().eq("domain", row.domain);
@@ -217,8 +221,8 @@ export function AdminAuthSecurity() {
         </p>
         <p className="mt-2">
           Run <code className="rounded bg-white px-1.5 py-0.5">supabase/phase141-trusted-email-domains.sql</code> in
-          Supabase → SQL Editor, then reload this page. Until then the sign-up form applies the built-in
-          trusted list in the browser only.
+          Supabase → SQL Editor, then reload this page. Until then temporary addresses are refused
+          in the browser only.
         </p>
         {err && <p className="mt-2 text-xs opacity-80">{err}</p>}
       </div>
@@ -242,8 +246,10 @@ export function AdminAuthSecurity() {
             <ShieldCheck className="h-5 w-5 text-forest-600" /> Authentication &amp; Security
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Only addresses on a trusted domain can register or become an account&apos;s email — by form, by
-            social sign-in, or by invitation. The rule is enforced in the database.
+            {settings?.enforce_allowlist
+              ? "Only addresses on a trusted domain can register or become an account's email."
+              : "Any genuine email address can register, company addresses included. Blocked domains are refused."}{" "}
+            This covers the form, social sign-in and invitations, and is enforced in the database.
           </p>
         </div>
         <button
@@ -255,11 +261,14 @@ export function AdminAuthSecurity() {
         </button>
       </div>
 
-      {settings && (!settings.enforce_allowlist || !settings.registrations_enabled) && (
+      {settings && (settings.enforce_allowlist || !settings.registrations_enabled) && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
           {!settings.registrations_enabled && <p>New registrations are closed. Nobody can create an account.</p>}
-          {!settings.enforce_allowlist && (
-            <p>The trusted-domain list is switched off: any domain can register except blocked ones.</p>
+          {settings.enforce_allowlist && (
+            <p>
+              Company addresses such as info@hotel.com are being refused. To allow them, switch off “Only trusted
+              domains may register” under Sign-in settings.
+            </p>
           )}
         </div>
       )}
@@ -403,13 +412,13 @@ export function AdminAuthSecurity() {
           />
           <Toggle
             label="Only trusted domains may register"
-            help="On (recommended): a domain must be on the trusted list. Off: any domain may register except blocked ones."
+            help="Off (recommended): any genuine domain may register, blocked ones are refused. On: only domains on the trusted list, so company addresses are refused until you add each one."
             checked={settings.enforce_allowlist}
             disabled={busy}
             onChange={(v) =>
               saveSettings(
                 { enforce_allowlist: v },
-                v ? undefined : "Switch the trusted list off? Any email domain that is not blocked will be able to register."
+                v ? "Allow only trusted domains? Hotels and companies using their own email domain will not be able to register until you add each one." : undefined
               )
             }
           />
@@ -417,8 +426,8 @@ export function AdminAuthSecurity() {
             <p className="text-sm font-semibold text-forest-800">Social sign-in buttons</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Controls which buttons the sign-in page shows. Each provider also needs its client ID and secret
-              in Supabase → Authentication → Providers. A new account created through any of them still has to
-              be on a trusted domain.
+              in Supabase → Authentication → Providers. The same email rules apply to new accounts
+              created through them.
             </p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {OAUTH_PROVIDERS.map((p) => {
@@ -486,9 +495,8 @@ export function AdminAuthSecurity() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-2xl text-xs text-muted-foreground">
-              Accounts created before this policy whose email is not on a trusted domain. Nothing has been
-              changed, suspended or deleted — this is for your review. To keep a domain, add it to the trusted
-              list.
+              Accounts whose email would be refused under the current rules. Nothing has been changed,
+              suspended or deleted — this is for your review.
             </p>
             <div className="flex gap-2">
               <button
@@ -512,7 +520,7 @@ export function AdminAuthSecurity() {
           {accounts !== null && (
             <Table
               head={["Email", "Domain", "Reason", "Created", "Last sign-in"]}
-              empty="Every existing account is on a trusted domain."
+              empty="Every existing account is allowed under the current rules."
               rows={accounts.map((a) => [a.email, a.email_domain ?? "—", a.reason, fmt(a.created_at), fmt(a.last_sign_in_at)])}
             />
           )}

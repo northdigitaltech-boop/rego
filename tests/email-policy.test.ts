@@ -4,44 +4,44 @@ import {
   emailDomain,
   normalizeDomainInput,
   EMAIL_POLICY_MESSAGES,
-  DEFAULT_TRUSTED_DOMAINS,
 } from "@/lib/email-policy";
+import { checkSignupEmail } from "@/lib/email-validation";
 import { friendlyAuthError } from "@/lib/auth-errors";
 
 /* The database (phase141) is the authority; these cover the browser-side
    mirror used for messages and for the fallback when the server can't be
    asked. The SQL has its own checks in the migration's test run. */
 
-describe("trusted email policy", () => {
-  it("accepts the approved providers, case- and space-insensitively", () => {
-    for (const d of DEFAULT_TRUSTED_DOMAINS) expect(decideEmail(`user@${d}`)).toBe("ok");
-    expect(decideEmail("  User@Gmail.COM ")).toBe("ok");
+describe("email policy", () => {
+  it("accepts any genuine domain, company addresses included", () => {
+    for (const e of [
+      "info@company.com",
+      "info@hotel.com.pk",
+      "bookings@north-trails.travel",
+      "contact@mail.hotel.co.uk",
+      "owner@mail.com",
+      "  Ali.Khan@Gmail.COM ",
+    ]) {
+      expect(decideEmail(e)).toBe("ok");
+      expect(checkSignupEmail(e).ok).toBe(true);
+    }
   });
 
-  it("rejects everything else by default", () => {
-    expect(decideEmail("a@company.com")).toBe("unsupported");
+  it("still refuses temporary and placeholder domains", () => {
+    for (const e of ["a1@mailinator.com", "a1@yopmail.com", "a1@example.com"]) {
+      expect(decideEmail(e)).toBe("disposable");
+      expect(checkSignupEmail(e).ok).toBe(false);
+    }
   });
 
-  it("matches the domain exactly, never by substring", () => {
-    expect(decideEmail("a@gmail.com.fake.com")).toBe("unsupported");
-    expect(decideEmail("a@fakegmail.com")).toBe("unsupported");
-    expect(decideEmail("a@mail.gmail.com")).toBe("unsupported");
-    expect(decideEmail("a@gmail.co")).toBe("unsupported");
+  it("still catches a mistyped Gmail address", () => {
+    expect(checkSignupEmail("ali@gmial.com").suggestion).toBe("ali@gmail.com");
   });
 
   it("treats malformed addresses as invalid", () => {
     for (const e of ["", "a", "a@gmail", "a@gmail.com@evil.com", "a b@gmail.com", null, undefined]) {
       expect(decideEmail(e)).toBe("invalid");
     }
-  });
-
-  it("lets the blocked list win over the trusted list", () => {
-    expect(decideEmail("a@gmail.com", ["gmail.com"], ["gmail.com"])).toBe("disposable");
-    expect(decideEmail("a@mailinator.com", [], ["mailinator.com"])).toBe("disposable");
-  });
-
-  it("honours an admin-approved domain", () => {
-    expect(decideEmail("a@company.com", ["company.com"])).toBe("ok");
   });
 
   it("normalises the domain", () => {
@@ -63,6 +63,6 @@ describe("trusted email policy", () => {
   it("shows the server's policy message unchanged", () => {
     expect(friendlyAuthError(EMAIL_POLICY_MESSAGES.unsupported).message).toBe(EMAIL_POLICY_MESSAGES.unsupported);
     expect(friendlyAuthError(EMAIL_POLICY_MESSAGES.disposable).message).toBe(EMAIL_POLICY_MESSAGES.disposable);
-    expect(friendlyAuthError("Database error saving new user").message).toMatch(/trusted email provider/);
+    expect(friendlyAuthError("Database error saving new user").message).toMatch(/try another permanent email/);
   });
 });
