@@ -33,7 +33,16 @@ export function RowCta({
     >
       <div>
         <h3 className="max-w-md text-balance font-display text-xl font-semibold leading-snug text-forest-800 sm:text-2xl">
-          {title}
+          {title.split(/(Gilgit-Baltistan)/).map((part, i) =>
+            /* Never broken at its hyphen. */
+            part === "Gilgit-Baltistan" ? (
+              <span key={i} className="whitespace-nowrap">
+                {part}
+              </span>
+            ) : (
+              part
+            )
+          )}
         </h3>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-forest-800/75">{text}</p>
       </div>

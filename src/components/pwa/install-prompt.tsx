@@ -7,6 +7,7 @@ import {
   X, Download, Share, PlusSquare, Zap, Bell, MoreVertical, Smartphone,
 } from "lucide-react";
 import { isInstalledApp } from "@/lib/installed-app";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 
 
 /* ============================================================
@@ -130,14 +131,11 @@ export function InstallPrompt() {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
-    // Stop the page scrolling behind the card.
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
+
+  // Stop the page scrolling behind the card.
+  useScrollLock(open);
 
   const install = async () => {
     if (!deferred) return;

@@ -52,11 +52,12 @@ export function tidyName(input: string | null | undefined): string {
 /**
  * A place, as one readable line. Emoji used as separators become a middle
  * dot ("🏔️ Naran Valley 🏞️ Lulusar lake" → "Naran Valley · Lulusar lake"),
- * because on many phones and laptops they print as empty boxes.
+ * because on many phones and laptops they print as empty boxes. So do bullets
+ * pasted from Word, which arrive as private-use characters (\p{Co}).
  */
 export function tidyPlace(input: string | null | undefined): string {
   return (input ?? "")
-    .split(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]+/u)
+    .split(/[\p{Extended_Pictographic}\p{Co}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]+/u)
     .map((part) => tidyName(part.replace(/^[\s,·|•-]+|[\s,·|•-]+$/g, "")))
     .filter(Boolean)
     .join(" · ");

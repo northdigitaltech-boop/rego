@@ -32,6 +32,9 @@ describe("tidyPlace", () => {
   it("replaces emoji separators with a dot", () => {
     expect(tidyPlace("🏔️ Naran Valley 🏞️ Lulusar lake ⛰️ Babusar Top")).toBe("Naran Valley · Lulusar lake · Babusar Top");
   });
+  it("treats bullets pasted from Word the same way", () => {
+    expect(tidyPlace("\uf0d8 Naran Valley \uf0d8 Lulusar lake")).toBe("Naran Valley · Lulusar lake");
+  });
   it("tidies capitals and keeps ordinary punctuation and digits", () => {
     expect(tidyPlace("HUNZA VALLEY")).toBe("Hunza Valley");
     expect(tidyPlace("Skardu, Gilgit-Baltistan")).toBe("Skardu, Gilgit-Baltistan");

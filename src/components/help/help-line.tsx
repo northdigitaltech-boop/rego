@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Headset,
   Phone,
@@ -35,6 +36,12 @@ const EMERGENCY = [
 
 export function HelpLine() {
   const [open, setOpen] = React.useState(false);
+  /* These live in the layout, so they survive a change of page. Pressing Back
+     with the panel open changed the page behind it and left the panel — and
+     the scroll lock — sitting on top of the new one. */
+  const pathname = usePathname();
+  React.useEffect(() => setOpen(false), [pathname]);
+
   // Tucks away while scrolling down so it never covers card actions.
   const scrolledAway = useHideOnScrollDown(open);
   const inTheWay = useKeepClear();

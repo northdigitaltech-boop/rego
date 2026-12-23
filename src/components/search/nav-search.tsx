@@ -18,6 +18,7 @@ import {
   POPULAR_DESTINATIONS,
   type RecentSearch,
 } from "@/lib/search-memory";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { cn } from "@/lib/utils";
 
 /* ============================================================
@@ -119,15 +120,12 @@ export function NavSearchDialog() {
     if (!open) return;
     setRecent(getRecentSearches());
     setCursor(-1);
-    /* The page behind must not scroll while the panel is up. */
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const t = window.setTimeout(() => inputRef.current?.focus(), 30);
-    return () => {
-      document.body.style.overflow = prev;
-      window.clearTimeout(t);
-    };
+    return () => window.clearTimeout(t);
   }, [open]);
+
+  /* The page behind must not scroll while the panel is up. */
+  useScrollLock(open);
 
   const query = q.trim();
   const loading = open && index === null;

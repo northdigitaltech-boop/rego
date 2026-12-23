@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Sparkles, MapPin, Star, ArrowRight, X } from "lucide-react";
 
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { photo, formatPrice, cn } from "@/lib/utils";
 import { hasRating } from "@/components/ui/rating";
 
@@ -101,6 +102,9 @@ export function RecommendationsBell({
   }, []);
 
   // Opening the dropdown marks the current picks as seen.
+  /* Only the phone sheet covers the page; the desktop dropdown does not. */
+  useScrollLock(sheet && open);
+
   const toggle = () => {
     setOpen((v) => {
       const next = !v;

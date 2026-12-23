@@ -179,8 +179,22 @@
   }
 }
 
-html {
-  scroll-behavior: smooth;
+/* NO global `scroll-behavior: smooth`.
+   It animates every scroll, including the ones nobody asked for. Pressing Back
+   made the page glide for seconds to where the reader had been, fighting their
+   finger the whole way; tapping a card while the page was still moving opened
+   the next page half-way down. Buttons that should glide (section tabs) ask
+   for it themselves with scrollIntoView({ behavior: "smooth" }). */
+
+/* iPhones zoom the page in when a field with text under 16px is focused, and
+   stay zoomed afterwards — tapping Check-in left the page too big for the
+   screen. Fields are 16px on touch screens, whatever size the design uses. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* Rego Map — keep Leaflet's internal z-index (controls use 1000) trapped inside
@@ -222,9 +236,11 @@ body {
   overflow-x: clip;
   width: 100%;
   max-width: 100%;
-  /* Vertical panning only: kills sideways swipe/rubber-banding AND pinch-zoom
-     (iOS Safari ignores the viewport user-scalable flag but honours this). */
-  touch-action: pan-y;
+  /* Pinch-zoom stays available. This was `pan-y`, which also blocked zooming
+     OUT and moving sideways: once a phone had zoomed in on a field, the reader
+     was stuck inside a corner of the page with no way back. Sideways page
+     movement is already impossible — `overflow-x: clip` above sees to that. */
+  touch-action: manipulation;
   /* Don't let a stray wide child stretch the page. */
   position: relative;
   /* Long URLs / unbroken strings can't push the layout wider than the screen. */
@@ -252,7 +268,7 @@ video {
 .overflow-x-scroll,
 .snap-x,
 [data-hscroll] {
-  touch-action: pan-x pan-y;
+  touch-action: manipulation;
   /* Keep the momentum flick on iOS. */
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
@@ -449,10 +465,7 @@ summary:focus-visible,
   .rego-dash > :not(aside):not(.rego-dash-back) {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    /* <body> allows vertical panning only (touch-action: pan-y). This is a
-       scroll container of its own, so it opts back into the sideways swipe,
-       the same way .overflow-x-auto does above. */
-    touch-action: pan-x pan-y;
+    touch-action: manipulation;
     overscroll-behavior-x: contain;
   }
 }

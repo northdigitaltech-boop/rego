@@ -12,6 +12,7 @@ import {
   type MediaPortfolioRow,
 } from "@/lib/media";
 import { SectionHead } from "@/components/home/section-head";
+import { tidyName, tidyPlace } from "@/lib/display-text";
 import { photo } from "@/lib/utils";
 import { hasRating } from "@/components/ui/rating";
 
@@ -82,7 +83,9 @@ function CreatorCard({ creator }: { creator: Creator; }) {
       className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-premium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-2"
     >
       {/* portfolio preview */}
-      <div className="relative grid h-32 grid-cols-3 gap-0.5 bg-forest-50">
+      {/* overflow-hidden + one fixed row: without them a tall photo grew past the
+          128px and was painted over the name underneath. */}
+      <div className="relative grid h-32 grid-cols-3 grid-rows-[8rem] gap-0.5 overflow-hidden bg-forest-50">
         {preview.length > 0 ? (
           preview.map((item) => (
             // eslint-disable-next-line @next/next/no-img-element
@@ -104,7 +107,7 @@ function CreatorCard({ creator }: { creator: Creator; }) {
           <img src={photo(p.cover_image || "", 700)} alt="" loading="lazy" decoding="async" className="col-span-3 h-full w-full object-cover" />
         )}
         {p.featured && (
-          <span className="absolute right-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold uppercase text-forest-900 shadow">
+          <span className="absolute right-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-forest-700">
             Featured
           </span>
         )}
@@ -136,13 +139,13 @@ function CreatorCard({ creator }: { creator: Creator; }) {
           )}
         </div>
 
-        <h3 className="mt-2 line-clamp-1 font-display text-base font-bold text-forest">{p.name}</h3>
+        <h3 className="mt-2 line-clamp-1 font-display text-base font-semibold text-forest-800">{tidyName(p.name)}</h3>
         <p className="text-xs text-muted-foreground">{p.service_type || "Media creator"}</p>
 
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {(p.location || p.city) && (
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5" /> {p.location || p.city}
+              <MapPin className="h-3.5 w-3.5" /> {tidyPlace(p.location || p.city)}
             </span>
           )}
           {p.experience_years != null && (
@@ -150,13 +153,15 @@ function CreatorCard({ creator }: { creator: Creator; }) {
               <Award className="h-3.5 w-3.5" /> {p.experience_years}+ yrs
             </span>
           )}
-          <span className="inline-flex items-center gap-1">
-            <Layers className="h-3.5 w-3.5" /> {portfolio.length} projects
-          </span>
+          {portfolio.length > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <Layers className="h-3.5 w-3.5" /> {portfolio.length} {portfolio.length === 1 ? "project" : "projects"}
+            </span>
+          )}
         </div>
 
-        <span className="mt-3 inline-flex items-center justify-center gap-1 rounded-lg border border-forest/30 py-2 text-sm font-semibold text-forest transition-colors group-hover:bg-forest group-hover:text-white">
-          View Profile <ChevronRight className="h-4 w-4" />
+        <span className="mt-3 inline-flex items-center justify-center gap-1 rounded-lg bg-forest-50 py-2 text-sm font-semibold text-forest-700 transition-colors group-hover:bg-forest-600 group-hover:text-white">
+          View profile <ChevronRight className="h-4 w-4" />
         </span>
       </div>
     </Link>

@@ -13,10 +13,15 @@ import * as React from "react";
  * does honour) and puts the user back exactly where they were on release.
  * Nested overlays are reference-counted, so closing one doesn't unlock the
  * page while another is still open.
+ *
+ * EVERY overlay must use this hook. Two of them used to set
+ * `body.style.overflow` themselves; opened together with one of these, each
+ * restored the other's "hidden" and the page stayed locked for good.
  * ============================================================ */
 
 let locks = 0;
 let savedY = 0;
+let savedPath = "";
 let saved: { overflow: string; position: string; top: string; width: string; overscroll: string } | null = null;
 
 function lock() {
@@ -25,6 +30,7 @@ function lock() {
 
   const b = document.body;
   savedY = window.scrollY;
+  savedPath = window.location.pathname;
   saved = {
     overflow: b.style.overflow,
     position: b.style.position,
@@ -52,6 +58,11 @@ function unlock() {
   b.style.width = saved.width;
   b.style.overscrollBehavior = saved.overscroll;
   saved = null;
+
+  /* The page changed while the overlay was open (a link inside it, or Back):
+     the saved offset belongs to the page that is gone, and applying it here
+     would open the new one half-way down. */
+  if (window.location.pathname !== savedPath) return;
 
   // Put the reader back where they were, without a smooth-scroll animation.
   const html = document.documentElement;

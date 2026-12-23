@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Suspense } from "react";
+import { usePathname } from "next/navigation";
 import { Sparkles, X } from "lucide-react";
 
 import { RegoAiChat } from "@/components/home/rego-ai-chat";
@@ -15,6 +16,12 @@ import { cn } from "@/lib/utils";
  *  popup where travellers ask questions and get grounded recommendations. */
 export function RegoAiWidget() {
   const [open, setOpen] = React.useState(false);
+
+  /* These live in the layout, so they survive a change of page. Pressing Back
+     with the panel open changed the page behind it and left the panel — and
+     the scroll lock — sitting on top of the new one. */
+  const pathname = usePathname();
+  React.useEffect(() => setOpen(false), [pathname]);
 
   // Pins the page (iOS included) and restores the exact scroll position after.
   useScrollLock(open);
