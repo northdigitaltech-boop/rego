@@ -48,6 +48,7 @@ import {
   bookingStatusMeta,
   cancelledByLabel,
   type BookingKind,
+  tableForKind,
 } from "@/lib/booking-cancellation";
 import { getHomestayBookingsByCustomer } from "@/lib/homestay-bookings";
 import { getHostelBookingsByCustomer } from "@/lib/hostel-bookings";
@@ -60,6 +61,8 @@ import { ChatModal } from "@/components/chat/chat-modal";
 import { MessagesInbox } from "@/components/chat/messages-inbox";
 import { AvatarUpload } from "@/components/ui/image-upload";
 import { AccountSecurity } from "@/components/account/account-security";
+import { PayNowButton } from "@/components/payments/pay-now-button";
+import { useCardAvailability } from "@/lib/online-payments";
 import { RoadsideMyRequests } from "@/components/roadside/my-requests";
 import { useUnread } from "@/lib/use-unread";
 import { cn, formatPrice, photo } from "@/lib/utils";
@@ -608,6 +611,18 @@ function BookingItem({
      of a booking always call it the same thing. */
   const meta = bookingStatusMeta(b.status);
 
+  /* Chose to pay by card and did not finish — closed the tab, card declined. */
+  const pay = b as { payment_method?: string | null; payment_status?: string | null };
+  const card = useCardAvailability(pay.payment_method === "online" ? b.customer_email : null);
+  const payTable = tableForKind(b.kind);
+  const canPay =
+    card.enabled &&
+    !!payTable &&
+    (b.total_price ?? 0) > 0 &&
+    (pay.payment_status ?? "unpaid") === "unpaid" &&
+    ["pending", "accepted"].includes(b.status);
+  const cardPaid = pay.payment_method === "online" && ["paid", "partially_paid", "refunded"].includes(pay.payment_status ?? "");
+
   const cancellable: CancellableBooking = {
     id: b.id,
     kind: b.kind,
@@ -642,6 +657,11 @@ function BookingItem({
         {(b.total_price ?? 0) > 0 && (
           <p className="mt-0.5 text-sm font-semibold text-forest">
             {formatPrice(b.total_price)}
+            {cardPaid && (
+              <span className="ml-2 font-medium text-forest-600">
+                {pay.payment_status === "paid" ? "Paid by card" : pay.payment_status === "refunded" ? "Refunded" : "Advance paid by card"}
+              </span>
+            )}
           </p>
         )}
         {/* Only after a cancellation. cancelled_at is null on every booking
@@ -683,6 +703,9 @@ function BookingItem({
         </button>
         {/* Voucher only appears once the provider has actually accepted —
             a pending request is not something to take to a hotel desk. */}
+        {canPay && (
+          <PayNowButton table={payTable} bookingId={b.id} label="Pay now" className="px-3 py-1.5 text-xs" />
+        )}
         <VoucherButton bookingId={b.id} status={b.status} />
         {/* Renders nothing once the status no longer allows cancelling, so
             it disappears by itself the moment this booking is cancelled. */}

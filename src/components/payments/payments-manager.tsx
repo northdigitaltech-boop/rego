@@ -152,6 +152,16 @@ export function PaymentsManager({
 
                 {b.payment_screenshot_url && <ProofThumb value={b.payment_screenshot_url} />}
 
+                {/* Paid by card: the gateway has the last word, so there is nothing
+                    here to approve, and "Reject" would contradict it. */}
+                {b.payment_method === "online" && ["paid", "partially_paid", "refunded"].includes(b.payment_status ?? "") ? (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {b.payment_status === "refunded"
+                      ? "Paid by card and refunded by Rego."
+                      : "Paid by card. Rego has received this payment and will send it to you."}
+                  </p>
+                ) : (
+                <>
                 <input
                   value={note}
                   onChange={(e) => setNotes((n) => ({ ...n, [b.id]: e.target.value }))}
@@ -191,6 +201,8 @@ export function PaymentsManager({
                     </button>
                   )}
                 </div>
+                </>
+                )}
               </div>
             );
           })}

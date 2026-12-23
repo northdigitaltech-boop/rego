@@ -33,6 +33,7 @@ const APP = path.join(process.cwd(), "src", "app");
 
 /** Routes that are private, utility, or intentionally noindex. */
 const EXEMPT = [
+  "pay", // where Safepay sends the customer back; noindex
   "admin",
   "cyber",
   "dashboard",

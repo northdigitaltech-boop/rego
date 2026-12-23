@@ -18,6 +18,7 @@ const HIDE_ON = [
   "/cyber",
   // Same for the admin panel.
   "/admin",
+  "/pay",
 ];
 
 // Floating widgets aren't needed for first paint, so keep their JS out of the

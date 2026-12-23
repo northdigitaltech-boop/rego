@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, CheckCircle2, Banknote, Smartphone, Building2 } from "lucide-react";
+import { Loader2, CheckCircle2, Banknote, CreditCard, Smartphone, Building2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,7 @@ import {
   savePaymentConfig,
   paymentConfigFrom,
 } from "@/lib/payments";
+import { useCardAvailability } from "@/lib/online-payments";
 
 const TOGGLEABLE: { id: PaymentMethodId; label: string; icon: React.ReactNode }[] = [
   { id: "bank_transfer", label: "Bank Transfer", icon: <Banknote className="h-4 w-4" /> },
@@ -33,6 +34,8 @@ export function PaymentSettings({
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
+  const [error, setError] = React.useState("");
+  const card = useCardAvailability(ownerEmail);
 
   React.useEffect(() => {
     let alive = true;
@@ -64,9 +67,13 @@ export function PaymentSettings({
 
   const save = async () => {
     setSaving(true);
-    await savePaymentConfig(tables, ownerEmail, cfg);
+    setError("");
+    setSaved(false);
+    /* The result used to be ignored, so "Saved" showed even when it had not. */
+    const { error: failed } = await savePaymentConfig(tables, ownerEmail, cfg);
     setSaving(false);
-    setSaved(true);
+    if (failed) setError("Could not save. Please check your connection and try again.");
+    else setSaved(true);
   };
 
   if (loading) {
@@ -118,6 +125,20 @@ export function PaymentSettings({
           </label>
         )}
       </div>
+
+      {/* Card payments. Shown once Rego's gateway is on. The provider opts in,
+          because the money reaches them through Rego and not directly. */}
+      {card.enabled && (
+        <div className="rounded-3xl border border-border/70 bg-card p-5 shadow-premium">
+          <Check
+            label="Accept card payments through Rego"
+            desc="Guests pay by card when they book. The money is received by Rego first and then sent to you. You see the booking as paid straight away."
+            icon={<CreditCard className="h-4 w-4" />}
+            checked={cfg.acceptedMethods.includes("online")}
+            onChange={() => toggleMethod("online")}
+          />
+        </div>
+      )}
 
       {/* Accepted digital methods */}
       <div className="space-y-3 rounded-3xl border border-border/70 bg-card p-5 shadow-premium">
@@ -180,6 +201,11 @@ export function PaymentSettings({
           <span className="flex items-center gap-1 text-sm font-medium text-forest-600">
             <CheckCircle2 className="h-4 w-4" /> Saved
           </span>
+        )}
+        {error && (
+          <p role="alert" className="text-sm font-medium text-red-600">
+            {error}
+          </p>
         )}
       </div>
     </div>

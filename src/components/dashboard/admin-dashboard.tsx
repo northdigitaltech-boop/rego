@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminOverview } from "@/components/admin/admin-overview";
+import { AdminOnlinePayments } from "@/components/admin/admin-online-payments";
 import { SectionBoundary } from "@/components/admin/section-boundary";
 import { tabFromHash, type AdminTab } from "@/components/admin/admin-nav";
 import Link from "next/link";
@@ -1036,6 +1037,7 @@ export function AdminDashboard() {
           {tab === "applications" && <AdminApplications />}
           {tab === "cancellations" && <AdminCancellations />}
           {tab === "notify" && <AdminBroadcast />}
+          {tab === "online-payments" && <AdminOnlinePayments />}
           {tab === "subscription" && <AdminSubscription />}
           {tab === "expeditions" && <AdminExpeditions />}
           {tab === "users" && <UsersTable />}

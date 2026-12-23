@@ -7,7 +7,7 @@ import {
   Building2,
   Banknote,
   Smartphone,
-  Clock,
+  CreditCard,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -26,13 +26,16 @@ import {
   submitPaymentProof,
 } from "@/lib/payments";
 import { useScrollLock } from "@/lib/use-scroll-lock";
+import { useAuth } from "@/components/auth/auth-context";
+import { PayNowButton } from "@/components/payments/pay-now-button";
+import { useCardAvailability } from "@/lib/online-payments";
 
 const METHOD_ICON: Record<string, React.ReactNode> = {
   pay_at_property: <Building2 className="h-4 w-4" />,
   bank_transfer: <Banknote className="h-4 w-4" />,
   jazzcash: <Smartphone className="h-4 w-4" />,
   easypaisa: <Smartphone className="h-4 w-4" />,
-  online: <Clock className="h-4 w-4" />,
+  online: <CreditCard className="h-4 w-4" />,
 };
 
 /**
@@ -79,6 +82,13 @@ export function PaymentPanel({
 
   useScrollLock(true);
 
+  /* Card payment through Safepay. Three answers: the gateway is off (listed as
+     "Soon", as it always was), on but not taken by this provider (not listed),
+     or available. */
+  const { user } = useAuth();
+  const card = useCardAvailability(user?.email);
+  const cardHere = card.enabled && total > 0 && config.acceptedMethods.includes("online");
+
   // A transfer method only shows if the provider both enabled it AND entered
   // the receiving details for it — so customers never see an empty instructions box.
   const hasDetails = (id: PaymentMethodId): boolean => {
@@ -88,12 +98,12 @@ export function PaymentPanel({
     return true;
   };
   let methods = PAYMENT_METHODS.filter((m) => {
-    if (m.id === "online") return true;
+    if (m.id === "online") return cardHere || !card.enabled;
     if (m.id === "pay_at_property") return config.acceptPayAtProperty;
     return config.acceptedMethods.includes(m.id) && hasDetails(m.id);
   });
   // Fallback: if nothing payable is available, always allow Pay at Property.
-  const hasPayable = methods.some((m) => m.id !== "online");
+  const hasPayable = methods.some((m) => m.id !== "online" || cardHere);
   if (!hasPayable && !methods.some((m) => m.id === "pay_at_property")) {
     methods = [PAYMENT_METHODS[0], ...methods]; // Pay at Property is index 0
   }
@@ -102,7 +112,7 @@ export function PaymentPanel({
   const selected = PAYMENT_METHODS.find((m) => m.id === method) || null;
 
   const choose = async (id: PaymentMethodId) => {
-    if (id === "online") return;
+    if (id === "online" && !cardHere) return;
     setErr("");
     setMethod(id);
     const a = computeAmounts(total, config, id);
@@ -224,7 +234,7 @@ export function PaymentPanel({
               <div className="grid grid-cols-1 gap-2">
                 {methods.map((m) => {
                   const active = method === m.id;
-                  const disabled = !!m.comingSoon;
+                  const disabled = m.id === "online" && !cardHere;
                   return (
                     <button
                       key={m.id}
@@ -242,7 +252,7 @@ export function PaymentPanel({
                     >
                       <span className="flex items-center gap-2">{METHOD_ICON[m.id]} {m.label}</span>
                       {disabled ? (
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase">Soon</span>
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold">Soon</span>
                       ) : active ? (
                         <CheckCircle2 className="h-4 w-4 text-forest-600" />
                       ) : null}
@@ -271,6 +281,25 @@ export function PaymentPanel({
                   <Button variant="gold" size="lg" className="w-full rounded-lg" onClick={confirmProperty} disabled={busy}>
                     {busy ? "Submitting…" : "Submit booking"}
                   </Button>
+                </div>
+              )}
+
+              {method === "online" && amounts && (
+                <div className="space-y-3">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    You pay on Safepay&apos;s secure page and come back here. Rego never sees your card number.
+                    Your booking is confirmed as soon as the payment goes through.
+                  </p>
+                  {card.test && (
+                    <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+                      Test mode: use a Safepay test card. No real money moves.
+                    </p>
+                  )}
+                  <PayNowButton
+                    table={table}
+                    bookingId={bookingId}
+                    label={`Pay ${formatPrice(amounts.advanceRequired ? amounts.advance : amounts.total)} by card`}
+                  />
                 </div>
               )}
 

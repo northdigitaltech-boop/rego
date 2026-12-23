@@ -12,7 +12,7 @@
 
 import {
   Ban, BadgeCheck, BarChart3, BookOpen, Briefcase, Building2, CalendarDays,
-  Compass, FileText, Globe, ImagePlus, Info, KeyRound, Laptop, LayoutDashboard, LayoutGrid,
+  Compass, CreditCard, FileText, Globe, ImagePlus, Info, KeyRound, Laptop, LayoutDashboard, LayoutGrid,
   LifeBuoy, MapPin, MapPinned, Megaphone, MessageSquare, Mountain, MountainSnow, Newspaper,
   Pencil, Phone, Plane, PlusCircle, ScrollText, Send, ShieldCheck, Trash2, TriangleAlert,
   UserRound, UserX, UsersRound, WalletCards, type LucideIcon,
@@ -24,7 +24,7 @@ export type AdminTab =
   | "manage" | "roadside" | "road-updates" | "events" | "coworking" | "activities" | "solo"
   | "safarnama" | "blog" | "regomap" | "messages" | "destinations" | "keyword-pages" | "hero"
   | "about" | "contact" | "ads" | "legal" | "careers" | "applications" | "cancellations"
-  | "notify" | "subscription" | "expeditions" | "markets" | "team" | "users";
+  | "notify" | "online-payments" | "subscription" | "expeditions" | "markets" | "team" | "users";
 
 export interface AdminNavItem {
   /** A tab of /admin, or "flights", which is a page of its own. */
@@ -111,6 +111,7 @@ export const ADMIN_NAV: { group: string; items: AdminNavItem[] }[] = [
   {
     group: "Business",
     items: [
+      { id: "online-payments", label: "Card payments", hint: "Paid through Safepay, and what is owed to providers", icon: CreditCard },
       { id: "notify", label: "Send notification", hint: "Email or in-site message to a group of users", icon: Send },
       { id: "subscription", label: "Subscriptions", hint: "Plans and what providers pay", icon: WalletCards },
       { id: "markets", label: "Markets and areas", hint: "Which areas are open, and for what", icon: Globe },

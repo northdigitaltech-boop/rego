@@ -28,7 +28,7 @@ export const PAYMENT_METHODS: PaymentMethodDef[] = [
   { id: "bank_transfer", label: "Bank Transfer", needsProof: true },
   { id: "jazzcash", label: "JazzCash", needsProof: true },
   { id: "easypaisa", label: "Easypaisa", needsProof: true },
-  { id: "online", label: "Online Payment (Coming Soon)", needsProof: false, comingSoon: true },
+  { id: "online", label: "Card (online)", needsProof: false },
 ];
 
 export function paymentMethodLabel(id?: string | null): string {
