@@ -179,6 +179,7 @@ import {
 } from "@/lib/destinations";
 import { AttractionsEditor } from "@/components/dashboard/attractions-editor";
 import { ApprovalQueue } from "@/components/dashboard/approval-queue";
+import { DeletionScope, useDeletionPreview } from "@/components/dashboard/deletion-scope";
 import { loadPendingApprovals, type PendingListing } from "@/lib/approvals";
 import { supabase, type HotelRow, isSupabaseConfigured } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
@@ -2814,11 +2815,12 @@ function DeleteUserModal({
 }) {
   const [note, setNote] = React.useState("");
   const [alsoListings, setAlsoListings] = React.useState(true);
+  const preview = useDeletionPreview(user.id);
   const [confirmText, setConfirmText] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState("");
 
-  const canDelete = note.trim().length > 0 && confirmText.trim().toUpperCase() === "DELETE";
+  const canDelete = !preview?.onTeam && note.trim().length > 0 && confirmText.trim().toUpperCase() === "DELETE";
 
   const submit = async () => {
     setBusy(true);
@@ -2834,6 +2836,7 @@ function DeleteUserModal({
       });
       const json = await res.json().catch(() => ({ ok: false }));
       if (!json.ok) throw new Error(json.error || "Could not delete this account.");
+      if (json.warning) window.alert(json.warning);
       onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -2868,20 +2871,11 @@ function DeleteUserModal({
             </p>
           </div>
 
-          <label className="flex items-start gap-2 text-sm text-forest-800">
-            <input
-              type="checkbox"
-              checked={alsoListings}
-              onChange={(e) => setAlsoListings(e.target.checked)}
-              className="mt-0.5"
-            />
-            <span>
-              Also delete their listings
-              <span className="block text-xs text-muted-foreground">
-                Leave ticked so nothing is orphaned. Untick to keep the listings live.
-              </span>
-            </span>
-          </label>
+          <DeletionScope
+            preview={preview}
+            alsoListings={alsoListings}
+            onChange={setAlsoListings}
+          />
 
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-muted-foreground">

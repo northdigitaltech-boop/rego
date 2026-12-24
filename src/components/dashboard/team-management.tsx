@@ -964,10 +964,10 @@ function RemoveMember({
         Remove {member.employee_code} from the team?
       </p>
       <p className="text-xs leading-relaxed text-red-700/90">
-        Their role, permissions and areas are deleted. Their Rego account is
-        kept, so anything they booked as a customer stays with them. If any
-        provider is credited to them, the database will refuse this — disable
-        them instead, so the record of who brought those in survives.
+        They lose team access straight away. Everything they wrote or uploaded
+        stays on the site, unchanged. If providers, leads or tasks are recorded
+        against them, their record stays in this list as “disabled”. Their own
+        Rego account is kept.
       </p>
 
       <label className="flex items-start gap-2 text-xs text-red-700/90">

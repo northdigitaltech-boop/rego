@@ -472,11 +472,16 @@ export async function POST(req: Request) {
      *   leaving the team is not the same as ceasing to exist, and somebody
      *   who was staff may still have bookings as a customer.
      *
-     * WHAT THE DATABASE REFUSES BEFORE THIS DOES
-     *   staff_attributions.staff_id is `on delete restrict`. A member who
-     *   brought in even one provider cannot be deleted at all — deleting
-     *   them would destroy the record of who earned that. The error is
-     *   translated below rather than dressed up.
+     * WHAT THEY WROTE STAYS
+     *   Articles, events, road updates, map places, photos: none of it
+     *   points at the staff row, so none of it moves when the row goes.
+     *
+     * WHEN THE RECORD ITSELF CANNOT GO
+     *   Credited providers, leads, activities and tasks are `on delete
+     *   restrict`: deleting the person would destroy the record of who did
+     *   that work. Refusing used to leave them on the team with full access,
+     *   which is the opposite of what was asked. Now access is closed
+     *   (status disabled) and the record is kept, and the screen says so.
      *
      * DELETING THE ACCOUNT IS NARROWER THAN IT LOOKS
      *   Only when it has NEVER been signed into. That is the invitation
@@ -522,15 +527,34 @@ export async function POST(req: Request) {
 
       const { error: delErr } = await sb.from("staff_members").delete().eq("id", staffId);
       if (delErr) {
-        /* 23503 is a foreign key violation, and the only thing pointing here
-           with `restrict` is attribution. Saying which one matters: an admin
-           reading "violates foreign key constraint" learns nothing. */
-        return bad(
-          delErr.code === "23503"
-            ? `${m.employee_code} cannot be removed: providers are credited to them, and deleting the record would erase who brought those in. Set their status to disabled instead.`
-            : delErr.message,
-          400
-        );
+        /* Work is recorded against them: 23503, or 23001 from Postgres 18 on.
+           Anything else is a real error. */
+        if (delErr.code !== "23503" && delErr.code !== "23001") return bad(delErr.message, 400);
+
+        const { error: offErr } = await sb
+          .from("staff_members")
+          .update({
+            status: "disabled",
+            updated_by: caller.user.id,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", staffId);
+        if (offErr) return bad(offErr.message, 500);
+
+        await audit({
+          action: "staff.remove_kept_record",
+          entityId: staffId,
+          entityLabel: `${m.employee_code} · ${targetEmail}`,
+          before: { employee_code: m.employee_code, email: targetEmail },
+          after: { status: "disabled" },
+        });
+
+        return NextResponse.json({
+          ok: true,
+          email: targetEmail,
+          accountDeleted: false,
+          warning: `${m.employee_code} no longer has team access. Providers, leads or tasks are recorded against them, so the record stays here as "disabled". Everything they published is unchanged.`,
+        });
       }
 
       let accountDeleted = false;
@@ -549,8 +573,9 @@ export async function POST(req: Request) {
             accountNote =
               "The Rego account was kept: somebody has signed into it, so it may hold their own bookings. Delete it from Users if that is really what you want.";
           } else {
-            await sb.from("profiles").delete().eq("id", m.profile_id);
             const { error: authErr } = await sb.auth.admin.deleteUser(m.profile_id);
+            /* The auth delete cascades; this covers a profile without one. */
+            if (!authErr) await sb.from("profiles").delete().eq("id", m.profile_id);
             if (authErr) {
               accountNote = `They were removed from the team, but the account could not be deleted: ${authErr.message}`;
             } else {

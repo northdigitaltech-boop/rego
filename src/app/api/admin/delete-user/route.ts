@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { clientIp } from "@/lib/rate-limit";
 import { limitAndLog } from "@/lib/rate-limit-guard";
 import { enforceIpBlock } from "@/lib/ip-block";
+import { planAccountDeletion, type DeletionPreview } from "@/lib/account-deletion";
 
 // Admin-only endpoint to PERMANENTLY delete a user account so the email is
 // freed up and the person can register again (e.g. they picked the wrong
@@ -11,6 +12,14 @@ import { enforceIpBlock } from "@/lib/ip-block";
 //
 // Deletes: the auth user, their profile row, their provider_services rows and
 // (optionally) every listing they own. Uses the SERVICE ROLE key (server-only).
+//
+// TEAM MEMBERS: content is never deleted with the account of somebody who is or
+// was on the team — see lib/account-deletion.ts. { preview: true } answers what
+// a deletion would touch, without changing anything.
+//
+// ORDER MATTERS: the login goes first. It is the only step the database can
+// refuse, and a refusal must leave everything as it was — listings used to be
+// deleted before it, and stayed deleted when the account could not be.
 //
 // Controls: same-origin · admin JWT verified via profiles.role · rate limited
 // · self-delete blocked · every action written to admin_audit_logs.
@@ -40,6 +49,51 @@ const OWNER_TABLES = [
 
 function adminClient(): SupabaseClient {
   return createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+}
+
+/** The table is simply not in this database. Not a failure worth reporting. */
+const isMissingTable = (e: { code?: string } | null) =>
+  e?.code === "42P01" || e?.code === "PGRST205";
+
+/**
+ * Who this account is to Rego. Throws when a lookup fails: "could not tell
+ * whether they were staff" must never be read as "they were not".
+ */
+async function describe(sb: SupabaseClient, userId: string, email: string): Promise<DeletionPreview> {
+  const { data: member, error: mErr } = await sb
+    .from("staff_members")
+    .select("employee_code")
+    .eq("profile_id", userId)
+    .maybeSingle();
+  if (mErr && !isMissingTable(mErr)) throw mErr;
+  const employeeCode = (member as { employee_code?: string } | null)?.employee_code ?? null;
+
+  /* Somebody already removed has no staff row left; the audit trail of the
+     team screen is what remembers them. */
+  let everOnTeam = Boolean(member);
+  if (!everOnTeam && email) {
+    for (const column of ["before_value->>email", "after_value->>email"]) {
+      const { count, error } = await sb
+        .from("market_audit_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("entity_type", "staff")
+        .eq(column, email);
+      if (error && !isMissingTable(error)) throw error;
+      if (count) everOnTeam = true;
+    }
+  }
+
+  let listings = 0;
+  if (email) {
+    const counts = await Promise.all(
+      OWNER_TABLES.map((t) =>
+        sb.from(t).select("id", { count: "exact", head: true }).eq("owner_email", email)
+      )
+    );
+    listings = counts.reduce((n, c) => n + (c.count ?? 0), 0);
+  }
+
+  return { onTeam: Boolean(member), employeeCode, everOnTeam, listings };
 }
 
 function sameOrigin(req: Request): boolean {
@@ -96,7 +150,7 @@ export async function POST(req: Request) {
   }
 
   // 2) Parse + validate.
-  let body: { userId?: string; deleteListings?: boolean; note?: string; deletionRequestId?: string };
+  let body: { userId?: string; deleteListings?: boolean; note?: string; deletionRequestId?: string; preview?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -112,7 +166,7 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  if (!note || !note.trim()) {
+  if (!body.preview && (!note || !note.trim())) {
     return NextResponse.json({ ok: false, error: "A reason note is required." }, { status: 400 });
   }
 
@@ -133,28 +187,48 @@ export async function POST(req: Request) {
       );
     }
 
-    let removedListings = 0;
-    if (targetEmail) {
-      // Their multi-service records always go.
-      await sb.from("provider_services").delete().eq("owner_email", targetEmail);
+    const who = await describe(sb, userId, targetEmail);
+    if (body.preview) return NextResponse.json({ ok: true, preview: who });
 
-      if (deleteListings) {
-        for (const t of OWNER_TABLES) {
-          const { count } = await sb
-            .from(t)
-            .delete({ count: "exact" })
-            .eq("owner_email", targetEmail);
-          removedListings += count ?? 0;
-        }
-      }
+    const plan = planAccountDeletion(who, deleteListings === true);
+    if (!plan.allowed) {
+      return NextResponse.json({ ok: false, error: plan.reason }, { status: 409 });
+    }
+
+    // 3) The auth user first — see ORDER MATTERS. Frees the email for re-signup.
+    const { error: delErr } = await sb.auth.admin.deleteUser(userId);
+    if (delErr && delErr.status !== 404) {
+      console.error("[admin/delete-user] auth delete refused:", delErr.message);
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "The database would not delete this account, usually because team or admin records still refer to it. Nothing has been deleted.",
+        },
+        { status: 409 }
+      );
     }
 
     // Profile row (the auth delete usually cascades, but be explicit).
     await sb.from("profiles").delete().eq("id", userId);
 
-    // 3) Finally remove the auth user — this frees the email for re-signup.
-    const { error: delErr } = await sb.auth.admin.deleteUser(userId);
-    if (delErr) throw delErr;
+    let removedListings = 0;
+    const failed: string[] = [];
+    if (targetEmail && !who.everOnTeam) {
+      // Their multi-service records always go.
+      await sb.from("provider_services").delete().eq("owner_email", targetEmail);
+
+      if (plan.deleteListings) {
+        for (const t of OWNER_TABLES) {
+          const { count, error } = await sb
+            .from(t)
+            .delete({ count: "exact" })
+            .eq("owner_email", targetEmail);
+          if (error && !isMissingTable(error)) failed.push(t);
+          removedListings += count ?? 0;
+        }
+      }
+    }
 
     // 4) Audit log.
     await sb.from("admin_audit_logs").insert({
@@ -162,8 +236,8 @@ export async function POST(req: Request) {
       admin_email: caller.user.email,
       target_user_id: userId,
       target_email: targetEmail || null,
-      field: deleteListings ? "delete_account_and_listings" : "delete_account",
-      note: note.trim().slice(0, 500),
+      field: plan.deleteListings ? "delete_account_and_listings" : "delete_account",
+      note: (note ?? "").trim().slice(0, 500),
     });
 
     // 5) If this completes a user's own deletion request (phase142), close it.
@@ -174,14 +248,22 @@ export async function POST(req: Request) {
           status: "completed",
           processed_at: new Date().toISOString(),
           processed_by: caller.user.id,
-          admin_note: note.trim().slice(0, 1000),
+          admin_note: (note ?? "").trim().slice(0, 1000),
         })
         .eq("id", deletionRequestId)
         .eq("user_id", userId)
         .eq("status", "pending");
     }
 
-    return NextResponse.json({ ok: true, email: targetEmail, removedListings });
+    return NextResponse.json({
+      ok: true,
+      email: targetEmail,
+      removedListings,
+      keptListings: plan.deleteListings ? 0 : who.listings,
+      warning: failed.length
+        ? `The account was deleted, but some listings could not be: ${failed.join(", ")}. Remove them under Manage & Delete.`
+        : null,
+    });
   } catch (e) {
     console.error("[admin/delete-user] failed:", e);
     return NextResponse.json(

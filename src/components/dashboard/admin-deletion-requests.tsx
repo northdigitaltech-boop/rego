@@ -6,6 +6,7 @@ import { Loader2, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { accountDeletion } from "@/lib/site";
+import { DeletionScope, useDeletionPreview } from "@/components/dashboard/deletion-scope";
 
 /* ============================================================
  * Admin → Deletion requests (phase142).
@@ -45,6 +46,9 @@ export function AdminDeletionRequests() {
   const [note, setNote] = React.useState("");
   const [alsoListings, setAlsoListings] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
+
+  const openRow = open?.action === "delete" ? rows?.find((r) => r.id === open.id) : undefined;
+  const preview = useDeletionPreview(openRow?.user_id);
 
   const load = React.useCallback(async () => {
     if (!isSupabaseConfigured) return setRows([]);
@@ -106,6 +110,7 @@ export function AdminDeletionRequests() {
         });
         const json = await res.json().catch(() => ({ ok: false }));
         if (!json.ok) throw new Error(json.error || "Could not delete this account.");
+        if (json.warning) window.alert(json.warning);
       }
       setOpen(null);
       await load();
@@ -233,15 +238,11 @@ export function AdminDeletionRequests() {
                         <p className="text-sm font-semibold text-red-700">
                           Permanently delete {r.email}? This can&apos;t be undone.
                         </p>
-                        <label className="flex items-start gap-2 text-sm text-forest-800">
-                          <input
-                            type="checkbox"
-                            checked={alsoListings}
-                            onChange={(e) => setAlsoListings(e.target.checked)}
-                            className="mt-0.5"
-                          />
-                          Also delete their listings (partners)
-                        </label>
+                        <DeletionScope
+                          preview={preview}
+                          alsoListings={alsoListings}
+                          onChange={setAlsoListings}
+                        />
                       </>
                     ) : (
                       <p className="text-sm font-semibold text-forest-800">
@@ -261,7 +262,7 @@ export function AdminDeletionRequests() {
                       <button
                         type="button"
                         onClick={() => complete(r)}
-                        disabled={busy || !note.trim()}
+                        disabled={busy || !note.trim() || (open.action === "delete" && Boolean(preview?.onTeam))}
                         className={cn(
                           "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60",
                           open.action === "delete" ? "bg-red-600 hover:bg-red-700" : "bg-forest-600 hover:bg-forest-700"
