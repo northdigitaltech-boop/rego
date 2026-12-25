@@ -1,7 +1,7 @@
 # Card payments (Safepay)
 
 The code is finished and **switched off**. It turns on when the four keys below are
-in Vercel. Until then customers see "Card (online) – Soon", as before.
+in Vercel. Until then customers and providers see nothing about card payments.
 
 ## Before real money: ask Safepay first
 
