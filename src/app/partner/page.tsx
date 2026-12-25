@@ -35,7 +35,7 @@ const perks = [
   {
     icon: ShieldCheck,
     title: "Trusted platform",
-    description: "Verified badge and secure payments build traveler confidence.",
+    description: "A Verified badge helps travelers trust your listing.",
   },
 ];
 

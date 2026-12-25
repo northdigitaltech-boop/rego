@@ -82,9 +82,8 @@ export function PaymentPanel({
 
   useScrollLock(true);
 
-  /* Card payment through Safepay. Three answers: the gateway is off (listed as
-     "Soon", as it always was), on but not taken by this provider (not listed),
-     or available. */
+  /* Card payment is listed only when it can be used for this booking. Until
+     then nobody is told about it: no "Soon", no greyed-out row. */
   const { user } = useAuth();
   const card = useCardAvailability(user?.email);
   const cardHere = card.enabled && total > 0 && config.acceptedMethods.includes("online");
@@ -98,21 +97,17 @@ export function PaymentPanel({
     return true;
   };
   let methods = PAYMENT_METHODS.filter((m) => {
-    if (m.id === "online") return cardHere || !card.enabled;
+    if (m.id === "online") return cardHere;
     if (m.id === "pay_at_property") return config.acceptPayAtProperty;
     return config.acceptedMethods.includes(m.id) && hasDetails(m.id);
   });
   // Fallback: if nothing payable is available, always allow Pay at Property.
-  const hasPayable = methods.some((m) => m.id !== "online" || cardHere);
-  if (!hasPayable && !methods.some((m) => m.id === "pay_at_property")) {
-    methods = [PAYMENT_METHODS[0], ...methods]; // Pay at Property is index 0
-  }
+  if (methods.length === 0) methods = [PAYMENT_METHODS[0]]; // Pay at Property is index 0
 
   const amounts = method ? computeAmounts(total, config, method) : null;
   const selected = PAYMENT_METHODS.find((m) => m.id === method) || null;
 
   const choose = async (id: PaymentMethodId) => {
-    if (id === "online" && !cardHere) return;
     setErr("");
     setMethod(id);
     const a = computeAmounts(total, config, id);
@@ -234,28 +229,20 @@ export function PaymentPanel({
               <div className="grid grid-cols-1 gap-2">
                 {methods.map((m) => {
                   const active = method === m.id;
-                  const disabled = m.id === "online" && !cardHere;
                   return (
                     <button
                       key={m.id}
                       type="button"
-                      disabled={disabled}
                       onClick={() => choose(m.id)}
                       className={cn(
                         "flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-colors",
-                        disabled
-                          ? "cursor-not-allowed border-dashed border-border text-muted-foreground"
-                          : active
-                            ? "border-forest bg-forest-50 text-forest"
-                            : "border-border text-forest hover:border-forest/40"
+                        active
+                          ? "border-forest bg-forest-50 text-forest"
+                          : "border-border text-forest hover:border-forest/40"
                       )}
                     >
                       <span className="flex items-center gap-2">{METHOD_ICON[m.id]} {m.label}</span>
-                      {disabled ? (
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold">Soon</span>
-                      ) : active ? (
-                        <CheckCircle2 className="h-4 w-4 text-forest-600" />
-                      ) : null}
+                      {active && <CheckCircle2 className="h-4 w-4 text-forest-600" />}
                     </button>
                   );
                 })}
